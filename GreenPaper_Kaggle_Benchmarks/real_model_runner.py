@@ -94,6 +94,26 @@ def _default_rag_embed_model() -> str:
     )
 
 
+def _paper_rag_pair_in_dir(d: str) -> Tuple[str, str]:
+    """IEEE Access 115-doc / 556-segment sidecar files alongside the 25k index."""
+    ad = os.path.abspath(d)
+    cp = os.path.join(ad, "chunks_paper_556.jsonl")
+    ip = os.path.join(ad, "index_paper_556.faiss")
+    if os.path.isfile(cp) and os.path.isfile(ip) and os.path.getsize(ip) > 64:
+        return ip, cp
+    return "", ""
+
+
+def _pin_rag_env(index_dir: str, faiss_path: str, chunks_path: str) -> str:
+    ad = os.path.abspath(index_dir.strip())
+    os.environ["RAG_INDEX_DIR"] = ad
+    os.environ["RAG_FAISS_INDEX"] = os.path.abspath(faiss_path)
+    os.environ["RAG_CHUNKS_JSONL"] = os.path.abspath(chunks_path)
+    os.environ.setdefault("RAG_EMBED_MODEL", DEFAULT_RAG_EMBED_MODEL)
+    os.environ["RAG_AUTO_BUILD"] = "0"
+    return ad
+
+
 def ensure_rag_index_env() -> str:
     """
     Pin ``RAG_INDEX_DIR`` + explicit ``RAG_FAISS_INDEX`` / ``RAG_CHUNKS_JSONL`` paths.
@@ -107,10 +127,7 @@ def ensure_rag_index_env() -> str:
     if idx and chunks and os.path.isfile(idx) and os.path.isfile(chunks):
         if not _is_builtin_seed_chunks(chunks):
             d = os.environ.get("RAG_INDEX_DIR", "").strip() or os.path.dirname(chunks)
-            os.environ["RAG_INDEX_DIR"] = os.path.abspath(d)
-            os.environ.setdefault("RAG_EMBED_MODEL", DEFAULT_RAG_EMBED_MODEL)
-            os.environ["RAG_AUTO_BUILD"] = "0"
-            return os.environ["RAG_INDEX_DIR"]
+            return _pin_rag_env(d, idx, chunks)
 
     d = os.environ.get("RAG_INDEX_DIR", "").strip()
     candidates: List[str] = []
@@ -120,6 +137,7 @@ def ensure_rag_index_env() -> str:
         "/content/drive/MyDrive/Colab Notebooks/rag_index",
         "/content/rag_index",
         "/kaggle/working/rag_index",
+        os.path.join(os.getcwd(), "kaggle_working", "rag_index"),
         os.path.join(os.getcwd(), "rag_index"),
         _default_rag_autobuild_dir(),
     ):
@@ -129,15 +147,17 @@ def ensure_rag_index_env() -> str:
     for ap in _iter_autodiscover_rag_dirs():
         if ap not in candidates:
             candidates.append(ap)
+
+    if _env_truthy("GP_RAG_PAPER_556"):
+        for ap in candidates:
+            ip, cp = _paper_rag_pair_in_dir(ap)
+            if ip and cp:
+                return _pin_rag_env(ap, ip, cp)
+
     for ap in candidates:
         ip, cp = _rag_pair_in_dir(ap)
         if os.path.isfile(ip) and os.path.isfile(cp) and not _is_builtin_seed_chunks(cp):
-            os.environ["RAG_INDEX_DIR"] = ap
-            os.environ["RAG_FAISS_INDEX"] = ip
-            os.environ["RAG_CHUNKS_JSONL"] = cp
-            os.environ.setdefault("RAG_EMBED_MODEL", DEFAULT_RAG_EMBED_MODEL)
-            os.environ["RAG_AUTO_BUILD"] = "0"
-            return ap
+            return _pin_rag_env(ap, ip, cp)
     return d
 
 
@@ -923,7 +943,12 @@ def _rag_paths() -> Tuple[str, str]:
     chunks = os.environ.get("RAG_CHUNKS_JSONL", "").strip()
     d = os.environ.get("RAG_INDEX_DIR", "").strip()
     if d and (not idx or not chunks):
-        idx, chunks = _rag_pair_in_dir(d)
+        if _env_truthy("GP_RAG_PAPER_556"):
+            ip, cp = _paper_rag_pair_in_dir(d)
+            if ip and cp:
+                idx, chunks = ip, cp
+        if not idx or not chunks:
+            idx, chunks = _rag_pair_in_dir(d)
     if idx and chunks and os.path.isfile(idx) and os.path.isfile(chunks):
         if not _is_builtin_seed_chunks(chunks):
             return idx, chunks
@@ -931,6 +956,18 @@ def _rag_paths() -> Tuple[str, str]:
         env_seed = (idx, chunks)
     else:
         env_seed = None
+
+    if _env_truthy("GP_RAG_PAPER_556"):
+        for cand in _iter_autodiscover_rag_dirs():
+            ip, cp = _paper_rag_pair_in_dir(cand)
+            if ip and cp:
+                os.environ["RAG_INDEX_DIR"] = os.path.abspath(cand)
+                return ip, cp
+        d = os.environ.get("RAG_INDEX_DIR", "").strip()
+        if d:
+            ip, cp = _paper_rag_pair_in_dir(d)
+            if ip and cp:
+                return ip, cp
 
     for cand in _iter_autodiscover_rag_dirs():
         ip, cp = _rag_pair_in_dir(cand)
@@ -997,7 +1034,7 @@ def _clear_rag_cache() -> None:
 
 
 def _rag_metrics_max_k() -> int:
-    raw = os.environ.get("RAG_METRICS_MAX_K", "50").strip()
+    raw = os.environ.get("RAG_METRICS_MAX_K", "100").strip()
     try:
         return max(1, int(raw))
     except ValueError:
@@ -1102,6 +1139,16 @@ def _corpus_chunks_path() -> str:
     env_cp = os.environ.get("RAG_CHUNKS_JSONL", "").strip()
     if env_cp and os.path.isfile(env_cp) and not _is_builtin_seed_chunks(env_cp):
         return env_cp
+    if _env_truthy("GP_RAG_PAPER_556"):
+        d = os.environ.get("RAG_INDEX_DIR", "").strip()
+        if d:
+            _, paper_cp = _paper_rag_pair_in_dir(d)
+            if paper_cp and os.path.isfile(paper_cp):
+                return paper_cp
+        for cand in _iter_autodiscover_rag_dirs():
+            _, paper_cp = _paper_rag_pair_in_dir(cand)
+            if paper_cp and os.path.isfile(paper_cp):
+                return paper_cp
     for cand in _iter_autodiscover_rag_dirs():
         p = os.path.join(cand, "chunks.jsonl")
         if os.path.isfile(p) and os.path.getsize(p) > 32 and not _is_builtin_seed_chunks(p):
@@ -1754,13 +1801,12 @@ def generate_response(
     start = time.perf_counter()
     with torch.no_grad():
         inputs = {k: v.to(dev) for k, v in inputs.items()}
-        # Pass decoding kwargs only (no generation_config, no use_model_defaults): some stacks
-        # (e.g. wrapped models on Kaggle) forward unknown generate() args into model_kwargs and error.
-        # kwargs are applied on top of a deepcopy of model.generation_config, overriding checkpoint
-        # temperature/top_p for greedy decode (do_sample=False).
+        input_len = int(inputs["input_ids"].shape[1])
+        # Override checkpoint max_length (e.g. Phi-3 131072) so only max_new_tokens applies.
         outputs = model.generate(
             **inputs,
             max_new_tokens=max_new_tokens,
+            max_length=input_len + max_new_tokens,
             do_sample=False,
             temperature=1.0,
             top_p=1.0,

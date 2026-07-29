@@ -25,7 +25,19 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-ROOT = Path(__file__).resolve().parent
+def _script_root() -> Path:
+    """Notebook-safe: __file__ is undefined when pasted into a Kaggle cell."""
+    try:
+        return Path(__file__).resolve().parent
+    except NameError:
+        cwd = Path.cwd()
+        for cand in (cwd, Path("/kaggle/working"), Path("/kaggle/working/GreenPaper_Kaggle_Benchmarks")):
+            if (cand / "result").is_dir() or (cand / "kaggle_standalone_one_model.py").is_file():
+                return cand
+        return cwd
+
+
+ROOT = _script_root()
 RESULT = ROOT / "result"
 FAITH_FINAL = (
     ROOT
@@ -50,6 +62,11 @@ _NUMERIC_ROW_FIELDS = (
     "recall_at_3",
     "recall_at_5",
     "recall_at_10",
+    "recall_at_15",
+    "recall_at_25",
+    "recall_at_50",
+    "recall_at_75",
+    "recall_at_100",
     "mrr",
     "gold_chunk_rank",
     "retrieval_latency_ms",
@@ -165,7 +182,18 @@ def merge_benchmark_jsons(json_paths: List[Path]) -> Dict[str, Any]:
         data = json.loads(path.read_text(encoding="utf-8"))
         source_runs += 1
         rh = data.get("retrieval_health") or {}
-        for k in ("recall_at_1_mean", "recall_at_3_mean", "recall_at_5_mean", "recall_at_10_mean", "mrr_mean"):
+        for k in (
+            "recall_at_1_mean",
+            "recall_at_3_mean",
+            "recall_at_5_mean",
+            "recall_at_10_mean",
+            "recall_at_15_mean",
+            "recall_at_25_mean",
+            "recall_at_50_mean",
+            "recall_at_75_mean",
+            "recall_at_100_mean",
+            "mrr_mean",
+        ):
             v = rh.get(k)
             if isinstance(v, (int, float)) and v == v:
                 retrieval_health_vals[k].append(float(v))
@@ -356,7 +384,7 @@ def build_paper_tables(
     return tables
 
 
-def main() -> None:
+def main(argv: Optional[List[str]] = None) -> None:
     if hasattr(sys.stdout, "reconfigure"):
         try:
             sys.stdout.reconfigure(encoding="utf-8")
@@ -366,7 +394,8 @@ def main() -> None:
     p = argparse.ArgumentParser(description="Build paper JSON artifacts (Step A)")
     p.add_argument("--skip-predictions-json", action="store_true")
     p.add_argument("--skip-tables", action="store_true")
-    args = p.parse_args()
+    # Jupyter/Kaggle injects "-f kernel-....json"; ignore unknown args.
+    args, _unknown = p.parse_known_args(argv)
 
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
@@ -421,4 +450,21 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    # Do not auto-run when pasted into a Kaggle/Jupyter cell for Recall@K.
+    # This file builds local paper JSON only. For Kaggle retrieval metrics, paste
+    # kaggle_standalone_one_model.py instead.
+    in_notebook = False
+    try:
+        from IPython import get_ipython
+
+        in_notebook = get_ipython() is not None
+    except Exception:
+        in_notebook = False
+    if in_notebook and Path("/kaggle").exists():
+        print(
+            "STOP: you pasted build_paper_artifacts.py.\n"
+            "For Recall@K on Kaggle, paste kaggle_standalone_one_model.py instead.",
+            flush=True,
+        )
+    else:
+        main()

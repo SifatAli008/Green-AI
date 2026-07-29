@@ -88,7 +88,21 @@ def table_x_retrieval(predictions_json: str) -> Dict[str, Any]:
         if not r.get("retrieval_evaluable"):
             continue
         m = str(r.get("model_name") or "unknown")
-        by_model.setdefault(m, {"mrr": [], "r1": [], "r3": [], "r5": [], "r10": []})
+        by_model.setdefault(
+            m,
+            {
+                "mrr": [],
+                "r1": [],
+                "r3": [],
+                "r5": [],
+                "r10": [],
+                "r15": [],
+                "r25": [],
+                "r50": [],
+                "r75": [],
+                "r100": [],
+            },
+        )
         if r.get("mrr") == r.get("mrr"):
             by_model[m]["mrr"].append(float(r["mrr"]))
         for key, bucket in (
@@ -96,6 +110,11 @@ def table_x_retrieval(predictions_json: str) -> Dict[str, Any]:
             ("recall_at_3", "r3"),
             ("recall_at_5", "r5"),
             ("recall_at_10", "r10"),
+            ("recall_at_15", "r15"),
+            ("recall_at_25", "r25"),
+            ("recall_at_50", "r50"),
+            ("recall_at_75", "r75"),
+            ("recall_at_100", "r100"),
         ):
             if key in r and r[key] == r[key]:
                 by_model[m][bucket].append(float(r[key]))
@@ -107,6 +126,11 @@ def table_x_retrieval(predictions_json: str) -> Dict[str, Any]:
         m3, s3 = _mean_std(b["r3"])
         m5, s5 = _mean_std(b["r5"])
         m10, s10 = _mean_std(b["r10"])
+        m15, s15 = _mean_std(b["r15"])
+        m25, s25 = _mean_std(b["r25"])
+        m50, s50 = _mean_std(b["r50"])
+        m75, s75 = _mean_std(b["r75"])
+        m100, s100 = _mean_std(b["r100"])
         mm, sm = _mean_std(b["mrr"])
         table_rows.append(
             {
@@ -123,6 +147,21 @@ def table_x_retrieval(predictions_json: str) -> Dict[str, Any]:
                 "recall_at_10": m10,
                 "recall_at_10_std": s10,
                 "recall_at_10_display": _fmt_mean_std(m10, s10),
+                "recall_at_15": m15,
+                "recall_at_15_std": s15,
+                "recall_at_15_display": _fmt_mean_std(m15, s15),
+                "recall_at_25": m25,
+                "recall_at_25_std": s25,
+                "recall_at_25_display": _fmt_mean_std(m25, s25),
+                "recall_at_50": m50,
+                "recall_at_50_std": s50,
+                "recall_at_50_display": _fmt_mean_std(m50, s50),
+                "recall_at_75": m75,
+                "recall_at_75_std": s75,
+                "recall_at_75_display": _fmt_mean_std(m75, s75),
+                "recall_at_100": m100,
+                "recall_at_100_std": s100,
+                "recall_at_100_display": _fmt_mean_std(m100, s100),
                 "mrr_mean": mm,
                 "mrr_std": sm,
                 "mrr_display": _fmt_mean_std(mm, sm),

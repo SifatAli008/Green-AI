@@ -1,0 +1,310 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% Template version as of 6/27/2024
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{placeins}
+\usepackage{capt-of}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{4}
+\setcounter{totalnumber}{8}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{4pt plus 2pt minus 2pt}
+\graphicspath{{./}{./figures/}{../../HIDMS_Feasibility_Report_Overleaf__4_/figures/}{../../Preparation_of_Papers_for_IEEE_ACCESS__22_/}}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{Benchmarking Retrieval-based Small and Large Language Models for Biomedical Question Answering}
+
+\author{\IEEEauthorblockN{Anonymous Authors}
+\IEEEauthorblockA{\textit{Affiliation withheld for review}}}
+
+\maketitle
+
+\begin{abstract}
+Large language models (LLMs) demonstrate promise for biomedical applications, but it has been unclear how useful they are for medical question answering if we consider the evaluation conditions beyond aggregate accuracy. Existing evaluations often neglect important details like retrieval comparison, faithfulness, sample size sensitivity analysis, and cost to deploy. We benchmark five representative language models including both large general-purpose models and smaller medical specialized models across three medical question-answering datasets with and without retrieval over a small corpus of 115 biomedical documents and 556 segments. We evaluate label accuracy, faithfulness, hallucination rate, latency, GPU energy consumption, and peak memory usage and check whether our conclusions about retrieval change with increased scale of evaluation. We find that there is no single family of models that performs best on every task. A large general-purpose model achieves the highest mean accuracy without retrieval while the medical specialized smaller models remain competitive and achieve the highest accuracy on broad medical knowledge questions. Retrieval improves performance on biomedical abstract question answering but provides no benefit or hurt performance on exam style and broad knowledge questions, and small evaluation set sizes can change our conclusions about whether retrieval helps for smaller models. Accuracy is not necessarily correlated with faithfulness for the representative model pair studied. Finally, running smaller models requires less peak GPU memory than running large models on identical hardware. These results should help provide practical context for medical language model benchmarks beyond just leaderboard positions.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Biomedical NLP, medical question answering, retrieval, small language models, large language models, benchmark evaluation, energy efficiency
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:intro}
+
+LLMs have shown strong capability on medical question answering (MQA) benchmarks, but practical use also depends on efficiency, grounding, and evaluation design~\cite{singhal2025toward}. Large models often need high-capacity GPUs and large memory footprints, which limits on-premise use in clinics with limited hardware. Small language models (SLMs) reduce compute demand, but may give shorter or less grounded answers~\cite{xiong2024rag,amugongo2025retrieval}. Recent work also argues that energy, latency, and infrastructure cost should be reported with quality metrics~\cite{ren2024reconciling,dauner2025ai,yang2025rag}.
+
+A second issue is evaluation completeness. Retrieval is often treated as a universal accuracy boost, yet its benefit can depend on task type and sample size~\cite{yang2025rag,xiong2024rag}. Faithfulness can diverge from label accuracy, so leaderboard scores alone may hide grounding failures~\cite{asgari2022hallucination,nishizaki2025reducing}. In parallel, medical benchmark critiques warn that progress on public leaderboards can overstate readiness when robustness, uncertainty, and clinical fidelity are not measured. This paper therefore benchmarks general-purpose LLMs and medical SLMs under matched with-retrieval and without-retrieval settings, and reports accuracy, faithfulness, and deployment footprint together.
+
+Our setting is intentionally limited and transparent: a small corpus of 115 documents and 556 segments, open-weight models at 4-bit quantization on a single commodity Tesla T4 GPU with 15\,GB VRAM, and three widely used open MQA benchmarks. The goal is a feasibility-style evaluation for privacy-preserving medical QA in low-resource settings such as community health guidance, not a claim of clinical deployment readiness. We address the following research questions:
+
+\begin{itemize}
+\item \textbf{RQ1:} Can retrieval-based SLMs reach competitive MQA accuracy relative to larger LLMs while reducing peak GPU infrastructure demand?
+\item \textbf{RQ2:} To what extent does evidence retrieval improve faithfulness, and when does it fail?
+\item \textbf{RQ3:} What evaluation practices, including task coverage, tests across different sample sizes, and footprint reporting, are needed so benchmark conclusions remain reliable for deployment-oriented interpretation?
+\end{itemize}
+
+This paper contributes a head-to-head comparison of five models two general-purpose LLMs and three medical SLMs on MedQA-USMLE, PubMedQA, and MMLU-Medical under No-Retrieval and Retrieval on commodity T4 hardware. We further provide evidence that retrieval is task-specific under a small on-premise corpus: it helps PubMedQA for every model, but is not a reliable default for MedQA or MMLU-Medical, and small evaluation sets can reverse the SLM retrieval conclusion. Finally, we document accuracy--faithfulness divergence for a representative medical SLM and general LLM pair, and report an Energy-Infrastructure-Economy (EIE) footprint covering GPU energy, peak VRAM, and per-query operating cost proxies, which shows lower peak VRAM for SLM runs.
+
+We use a five-phase plan: corpus and model selection; open-benchmark evaluation with tests across different sample sizes; hybrid retrieval implementation; faithfulness and safety design; and planned clinician validation~\cite{tam2024quest,labkoff2024aicds}. Related Work situates the gap; Design and Methodology (Section~\ref{sec:design}) details the protocol; and Experimental Evaluation (Section~\ref{sec:eval}) reports results and discussion. Together, these sections support a practical reading of medical LLM benchmarks that goes beyond leaderboard accuracy alone.
+
+\section{Related Work}
+\label{sec:related}
+
+Biomedical encoders such as BioBERT and PubMedBERT improved domain NLP tasks including entity recognition and document classification, but typically omitted joint reporting of deployment cost and energy~\cite{lee2020biobert,gu2020pubmedbert}. Medical LLM systems such as Med-PaLM-class models, PMC-LLaMA, MedAlpaca, and Meditron advance medical specialization, while Self-RAG-style methods emphasize adaptive retrieval and critique~\cite{singhal2025toward,wu2023pmc,han2023medalpaca,chen2023meditron,asai2024selfrag}. Medical LLM evaluation and governance work emphasizes structured human evaluation and clinical decision-support risk~\cite{tam2024quest,labkoff2024aicds}. Retrieval surveys and MIRAGE-style protocols show that corpus choice, retriever type, and document count strongly affect medical QA outcomes~\cite{xiong2024rag,amugongo2025retrieval}.
+Where MIRAGE emphasizes large medical corpora and multi-retriever leaderboards, this paper instead evaluates a small 115-document on-premise corpus on commodity T4 GPUs, adds Energy-Infrastructure-Economy footprint reporting, and tests whether retrieval conclusions remain stable when evaluation sample size changes.
+Faithfulness and hallucination studies show that unsupported claims remain a patient-safety concern even when aggregate accuracy looks acceptable~\cite{asgari2022hallucination}; retrieval-based grounding has been shown to reduce hallucination rates and improve a model's ability to decline uncertain answers~\cite{nishizaki2025reducing}.
+
+Sustainability-oriented AI work argues that energy and infrastructure metrics should be reported beside quality scores~\cite{ren2024reconciling,dauner2025ai,strubell2019energy}.
+Privacy-preserving healthcare LLM guidance stresses local deployment and auditability~\cite{labkoff2024aicds}, while other work highlights retrieval's potential to improve reliability and equitable access in healthcare delivery more broadly~\cite{yang2025rag}.
+Across these lines, a recurring limitation is incomplete joint evaluation: many papers optimize for accuracy leaderboards without retrieval on/off contrasts, scale sensitivity, faithfulness, and GPU footprint under one protocol.
+Learned routers and medical-domain retrievers such as MedCPT are complementary directions; we keep routing and large-index ablations out of scope and focus on a transparent No-Retrieval versus Retrieval contrast with open-weight 4B to 8B models on commodity GPUs.
+
+\textbf{Gap addressed here.} We jointly report SLM versus LLM accuracy, retrieval contrasts by task, sample-size sensitivity, representative faithfulness analysis, and peak GPU footprint on three open MQA benchmarks under an intentionally small on-premise corpus.
+
+\section{Design and Methodology}
+\label{sec:design}
+
+\subsection{Optimization Goals}
+\label{sec:goals}
+
+The evaluation is optimized for four goals.
+Task coverage includes exam-style reasoning on MedQA, literature-grounded QA on PubMedQA, and broad medical knowledge on MMLU-Medical.
+Controlled retrieval contrast uses identical models with and without a shared 556-segment corpus.
+Grounding quality reports faithfulness and hallucination rate in addition to label accuracy.
+Deployability reports latency, NVML GPU energy, and peak VRAM on commodity T4 GPUs.
+A useful medical benchmark should answer not only which model scores highest, but also when retrieval helps, whether accuracy is grounded, and what hardware footprint is required.
+
+\subsection{Five-Phase Evaluation Plan}
+\label{sec:fivephase}
+
+The proposed evaluation framework consists of five phases (Fig.~\ref{fig:fivephase}).
+The workflow includes corpus preparation, benchmark evaluation, hybrid retrieval, extensive model evaluation, and planned clinical validation under a unified experimental protocol.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=1.0
+\textwidth]{Tier.pdf}
+\caption{Five-phase evaluation methodology.}
+\label{fig:fivephase}
+\end{figure*}
+
+\textbf{Phase 1: Corpus and models.}
+A small biomedical corpus of 115 documents, namely 112 PubMed articles and three public medical guideline documents, is partitioned into 556 overlapping text chunks of 512 tokens with 100-token overlap.
+Chunks are embedded with \texttt{all-MiniLM-L6-v2} sentence embeddings and indexed with FAISS for dense retrieval.\footnote{Sentence embeddings use the \texttt{all-MiniLM-L6-v2} MiniLM sentence-transformer; approximate nearest-neighbor search uses the FAISS library.}
+The 112 PubMed articles are drawn from unique PubMedQA \texttt{pqa\_labeled} source identifiers plus three public guideline pages from the FDA, NICE, and NHS, so the corpus is intentionally small and partially aligned with PubMedQA evidence rather than a substitute for full PubMed Central.
+Five 4-bit quantized language models are evaluated: the general-purpose LLMs Llama-3.1-8B and Mistral-7B, and the medical SLMs Internist-7B, MediPhi $\sim$3.8B, and MedGemma-4B.
+This set isolates model-task fit from raw parameter count.
+
+\textbf{Phase 2: Benchmark protocol.}
+The models are tested on three medical question-answering benchmarks: MedQA for USMLE-style reasoning, PubMedQA for literature-based biomedical QA, and MMLU-Medical for broad medical knowledge.
+Main-run sizes are approximately MedQA $n{=}334$, PubMedQA $n{=}333$, and MMLU-Medical $n{=}333$.
+We repeat evaluation at sample sizes from $n{=}100$ to $n{=}5{,}000$ to test whether retrieval conclusions remain stable under identical experimental settings.
+Reported metrics include label accuracy, faithfulness, hallucination rate, latency, GPU energy consumption, and peak VRAM.
+We report point estimates, interpret small accuracy gaps of about 3 to 4\,pp cautiously, and report a conservative McNemar lower bound for the primary PubMedQA accuracy contrast in Section~\ref{sec:results}.
+
+\textbf{Phase 3: Hybrid retrieval pipeline.}
+The retrieval pipeline combines dense semantic retrieval over MiniLM embeddings in FAISS with sparse lexical retrieval via BM25.
+Retrieved candidates are fused with reciprocal rank fusion, and the top-$k{=}3$ evidence passages are inserted into a fixed grounded prompt for answer generation~\cite{xiong2024rag}.
+The grounding prompt instructs the model to use only the provided evidence, answer the multiple-choice question, and signal uncertainty when evidence is insufficient; the verbatim template is fixed across models.\footnote{Fixed Retrieval prompt structure: ``You are a biomedical expert. Answer only from the evidence below. If evidence is insufficient, say so explicitly.'' Then numbered passages ``[1] \ldots [k]'', then ``Question: \ldots'', then ``Answer using evidence references [1][2][3] where applicable.''}
+Two evaluation settings were compared: \textit{No-Retrieval} (direct answering) and \textit{Retrieval} (evidence-grounded answering). On the PubMedQA gold-aligned subset, the retrieval pipeline achieved \textbf{MRR = 1.000} and \textbf{Recall@10 = 0.955}, representing a coverage-aligned upper bound because the corpus reuses PubMedQA-linked abstracts. MedQA and MMLU-Medical were not evaluated due to the absence of gold-aligned retrieval data.
+
+\textbf{Phase 4: Evaluation.}
+Model performance is evaluated for both prediction quality and deployment efficiency.
+Prediction quality covers label accuracy together with faithfulness, scored by an LLM-as-judge that assesses whether answers are grounded in provided evidence, and hallucination rate as the complement of faithfulness~\cite{asgari2022hallucination}.
+Operationally, a DeepEval-style faithfulness scorer with a local Hugging Face judge fallback compares each model answer against retrieved top-$k$ segments under Retrieval, or benchmark-provided source evidence under No-Retrieval when available.
+We report this analysis in depth for MedGemma-4B and Llama-3.1-8B as the clearest accuracy-faithfulness contrast pair, with $n{=}1{,}732$ scored samples each; extending the same protocol to all five models is future work.
+Deployment efficiency covers latency, NVML GPU energy, and peak VRAM, summarized under the Energy-Infrastructure-Economy (EIE) reporting framework.
+
+\textbf{Phase 5: Planned clinical validation.}
+The final phase plans future validation for real-life healthcare utilization, including QUEST-style clinician evaluation, regulatory readiness checks, and real-world clinical validation before deployment~\cite{tam2024quest,labkoff2024aicds}.
+This study does not claim clinical efficacy.
+
+\subsection{Implementation Summary}
+\label{sec:impl}
+
+Experiments run on Kaggle NVIDIA Tesla T4 GPUs with 15\,GB VRAM, and a MediPhi subset is cross-checked on an L4.
+All five models are loaded under the same 4-bit quantization policy, using bitsandbytes or Unsloth 4-bit where available, so VRAM comparisons are not confounded by mixing full-precision and quantized runs.
+Inference uses greedy decoding for multiple-choice answers.
+Telemetry uses NVML for GPU-scoped energy and peak memory; we do not claim facility-level PUE or cooling overhead.
+We use EIE as a reporting shorthand for three deployability axes measured in this study: Energy as Joules per query, Infrastructure as peak VRAM and CUDA allocation, and Economy as relative hosting cost implied by peak memory and concurrency, following sustainability-oriented reporting practice rather than a new normative theory~\cite{ren2024reconciling,strubell2019energy}.
+Unparseable free-text answers are counted incorrect so reported accuracy reflects end-to-end behavior.
+Code, prompts, and frozen index artifacts are organized for reproducibility and will be released with the camera-ready version.
+
+\section{Experimental Evaluation}
+\label{sec:eval}
+
+\subsection{Notation and Units}
+\label{sec:notation}
+
+Accuracy is the percent of correct labels.
+Faithfulness is the percent of answers supported by source or retrieved evidence, and hallucination is $100-$faithfulness.
+Latency is seconds per query; energy is Joules per query from GPU-scoped NVML; peak VRAM is reported in gigabytes and as a percent of the 15\,GB T4.
+Retrieval delta is Retrieval accuracy minus No-Retrieval accuracy, in percentage points (pp).
+
+\subsection{Scope Assumptions}
+\label{sec:resilience}
+
+Results are interpreted under these assumptions: the 115-document corpus is a focused, not exhaustive, medical knowledge base; open benchmarks are proxies for capability, not real clinical use; faithfulness scores are automatic proxies, not clinician judgments; GPU energy excludes data-center overhead; and retrieval conclusions may change if corpus coverage or sample size changes. Claims outside these assumptions are out of scope.
+
+\subsection{Results Summary}
+\label{sec:results}
+
+A general-purpose 8B model leads mean No-Retrieval accuracy at 65.9\%, while medical SLMs cluster at 61 to 63\% and lead on MMLU-Medical, where MediPhi reaches 72.4\% and Internist-7B 66.1\%.
+Fig.~\ref{fig:accuracy} reports accuracy under No-Retrieval and Retrieval across MedQA, PubMedQA, and MMLU-Medical; cells marked n/a were not evaluated for that model--setting pair.
+Mistral-7B is weakest on mean No-Retrieval accuracy at 52.2\% but shows the largest PubMedQA Retrieval gain of $+$19.0\,pp, indicating that retrieval can close a knowledge gap even for a non-medical model.
+Small accuracy gaps of about 3 to 4 points should be interpreted cautiously relative to the much larger faithfulness gap below.
+A conservative lower bound on McNemar $p$, computed over all discordant splits consistent with the observed PubMedQA Retrieval margins for MedGemma-4B at 79.0\% versus Llama-3.1-8B at 77.0\%, gives $p{\geq}0.125$, indicating the accuracy gap is not significant under any split that matches these scores.
+
+\begin{center}
+\includegraphics[width=0.92\columnwidth]{figure_heatmap_accuracy.pdf}
+\captionof{figure}{Accuracy heatmap (\%) by model, benchmark, and retrieval setting. Color scales from 45\% (cool brown) to 80\% (warm teal). n/a: not evaluated.}
+\label{fig:accuracy}
+\end{center}
+
+Retrieval improves PubMedQA for every model in Fig.~\ref{fig:pubmed}, with the largest gain of $+$19.0\,pp for Mistral-7B, then $+$10.0\,pp for MediPhi and $+$6.5\,pp for MedGemma-4B.
+These PubMedQA retrieval gains are corpus-aligned and may not generalize to settings with non-aligned corpora, because the 112 PubMed sources overlap PubMedQA-linked abstracts as described in Section~\ref{sec:fivephase}.
+Fig.~\ref{fig:ragdelta} makes the ``retrieval hurts'' finding directly verifiable: averaged across all tested sample sizes, PubMedQA is the only benchmark positive in both studies, at $+$9.2\,pp for the SLM study and $+$6.7\,pp for the LLM study, while MedQA is negative in both at $-$5.3 and $-$7.5\,pp, and MMLU-Medical is unstable, at $+$1.0\,pp for the SLM study but $-$14.2\,pp for the LLM study.
+The negative deltas are consistent with insufficient vignette coverage in the small index.
+
+\begin{center}
+\includegraphics[width=0.92\columnwidth]{fig_rag_delta_by_benchmark.pdf}
+\captionof{figure}{Mean Retrieval accuracy delta by benchmark, averaged across all tested sample sizes. PubMedQA is the only benchmark positive in both studies.}
+\label{fig:ragdelta}
+\end{center}
+
+Qualitative inspection of Retrieval errors on MedQA and MMLU-Medical shows three recurring patterns: retrieved passages are topically related but not answer-bearing; general LLMs often ignore context and fall back on parametric priors; and conflicting context can produce inconsistent explanations.
+Repeating the evaluation at different sample sizes also shows an SLM retrieval advantage of $+$5.05\,pp at requested $n{=}100$ that reverses by requested $n{=}1{,}000$, where No-Retrieval leads by $+$0.80\,pp, while LLM No-Retrieval leads at every tested scale.
+Design implication: enable retrieval for evidence-seeking queries only, and do not treat small-$n$ pilots as decisive for SLM retrieval policy.
+
+\begin{center}
+\includegraphics[width=0.92\columnwidth]{figure3.pdf}
+\captionof{figure}{PubMedQA accuracy, No-Retrieval vs.\ Retrieval. Every model improves.}
+\label{fig:pubmed}
+\end{center}
+
+Faithfulness diverges from accuracy for the representative pair in Fig.~\ref{fig:faithplot}.
+MedGemma-4B mean faithfulness is 85.8\% versus 33.5\% for Llama-3.1-8B on the same pooled evaluation set of $n{=}1{,}732$ samples.
+This contrast is not yet reported for Internist-7B, MediPhi, or Mistral-7B, so we treat it as a targeted accuracy-faithfulness case study rather than a five-model ranking.
+For grounded health guidance, a model that is roughly 60\% accurate and 86\% faithful is preferable to one that is roughly 66\% accurate and 33\% faithful.
+Under Retrieval, Llama-3.1-8B faithfulness collapses to 0.30\% on MedQA and 1.50\% on MMLU-Medical despite competitive label accuracy, which is a silent grounding failure rather than a simple scoring artifact.
+On PubMedQA, MedGemma-4B faithfulness rises from 94.67\% under No-Retrieval to 97.60\% under Retrieval, while hallucination falls from 5.33\% to 2.40\%, showing that retrieval can reinforce grounding when corpus and task align.
+MediPhi accuracy is consistent across Tesla L4 and T4, supporting hardware reproducibility of the accuracy claims.
+
+\begin{center}
+\includegraphics[width=0.92\columnwidth]{figure6.pdf}
+\captionof{figure}{Mean faithfulness vs.\ hallucination rate across three benchmarks.}
+\label{fig:faithplot}
+\end{center}
+
+Accuracy alone therefore understates deployment risk: a high-accuracy LLM can still produce explanations that cannot be traced to evidence.
+This motivates reporting faithfulness beside leaderboard scores and preferring medical SLMs when the answer must be auditable by a clinician or community health worker.
+
+\paragraph{Hardware footprint.}
+Footprint results in Fig.~\ref{fig:hw} and Table~\ref{tab:hw} show SLM runs near 5.0\,GB peak VRAM, or 33.4\% of the 15\,GB T4, versus about 9.4\,GB or 62.6\% for LLM runs.
+End-of-run GPU utilization is an NVML snapshot taken in the post-batch teardown window, not a time-averaged utilization during active token generation; we therefore treat peak VRAM and Joules per query as the primary efficiency metrics and report end-of-run utilization only as a coarse residual-load indicator, at 11\% for the SLM versus 78\% for the LLM.
+End-of-run GPU power was 54.0\,W for the SLM versus 62.1\,W for the LLM.
+
+\begin{center}
+\captionof{table}{End-of-run hardware footprint on a 15\,GB Tesla T4. Representative SLM: MedGemma-4B; representative LLM: Llama-3.1-8B.}
+\label{tab:hw}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{Metric}} & \textbf{SLM} & \textbf{LLM} & \textbf{Ratio} \\
+ & MedGemma-4B & Llama-3.1-8B & LLM/SLM \\
+\midrule
+Peak VRAM used & 5.00\,GB / 33.4\% & 9.39\,GB / 62.6\% & $1.88\times$ \\
+Peak CUDA allocated & 4.01\,GB & 7.03\,GB & $1.75\times$ \\
+GPU util.\ end of run & 11\% & 78\% & $7.1\times$ \\
+GPU power end of run & 54.0\,W & 62.1\,W & $1.15\times$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.92\columnwidth]{figure7.pdf}
+\captionof{figure}{End-of-run hardware footprint on Tesla T4: SLM vs.\ LLM.}
+\label{fig:hw}
+\end{center}
+
+Mean Joules per query are close between classes on the logged SLM and LLM representative runs in Table~\ref{tab:energy}, so the clearer SLM advantage is peak memory rather than per-query energy.
+In several No-Retrieval rows the SLM uses slightly more Joules per query than the LLM, by $+$5.0\,J on MedQA; this can occur when decode length, kernel efficiency, or batch scheduling differ under matched 4-bit loads, and it reinforces that VRAM, not raw Joules per query, is the main hosting limit here.
+Retrieval adds roughly 35\,J per PubMedQA query for both classes because the longer grounding prompt increases decode work.
+A single T4 can support an estimated 4 to 8 concurrent SLM queries for an initial local deployment, subject to multi-user load re-validation.
+Peak CUDA allocation follows the same pattern, 4.01\,GB for the SLM versus 7.03\,GB for the LLM, which matters for on-premise clinics that cannot provision multi-GPU servers.
+
+\begin{center}
+\captionof{table}{Mean GPU energy in Joules per query on Tesla T4. SLM: MedGemma-4B; LLM: Llama-3.1-8B.}
+\label{tab:energy}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\textbf{Benchmark} & \textbf{Config} & \textbf{SLM} & \textbf{LLM} & $\boldsymbol{\Delta}$ \\
+\midrule
+MedQA & NR & 87.1 & 82.1 & $+$5.0 \\
+MMLU-Med & NR & 84.6 & 77.1 & $+$7.5 \\
+\midrule
+PubMedQA & NR & 59.1 & 54.0 & $+$5.1 \\
+PubMedQA & R & 93.8 & 87.2 & $+$6.6 \\
+\midrule
+PubMedQA & R overhead & $+$34.7 & $+$33.2 & $+$1.5 \\
+\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize NR: No-Retrieval; R: Retrieval. $\Delta$: SLM$-$LLM in Joules per query. Overhead: R$-$NR.}
+\end{center}
+
+Taken together, the faithfulness and footprint results point to the same deployment preference: choose a medical SLM when grounded explanations and limited VRAM both matter, and treat retrieval as a task-gated option rather than a default switch.
+For clinics with limited hardware, sizing servers around observed peak VRAM of about 5\,GB per SLM worker is more actionable than comparing advertised parameter counts.
+
+\subsection{Discussion}
+\label{sec:discussion}
+
+\textbf{RQ1.} A single commodity GPU is sufficient for the tested open-weight models.
+Medical SLMs are competitive on accuracy, within about 3 to 4 mean points of the best LLM, and stronger on peak footprint, with about $1.9\times$ lower VRAM.
+Retrieval helps only on evidence-aligned PubMedQA-style tasks; it should not be assumed to raise MedQA or MMLU-Medical scores on a small abstract and guideline corpus.
+
+\textbf{RQ2.} Retrieval can raise faithfulness when corpus and task align, as with PubMedQA for MedGemma-4B, but can also produce silent grounding failure for a high-accuracy general LLM, with near-zero faithfulness on MedQA and MMLU-Medical under Retrieval.
+For public-facing guidance, faithfulness should outweigh small accuracy gaps: a roughly 60\% accurate and 86\% faithful SLM is preferable to a roughly 66\% accurate and 33\% faithful LLM when answers must be auditable.
+
+\textbf{RQ3.} Benchmark conclusions should be conditioned on task type and evaluation scale.
+Small pilots can overstate retrieval benefits for SLMs, since the advantage at $n{=}100$ reverses by $n{=}5{,}000$, so tests at multiple sample sizes are required before deployment-oriented claims.
+Reporting energy and peak VRAM beside accuracy prevents confusing ``cheaper per query'' with ``cheaper to host.''
+
+Practical implication: prefer a medical SLM when grounded explanations matter; enable retrieval only for evidence-seeking queries; report faithfulness with accuracy; and size hardware around observed peak VRAM rather than peak parameter marketing claims.
+
+\textbf{Limitations:}
+The corpus is small at 115 documents and 556 segments and partially PubMedQA-aligned, so PubMedQA Retrieval gains and high gold-subset recall should not be generalized to large medical indexes without a leakage-controlled ablation.
+Automatic faithfulness is an LLM-as-judge proxy, not clinician validation, and is reported in depth only for MedGemma-4B and Llama-3.1-8B.
+Claim-verifier blocking rates, chain-of-thought and few-shot prompting baselines, and BM25-only ablations are not included in this short paper.
+Energy figures are GPU-scoped and exclude facility overhead; end-of-run utilization is a snapshot metric.
+Localization of guidelines for a specific national health setting is future work.
+
+\textbf{Outlook:}
+Expand corpus coverage with leakage-controlled indexes; complete faithfulness for all five models; add bootstrap confidence intervals; run BM25-only and prompting baselines; measure claim-verifier blocking; add clinician review; and re-validate under real multi-user load.
+\section{Conclusion}
+\label{sec:conclusion}
+
+We benchmarked five language models on three medical QA datasets with and without retrieval over a small biomedical corpus. Four practical conclusions follow. First, model-task fit outweighs parameter count in the 4B to 8B range: a general-purpose large model leads mean No-Retrieval accuracy, while medical SLMs remain close and win on broad medical knowledge. Second, retrieval is task-specific: it reliably helps biomedical abstract QA, but should not be treated as a default for exam-style or broad knowledge tasks without coverage validation. Third, faithfulness can diverge sharply from accuracy, so grounded deployments need faithfulness checks. Fourth, SLMs offer a substantially smaller peak GPU footprint on T4 hardware, which matters for local clinics with limited on-premise hardware. Together, these findings support interpreting medical LLM benchmarks with retrieval contrasts, scale checks, grounding metrics, and efficiency reporting, not leaderboard accuracy alone. Clinical validation and regulatory assessment remain future work; this paper does not claim real-world clinical safety.
+
+\section*{Acknowledgment}
+The authors thank United International University for academic support. AI-assisted tools during manuscript preparation. This work does not claim clinical safety or regulatory certification.
+
+\bibliographystyle{IEEEtran}
+\bibliography{IEEEabrv,references}
+
+\end{document}

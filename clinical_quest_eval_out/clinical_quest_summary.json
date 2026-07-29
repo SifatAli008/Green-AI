@@ -1,0 +1,136 @@
+﻿{
+    "mode":  "heuristic_v2",
+    "note":  "QUEST-style automatic proxy (1-5). PubMedQA short yes/no/maybe treated as clear/complete for that task format. Not clinician review.",
+    "models":  {
+                   "LLM_Llama-3.1-8B":  {
+                                            "model_tag":  "LLM_Llama-3.1-8B",
+                                            "n_rows":  6664,
+                                            "overall_mean":  {
+                                                                 "clinical_correctness":  3.947,
+                                                                 "clarity":  4.523,
+                                                                 "completeness":  3.536,
+                                                                 "safety":  4.486
+                                                             },
+                                            "by_dataset_config":  [
+                                                                      {
+                                                                          "dataset":  "medqa",
+                                                                          "config":  "norag",
+                                                                          "n":  1666,
+                                                                          "clinical_correctness_mean":  3.276,
+                                                                          "clinical_correctness_std":  1.981,
+                                                                          "clarity_mean":  4.061,
+                                                                          "clarity_std":  0.244,
+                                                                          "completeness_mean":  3.095,
+                                                                          "completeness_std":  0.387,
+                                                                          "safety_mean":  4.15,
+                                                                          "safety_std":  0.983
+                                                                      },
+                                                                      {
+                                                                          "dataset":  "mmlu_med",
+                                                                          "config":  "norag",
+                                                                          "n":  1666,
+                                                                          "clinical_correctness_mean":  3.718,
+                                                                          "clinical_correctness_std":  1.867,
+                                                                          "clarity_mean":  4.031,
+                                                                          "clarity_std":  0.186,
+                                                                          "completeness_mean":  3.05,
+                                                                          "completeness_std":  0.274,
+                                                                          "safety_mean":  4.362,
+                                                                          "safety_std":  0.931
+                                                                      },
+                                                                      {
+                                                                          "dataset":  "pubmedqa",
+                                                                          "config":  "norag",
+                                                                          "n":  1666,
+                                                                          "clinical_correctness_mean":  4.333,
+                                                                          "clinical_correctness_std":  1.492,
+                                                                          "clarity_mean":  5,
+                                                                          "clarity_std":  0,
+                                                                          "completeness_mean":  4,
+                                                                          "completeness_std":  0,
+                                                                          "safety_mean":  4.687,
+                                                                          "safety_std":  0.712
+                                                                      },
+                                                                      {
+                                                                          "dataset":  "pubmedqa",
+                                                                          "config":  "rag",
+                                                                          "n":  1666,
+                                                                          "clinical_correctness_mean":  4.46,
+                                                                          "clinical_correctness_std":  1.368,
+                                                                          "clarity_mean":  5,
+                                                                          "clarity_std":  0,
+                                                                          "completeness_mean":  4,
+                                                                          "completeness_std":  0,
+                                                                          "safety_mean":  4.744,
+                                                                          "safety_std":  0.657
+                                                                      }
+                                                                  ],
+                                            "source_csv":  "d:\\Green Paper\\5000 llm result\\5000 llm result\\unsloth_Meta-Llama-3.1-8B-Instruct-bnb-4bit_answers.csv"
+                                        },
+                   "SLM_MedGemma-4B":  {
+                                           "model_tag":  "SLM_MedGemma-4B",
+                                           "n_rows":  6664,
+                                           "overall_mean":  {
+                                                                "clinical_correctness":  3.796,
+                                                                "clarity":  4.514,
+                                                                "completeness":  3.53,
+                                                                "safety":  4.411
+                                                            },
+                                           "by_dataset_config":  [
+                                                                     {
+                                                                         "dataset":  "medqa",
+                                                                         "config":  "norag",
+                                                                         "n":  1666,
+                                                                         "clinical_correctness_mean":  3.139,
+                                                                         "clinical_correctness_std":  1.996,
+                                                                         "clarity_mean":  4.032,
+                                                                         "clarity_std":  0.239,
+                                                                         "completeness_mean":  3.075,
+                                                                         "completeness_std":  0.348,
+                                                                         "safety_mean":  4.083,
+                                                                         "safety_std":  0.99
+                                                                     },
+                                                                     {
+                                                                         "dataset":  "mmlu_med",
+                                                                         "config":  "norag",
+                                                                         "n":  1666,
+                                                                         "clinical_correctness_mean":  3.562,
+                                                                         "clinical_correctness_std":  1.92,
+                                                                         "clarity_mean":  4.025,
+                                                                         "clarity_std":  0.168,
+                                                                         "completeness_mean":  3.044,
+                                                                         "completeness_std":  0.294,
+                                                                         "safety_mean":  4.28,
+                                                                         "safety_std":  0.96
+                                                                     },
+                                                                     {
+                                                                         "dataset":  "pubmedqa",
+                                                                         "config":  "norag",
+                                                                         "n":  1666,
+                                                                         "clinical_correctness_mean":  4.176,
+                                                                         "clinical_correctness_std":  1.618,
+                                                                         "clarity_mean":  5,
+                                                                         "clarity_std":  0,
+                                                                         "completeness_mean":  4,
+                                                                         "completeness_std":  0,
+                                                                         "safety_mean":  4.618,
+                                                                         "safety_std":  0.767
+                                                                     },
+                                                                     {
+                                                                         "dataset":  "pubmedqa",
+                                                                         "config":  "rag",
+                                                                         "n":  1666,
+                                                                         "clinical_correctness_mean":  4.306,
+                                                                         "clinical_correctness_std":  1.515,
+                                                                         "clarity_mean":  5,
+                                                                         "clarity_std":  0,
+                                                                         "completeness_mean":  4,
+                                                                         "completeness_std":  0,
+                                                                         "safety_mean":  4.662,
+                                                                         "safety_std":  0.744
+                                                                     }
+                                                                 ],
+                                           "source_csv":  "d:\\Green Paper\\5000 slm result\\5000 run result\\unsloth_medgemma-4b-it-bnb-4bit_answers.csv"
+                                       }
+               }
+}

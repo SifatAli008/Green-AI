@@ -173,6 +173,11 @@ def recall_health_check(
         "recall_at_3": [],
         "recall_at_5": [],
         "recall_at_10": [],
+        "recall_at_15": [],
+        "recall_at_25": [],
+        "recall_at_50": [],
+        "recall_at_75": [],
+        "recall_at_100": [],
         "mrr": [],
     }
     for i, row in enumerate(ds):
@@ -184,12 +189,17 @@ def recall_health_check(
         if not q or not pid:
             continue
         qv = model.encode([q], normalize_embeddings=True, convert_to_numpy=True).astype("float32")
-        _d, idxs = index.search(qv, min(10, index.ntotal))
+        _d, idxs = index.search(qv, min(100, index.ntotal))
         ranked = [sources[j] for j in idxs[0]]
         buckets["recall_at_1"].append(_recall_at_k(ranked, gold, 1))
         buckets["recall_at_3"].append(_recall_at_k(ranked, gold, 3))
         buckets["recall_at_5"].append(_recall_at_k(ranked, gold, 5))
         buckets["recall_at_10"].append(_recall_at_k(ranked, gold, 10))
+        buckets["recall_at_15"].append(_recall_at_k(ranked, gold, 15))
+        buckets["recall_at_25"].append(_recall_at_k(ranked, gold, 25))
+        buckets["recall_at_50"].append(_recall_at_k(ranked, gold, 50))
+        buckets["recall_at_75"].append(_recall_at_k(ranked, gold, 75))
+        buckets["recall_at_100"].append(_recall_at_k(ranked, gold, 100))
         buckets["mrr"].append(_mrr(ranked, gold))
 
     if not buckets["recall_at_1"]:

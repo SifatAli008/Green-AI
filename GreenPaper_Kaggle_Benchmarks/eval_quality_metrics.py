@@ -117,7 +117,7 @@ def mrr(
 def compute_retrieval_metrics(
     ranked_doc_ids: Sequence[str],
     relevant_ids: Union[AbstractSet[str], Iterable[str]],
-    ks: Sequence[int] = (1, 3, 5, 10),
+    ks: Sequence[int] = (1, 3, 5, 10, 15, 25, 50, 75, 100),
 ) -> Dict[str, float]:
     """Per-query Recall@K and MRR for one ranked retrieval list."""
     rel = set(relevant_ids) if not isinstance(relevant_ids, set) else relevant_ids
@@ -131,7 +131,7 @@ def compute_retrieval_metrics(
 
 def mean_retrieval_metrics(
     per_query: Sequence[Dict[str, float]],
-    ks: Sequence[int] = (1, 3, 5, 10),
+    ks: Sequence[int] = (1, 3, 5, 10, 15, 25, 50, 75, 100),
 ) -> Dict[str, Optional[float]]:
     """Macro-average of per-query retrieval metrics (skips NaN)."""
     if not per_query:

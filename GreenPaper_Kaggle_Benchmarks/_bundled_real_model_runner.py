@@ -974,7 +974,7 @@ def _clear_rag_cache() -> None:
 
 
 def _rag_metrics_max_k() -> int:
-    raw = os.environ.get("RAG_METRICS_MAX_K", "50").strip()
+    raw = os.environ.get("RAG_METRICS_MAX_K", "100").strip()
     try:
         return max(1, int(raw))
     except ValueError:
