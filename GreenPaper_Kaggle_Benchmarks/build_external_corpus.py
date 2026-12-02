@@ -101,18 +101,23 @@ def load_pubmedqa_excluded_pubids() -> Set[str]:
     from datasets import load_dataset
 
     excluded: Set[str] = set()
-    for config in ("pqa_labeled", "pqa_artificial", "pqa_unlabeled"):
-        try:
-            dset = load_dataset("pubmed_qa", config)
-        except Exception as ex:
-            print(f"  skip pubmed_qa/{config}: {ex}", flush=True)
-            continue
-        splits = list(dset.keys()) if hasattr(dset, "keys") else ["train"]
-        for split in splits:
-            for row in dset[split]:
-                pid = str(row.get("pubid", row.get("id", ""))).strip()
-                if pid:
-                    excluded.add(pid)
+    for repo in ("qiaojin/PubMedQA", "pubmed_qa"):
+        loaded_any = False
+        for config in ("pqa_labeled", "pqa_artificial", "pqa_unlabeled"):
+            try:
+                dset = load_dataset(repo, config)
+            except Exception as ex:
+                print(f"  skip {repo}/{config}: {ex}", flush=True)
+                continue
+            loaded_any = True
+            splits = list(dset.keys()) if hasattr(dset, "keys") else ["train"]
+            for split in splits:
+                for row in dset[split]:
+                    pid = str(row.get("pubid", row.get("id", ""))).strip()
+                    if pid:
+                        excluded.add(pid)
+        if loaded_any:
+            break
     print(f"Excluded PubMedQA pubids: {len(excluded)}", flush=True)
     return excluded
 
@@ -143,9 +148,14 @@ def load_context_fingerprints() -> Set[str]:
     from datasets import load_dataset
 
     fps: Set[str] = set()
-    try:
-        ds = load_dataset("pubmed_qa", "pqa_labeled", split="train")
-    except Exception:
+    ds = None
+    for repo in ("qiaojin/PubMedQA", "pubmed_qa"):
+        try:
+            ds = load_dataset(repo, "pqa_labeled", split="train")
+            break
+        except Exception:
+            continue
+    if ds is None:
         return fps
     for row in ds:
         ctx = row.get("context")
@@ -175,12 +185,46 @@ def iter_medquad_chunks(
     overlap_words: int,
     min_words: int,
     context_fps: Set[str],
+    holdout_n: int = 500,
+    holdout_seed: int = 42,
+    holdout_out: str = "",
 ) -> Iterator[Dict[str, Any]]:
+    import random
     from datasets import load_dataset
 
     ds = load_dataset("keivalya/MedQuad-MedicalQnADataset", split="train")
-    print(f"MedQuad: {len(ds)} Q&A rows", flush=True)
+    n_total = len(ds)
+    print(f"MedQuad: {n_total} Q&A rows (holding out {holdout_n} test rows, seed={holdout_seed})", flush=True)
+    holdout_indices: Set[int] = set()
+    if holdout_n > 0 and n_total > holdout_n:
+        rng = random.Random(holdout_seed)
+        holdout_indices = set(rng.sample(range(n_total), holdout_n))
+
+    if holdout_out and holdout_indices:
+        os.makedirs(os.path.dirname(os.path.abspath(holdout_out)) or ".", exist_ok=True)
+        with open(holdout_out, "w", encoding="utf-8") as hfout:
+            for idx in sorted(holdout_indices):
+                row = ds[idx]
+                hfout.write(
+                    json.dumps(
+                        {
+                            "id": f"medquad_{idx}",
+                            "question": str(row.get("Question") or "").strip(),
+                            "answer": str(row.get("Answer") or "").strip(),
+                            "qtype": str(row.get("qtype") or "general").strip(),
+                        },
+                        ensure_ascii=False,
+                    )
+                    + "\n"
+                )
+        print(f"Saved MedQuad test holdout ({len(holdout_indices)} items) -> {holdout_out}", flush=True)
+
     for i, row in enumerate(ds):
+        if i in holdout_indices:
+            ans_h = str(row.get("Answer") or "").strip()
+            if len(ans_h) > 80:
+                context_fps.add(_fingerprint(ans_h))
+            continue
         qtype = str(row.get("qtype") or "general")
         answer = str(row.get("Answer") or "").strip()
         if _leaks_benchmark(context_fps, answer):
@@ -252,13 +296,16 @@ def iter_pubmed_abstract_chunks(
 def build_corpus(
     out_path: str,
     *,
-    target_chunks: int = 25_000,
+    target_chunks: int = 50_000,
     chunk_words: int = 300,
     overlap_words: int = 54,
     min_words: int = 40,
     legacy_chunks: str = "",
     medquad_only: bool = False,
     pubmed_cap: int = 0,
+    medquad_holdout_n: int = 500,
+    medquad_holdout_seed: int = 42,
+    medquad_holdout_out: str = "",
 ) -> int:
     excluded = load_pubmedqa_excluded_pubids()
     if legacy_chunks:
@@ -276,6 +323,9 @@ def build_corpus(
             overlap_words=overlap_words,
             min_words=min_words,
             context_fps=context_fps,
+            holdout_n=medquad_holdout_n,
+            holdout_seed=medquad_holdout_seed,
+            holdout_out=medquad_holdout_out,
         ):
             fout.write(json.dumps(ch, ensure_ascii=False) + "\n")
             written += 1
@@ -323,7 +373,7 @@ def main() -> None:
         default=os.path.join("kaggle_working", "rag_index", "external_chunks.jsonl"),
         help="Output JSONL path",
     )
-    p.add_argument("--target_chunks", type=int, default=25_000, help="Target chunk count (15k-50k)")
+    p.add_argument("--target_chunks", type=int, default=50_000, help="Target chunk count (15k-50k)")
     p.add_argument("--chunk_words", type=int, default=300, help="~256-384 tokens per chunk")
     p.add_argument("--overlap_words", type=int, default=54, help="~18%% overlap")
     p.add_argument("--min_words", type=int, default=40)
@@ -343,6 +393,13 @@ def main() -> None:
         default=0,
         help="Max chunks from PubMed stream (0 = fill to target)",
     )
+    p.add_argument("--medquad_holdout_n", type=int, default=500, help="Hold out N MedQuad test rows from corpus")
+    p.add_argument("--medquad_holdout_seed", type=int, default=42, help="Seed for MedQuad test holdout")
+    p.add_argument(
+        "--medquad_holdout_out",
+        default=os.path.join("kaggle_working", "medquad_test_holdout.jsonl"),
+        help="Path to write held-out MedQuad test items",
+    )
     args = p.parse_args()
 
     if args.target_chunks < 1000:
@@ -358,6 +415,9 @@ def main() -> None:
         legacy_chunks=args.legacy_chunks if args.legacy_chunks else "",
         medquad_only=args.medquad_only,
         pubmed_cap=args.pubmed_cap,
+        medquad_holdout_n=args.medquad_holdout_n,
+        medquad_holdout_seed=args.medquad_holdout_seed,
+        medquad_holdout_out=args.medquad_holdout_out,
     )
     if n < 1:
         sys.exit(2)
