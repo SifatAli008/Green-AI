@@ -18,6 +18,28 @@
 
 See `GreenPaper_Kaggle_Benchmarks/clean_corpus.py`. Output: `GreenPaper_Kaggle_Benchmarks/kaggle_working/scale50k_v6_out/rag_index_50k_cleaned/`. Excluded items are logged in `excluded_log.jsonl` with a reason.
 
+Decontamination against the 500-question MedQuAD holdout uses 8-gram shingle overlap removal (`GreenPaper_Kaggle_Benchmarks/decontaminate.py`); output `chunks_paper_50k_decontam.jsonl`. After decontamination, 0 of 500 holdout answers share 4+ consecutive 8-grams with the corpus.
+
+## Provenance and licensing metadata
+
+Every chunk in the cleaned corpus carries these fields for Trustworthy NLP reporting:
+
+- `content_type`: `abstract` (PubMed abstract), `guideline` (institutional guideline), `crowdsourced_summary` (WikiDoc), `textbook` (textbook/review), or `faq` (MedQuAD Q&A).
+- `license`: per-source reuse terms (e.g. `Public Domain (PubMed/NCBI)`, `CC-BY-SA 3.0 (WikiDoc)`, `CC-BY 4.0 (MedQuAD / NIH)`).
+- `source_url`: best-effort link to the original source (PubMed, CDC, NICE, WHO, WikiDoc, MedlinePlus).
+
+Stratum B non-clinical outliers (e.g. state fossils, physics laws, AI topics) are filtered out via a denylist and logged as `non_clinical_outlier` in `excluded_log.jsonl`.
+
+## Stratum composition (content type)
+
+| content_type | chunks |
+|---|---|
+| abstract | 58,754 |
+| faq | 6,829 |
+| crowdsourced_summary | 5,177 |
+| textbook | 4,489 |
+| guideline | 1,525 |
+
 ## Excluded-source gate
 
 Every candidate source must pass all six questions before inclusion:

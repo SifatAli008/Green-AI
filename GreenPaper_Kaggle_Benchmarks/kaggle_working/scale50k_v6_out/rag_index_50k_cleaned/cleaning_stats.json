@@ -1,9 +1,10 @@
 {
   "input_chunks": 76878,
-  "cleaned_chunks": 76807,
-  "excluded_chunks": 71,
+  "cleaned_chunks": 76774,
+  "excluded_chunks": 104,
   "reason_counts": {
     "too_short_after_clean": 22,
+    "non_clinical_outlier": 33,
     "pure_boilerplate": 5,
     "broken_text": 25,
     "near_duplicate": 19
@@ -17,11 +18,18 @@
   },
   "stratum_after": {
     "D": 6829,
-    "B": 17900,
+    "B": 17867,
     "C": 8966,
     "A": 38821,
     "E": 4291
   },
-  "reduction_pct": 0.09,
-  "near_dup_candidates": 667825
+  "content_type_counts": {
+    "faq": 6829,
+    "crowdsourced_summary": 5177,
+    "guideline": 1525,
+    "textbook": 4489,
+    "abstract": 58754
+  },
+  "reduction_pct": 0.14,
+  "near_dup_candidates": 667614
 }

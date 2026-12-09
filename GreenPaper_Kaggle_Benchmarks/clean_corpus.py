@@ -81,7 +81,100 @@ def is_broken(text: str) -> bool:
     return False
 
 
-def shingle_set(text: str) -> set:
+# --- Audit fixes (TrustNLP submission) ---
+NON_CLINICAL_PATTERNS = [
+    r"fossil", r"circuital", r"evolutionary biology", r"artificial intelligence",
+    r"travel route", r"solid waste", r"\bphysics\b", r"\bastronomy\b", r"\bgeology\b",
+    r"\bbotany\b", r"\bzoology\b", r"\bclimate\b", r"\bphilosophy\b", r"\bsociology\b",
+    r"\beconomics\b", r"\bcomputer\b", r"\bsoftware\b", r"\bengineering\b", r"\bquantum\b",
+    r"\brelativity\b", r"\bthermodynamics\b", r"\boptics\b", r"\bacoustics\b",
+    r"\bcalculus\b", r"\balgebra\b", r"\bgeometry\b", r"\btrigonometry\b", r"\btheorem\b",
+    r"\bstochastic programming\b", r"\bmathematics\b", r"\bchemistry\b", r"\becology\b",
+    r"\barchaeology\b", r"\banthropology\b", r"\blinguistics\b", r"manual of style",
+    r"disambiguation", r"timeline of the history of scientific",
+    r"list of u\.s\. state fossils", r"list of evolutionary biology topics",
+]
+
+LICENSE_MAP = [
+    ("guideline_wikidoc", "CC-BY-SA 3.0 (WikiDoc)"),
+    ("guideline_cdc", "Public Domain (CDC)"),
+    ("guideline_nice", "NICE Open Content Licence"),
+    ("guideline_who", "CC-BY-NC-SA 3.0 IGO (WHO)"),
+    ("guideline_cco", "CC0 1.0 (CCO)"),
+    ("guideline_cma", "CMA Content Licence"),
+    ("guideline_spor", "SPOR Content Licence"),
+    ("guideline_icrc", "ICRC Content Licence"),
+    ("guideline_pubmed", "Public Domain (PubMed)"),
+    ("guideline", "Institutional guideline licence"),
+    ("pubmed", "Public Domain (PubMed/NCBI)"),
+    ("medquad", "CC-BY 4.0 (MedQuAD / NIH)"),
+    ("textbook", "Fair Use / Educational (textbook)"),
+]
+
+
+def content_type_for(r):
+    src = r.get("source", "")
+    if src.startswith("pubmed"):
+        return "abstract"
+    if src.startswith("medquad"):
+        return "faq"
+    if src.startswith("guideline_wikidoc"):
+        return "crowdsourced_summary"
+    if src.startswith("guideline"):
+        return "guideline"
+    if src.startswith("textbook"):
+        return "textbook"
+    return "unknown"
+
+
+def license_for(r):
+    src = r.get("source", "")
+    for key, lic in LICENSE_MAP:
+        if src.startswith(key):
+            return lic
+    return "Unknown"
+
+
+def source_url_for(r):
+    src = r.get("source", "")
+    pmid = r.get("pmid", "")
+    text = r.get("text", "")
+    if src.startswith("pubmed") and pmid:
+        return "https://pubmed.ncbi.nlm.nih.gov/%s/" % pmid
+    if src.startswith("medquad"):
+        return "https://medlineplus.gov/ (MedQuAD %s)" % src
+    if src.startswith("guideline_wikidoc"):
+        m = re.match(r"\[([^\]]+)\]", text)
+        title = m.group(1).split("|")[0].strip() if m else ""
+        return "https://www.wikidoc.org/index.php/%s" % title.replace(" ", "_")
+    if src.startswith("guideline_cdc"):
+        return "https://www.cdc.gov/"
+    if src.startswith("guideline_nice"):
+        return "https://www.nice.org.uk/"
+    if src.startswith("guideline_who"):
+        return "https://www.who.int/"
+    if src.startswith("guideline_cco"):
+        return "https://www.cancercareontario.ca/"
+    return ""
+
+
+def is_non_clinical_stratum_b(r):
+    if r.get("stratum") != "B":
+        return False
+    if not r.get("source", "").startswith("guideline_wikidoc"):
+        return False
+    text = r.get("text", "")
+    m = re.match(r"\[([^\]]+)\]", text)
+    title = (m.group(1) if m else "").lower()
+    return any(re.search(p, title) for p in NON_CLINICAL_PATTERNS)
+
+
+def add_audit_fields(r):
+    r["content_type"] = content_type_for(r)
+    r["license"] = license_for(r)
+    r["source_url"] = source_url_for(r)
+    return r
+
     words = text.lower().split()
     if len(words) < SHINGLE_K:
         return set([" ".join(words)])
@@ -101,7 +194,7 @@ def main() -> None:
     excluded = []
     cleaned_rows = []
 
-    # Pass 1: clean text, drop boilerplate/broken/too-short
+    # Pass 1: clean text, drop boilerplate/broken/too-short, plus non-clinical outliers (Stratum B)
     for r in rows:
         orig = r.get("text", "")
         cleaned = clean_text(orig)
@@ -112,6 +205,8 @@ def main() -> None:
             reason = "broken_text"
         elif len(cleaned) < 120:
             reason = "too_short_after_clean"
+        elif is_non_clinical_stratum_b(r):
+            reason = "non_clinical_outlier"
         if reason:
             excluded.append({
                 "chunk_id": r.get("chunk_id"),
@@ -124,6 +219,7 @@ def main() -> None:
         r2 = dict(r)
         r2["text"] = cleaned
         r2["text_original_len"] = len(orig)
+        add_audit_fields(r2)
         cleaned_rows.append(r2)
 
     # Pass 2: near-duplicate removal.
@@ -243,6 +339,7 @@ def main() -> None:
     reason_counts = Counter(e["reason"] for e in excluded)
     stratum_before = Counter(r.get("stratum") for r in rows)
     stratum_after = Counter(r.get("stratum") for r in final_rows)
+    content_type_counts = Counter(r.get("content_type") for r in final_rows)
     stats = {
         "input_chunks": len(rows),
         "cleaned_chunks": len(final_rows),
@@ -250,6 +347,7 @@ def main() -> None:
         "reason_counts": dict(reason_counts),
         "stratum_before": dict(stratum_before),
         "stratum_after": dict(stratum_after),
+        "content_type_counts": dict(content_type_counts),
         "reduction_pct": round(100 * (len(rows) - len(final_rows)) / len(rows), 2),
         "near_dup_candidates": len(cand),
     }
