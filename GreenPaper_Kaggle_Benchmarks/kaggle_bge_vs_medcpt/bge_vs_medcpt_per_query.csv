@@ -1,0 +1,875 @@
+domain,question,qtype,n_relevant,bge_recall3,bge_mrr3,bge_ndcg3,medcpt_recall3,medcpt_mrr3,medcpt_ndcg3
+PubMed,What are the treatments for Parasites - Hookworm ?,treatment,7,0.42857142857142855,1.0,1.0,0.2857142857142857,1.0,0.7653606369886217
+PubMed,What are the treatments for Nocardiosis ?,treatment,1,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed,Who is at risk for Parasites - Fascioliasis (Fasciola Infection)? ?,susceptibility,2,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed,How to diagnose Crimean-Congo Hemorrhagic Fever (CCHF) ?,diagnosis,5,0.6,1.0,1.0,0.4,0.5,0.5307212739772434
+PubMed,What are the treatments for Tuberculosis (TB) ?,treatment,137,0.021897810218978103,1.0,1.0,0.021897810218978103,1.0,1.0
+PubMed,What are the treatments for Multiple Sclerosis ?,treatment,120,0.025,1.0,1.0,0.025,1.0,1.0
+PubMed,What is the outlook for Restless Legs Syndrome ?,prognosis,4,0.5,1.0,0.7653606369886217,0.5,0.5,0.5307212739772434
+PubMed,What is (are) Attention Deficit-Hyperactivity Disorder ?,info,41,0.07317073170731707,1.0,1.0,0.07317073170731707,1.0,1.0
+PubMed,What are the treatments for Essential Tremor ?,treatment,6,0.5,1.0,1.0,0.3333333333333333,1.0,0.7653606369886217
+PubMed,What are the complications of Lupus Nephritis ?,complications,14,0.21428571428571427,1.0,1.0,0.21428571428571427,1.0,1.0
+PubMed,What is (are) Hematuria (Blood in the Urine) ?,info,18,0.16666666666666666,1.0,1.0,0.16666666666666666,1.0,1.0
+PubMed,How to diagnose Hypothyroidism ?,diagnosis,47,0.0425531914893617,1.0,0.7039180890341347,0.06382978723404255,1.0,1.0
+PubMed,How to diagnose Gastroparesis ?,diagnosis,1,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed,What are the symptoms of Abdominal Adhesions ?,symptom,2,0.0,0.0,0.0,0.5,0.3333333333333333,0.3065735963827292
+PubMed,What causes Primary Hyperparathyroidism ?,cause,7,0.14285714285714285,1.0,0.46927872602275644,0.14285714285714285,0.3333333333333333,0.23463936301137822
+PubMed,What is (are) Solitary Kidney ?,info,1,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed,What causes Diarrhea ?,cause,92,0.03260869565217391,1.0,1.0,0.010869565217391304,0.3333333333333333,0.23463936301137822
+PubMed,What is (are) Biliary Atresia ?,info,5,0.2,1.0,0.46927872602275644,0.4,0.5,0.5307212739772434
+PubMed,What are the symptoms of Hemorrhoids ?,symptom,4,0.5,1.0,0.7039180890341347,0.25,0.5,0.2960819109658652
+PubMed,What are the treatments for Cushing's Syndrome ?,treatment,2,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed,What causes IgA Nephropathy ?,cause,11,0.2727272727272727,1.0,1.0,0.2727272727272727,1.0,1.0
+PubMed,What is (are) Neuroblastoma ?,info,32,0.0625,1.0,0.7653606369886217,0.09375,1.0,1.0
+PubMed,What are the stages of Nasopharyngeal Cancer ?,stages,2,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed,What is (are) Childhood Acute Lymphoblastic Leukemia ?,info,2,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed,How to diagnose Laryngeal Cancer ?,diagnosis,4,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed,How to diagnose Ewing Sarcoma ?,diagnosis,7,0.42857142857142855,1.0,1.0,0.42857142857142855,1.0,1.0
+PubMed,What are the symptoms of Oropharyngeal Cancer ?,symptom,14,0.14285714285714285,1.0,0.7653606369886217,0.07142857142857142,1.0,0.46927872602275644
+PubMed,What are the treatments for Rectal Cancer ?,treatment,49,0.04081632653061224,0.5,0.5307212739772434,0.04081632653061224,1.0,0.7653606369886217
+PubMed,What are the treatments for Lip and Oral Cavity Cancer ?,treatment,1,0.0,0.0,0.0,1.0,0.3333333333333333,0.5
+PubMed,What are the symptoms of Endometrial Cancer ?,symptom,39,0.02564102564102564,0.3333333333333333,0.23463936301137822,0.05128205128205128,1.0,0.7039180890341347
+PubMed,What is (are) Endometrial Cancer ?,info,39,0.02564102564102564,1.0,0.46927872602275644,0.07692307692307693,1.0,1.0
+PubMed,What are the symptoms of Ovarian Germ Cell Tumors ?,symptom,1,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed,Who is at risk for Testicular Cancer? ?,susceptibility,3,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed,How to diagnose Intraocular (Uveal) Melanoma ?,diagnosis,10,0.2,1.0,0.7653606369886217,0.2,0.5,0.5307212739772434
+PubMed,What are the stages of Prostate Cancer ?,stages,199,0.010050251256281407,1.0,0.7653606369886217,0.01507537688442211,1.0,1.0
+PubMed,What are the treatments for Gout ?,treatment,11,0.18181818181818182,1.0,0.7039180890341347,0.2727272727272727,1.0,1.0
+PubMed,What is (are) High Blood Cholesterol ?,info,1,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed,What is (are) High Blood Cholesterol ?,info,1,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed,What are the treatments for Lung Cancer ?,treatment,282,0.010638297872340425,1.0,1.0,0.010638297872340425,1.0,1.0
+PubMed,What is (are) Age-related Macular Degeneration ?,info,31,0.0967741935483871,1.0,1.0,0.0967741935483871,1.0,1.0
+PubMed,Who is at risk for Peripheral Arterial Disease (P.A.D.)? ?,susceptibility,10,0.0,0.0,0.0,0.1,1.0,0.46927872602275644
+PubMed,What is (are) Peripheral Arterial Disease (P.A.D.) ?,info,10,0.1,0.5,0.2960819109658652,0.1,1.0,0.46927872602275644
+PubMed,What causes Diabetic Retinopathy ?,cause,49,0.061224489795918366,1.0,1.0,0.04081632653061224,1.0,0.7653606369886217
+PubMed,What are the treatments for COPD ?,treatment,90,0.03333333333333333,1.0,1.0,0.022222222222222223,1.0,0.7039180890341347
+PubMed,What is (are) Dry Mouth ?,info,8,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed,What are the symptoms of Heart Failure ?,symptom,265,0.011320754716981131,1.0,1.0,0.011320754716981131,1.0,1.0
+PubMed,What are the treatments for Heart Failure ?,treatment,265,0.011320754716981131,1.0,1.0,0.011320754716981131,1.0,1.0
+PubMed,What are the treatments for Alzheimer's Disease ?,treatment,221,0.013574660633484163,1.0,1.0,0.013574660633484163,1.0,1.0
+PubMed,How to diagnose Psoriasis ?,diagnosis,56,0.05357142857142857,1.0,1.0,0.05357142857142857,1.0,1.0
+PubMed,What are the treatments for Psoriasis ?,treatment,56,0.05357142857142857,1.0,1.0,0.05357142857142857,1.0,1.0
+PubMed,What are the symptoms of Heart Attack ?,symptom,4,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed,What are the treatments for Parkinson's Disease ?,treatment,170,0.01764705882352941,1.0,1.0,0.01764705882352941,1.0,1.0
+PubMed,What are the treatments for Congenital Heart Defects ?,treatment,4,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed,How to diagnose Cystic Fibrosis ?,diagnosis,37,0.08108108108108109,1.0,1.0,0.08108108108108109,1.0,1.0
+PubMed,How to diagnose Peripheral Artery Disease ?,diagnosis,16,0.0625,0.5,0.2960819109658652,0.125,0.5,0.5307212739772434
+PubMed,What are the symptoms of Sarcoidosis ?,symptom,11,0.2727272727272727,1.0,1.0,0.18181818181818182,1.0,0.7039180890341347
+PubMed,What causes Pneumonia ?,cause,198,0.015151515151515152,1.0,1.0,0.010101010101010102,1.0,0.7653606369886217
+PubMed,What are the symptoms of Pneumonia ?,symptom,198,0.015151515151515152,1.0,1.0,0.010101010101010102,1.0,0.7653606369886217
+PubMed,How to diagnose Hypersensitivity Pneumonitis ?,diagnosis,3,0.6666666666666666,1.0,0.7653606369886217,0.6666666666666666,1.0,0.7653606369886217
+PubMed,Who is at risk for Atrial Fibrillation? ?,susceptibility,159,0.018867924528301886,1.0,1.0,0.018867924528301886,1.0,1.0
+PubMed,What are the symptoms of Polycythemia Vera ?,symptom,4,0.25,1.0,0.46927872602275644,0.5,1.0,0.7039180890341347
+PubMed,Who is at risk for Deep Vein Thrombosis? ?,susceptibility,17,0.11764705882352941,1.0,0.7653606369886217,0.0,0.0,0.0
+PubMed,How to diagnose Deep Vein Thrombosis ?,diagnosis,17,0.11764705882352941,1.0,0.7039180890341347,0.0,0.0,0.0
+PubMed,What are the treatments for Idiopathic Pulmonary Fibrosis ?,treatment,14,0.21428571428571427,1.0,1.0,0.14285714285714285,1.0,0.7039180890341347
+PubMed,What is (are) Chronic Myeloid Leukemia ?,info,14,0.07142857142857142,1.0,0.46927872602275644,0.0,0.0,0.0
+PubMed,What is (are) Breast Cancer ?,info,505,0.005940594059405941,1.0,1.0,0.005940594059405941,1.0,1.0
+PubMed,What is (are) Acute Bronchitis ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed,What is (are) Earthquakes ?,info,7,0.14285714285714285,0.5,0.2960819109658652,0.2857142857142857,1.0,0.7653606369886217
+PubMed,What is (are) Hemochromatosis ?,info,6,0.5,1.0,1.0,0.3333333333333333,0.5,0.5307212739772434
+PubMed,What is (are) Attention Deficit Hyperactivity Disorder ?,info,41,0.07317073170731707,1.0,1.0,0.07317073170731707,1.0,1.0
+PubMed,What is (are) Migraine ?,info,49,0.061224489795918366,1.0,1.0,0.061224489795918366,1.0,1.0
+PubMed,What is (are) Pulmonary Fibrosis ?,info,38,0.07894736842105263,1.0,1.0,0.02631578947368421,1.0,0.46927872602275644
+PubMed,What is (are) Brain Tumors ?,info,16,0.0,0.0,0.0,0.0625,0.5,0.2960819109658652
+PubMed,What is (are) Atrial Fibrillation ?,info,159,0.018867924528301886,1.0,1.0,0.018867924528301886,1.0,1.0
+PubMed,What is (are) Fistulas ?,info,12,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed,What is (are) Breast Diseases ?,info,1,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed,What is (are) Melanoma ?,info,131,0.022900763358778626,1.0,1.0,0.022900763358778626,1.0,1.0
+PubMed,What is (are) Pancreatic Diseases ?,info,1,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed,Is Niemann-Pick disease inherited ?,inheritance,3,0.6666666666666666,1.0,0.7039180890341347,0.0,0.0,0.0
+PubMed,What are the treatments for severe congenital neutropenia ?,treatment,1,1.0,0.3333333333333333,0.5,0.0,0.0,0.0
+PubMed,Is paroxysmal nocturnal hemoglobinuria inherited ?,inheritance,4,0.5,1.0,0.7653606369886217,0.25,1.0,0.46927872602275644
+PubMed,What are the genetic changes related to LAMA2-related muscular dystrophy ?,genetic,2,0.5,1.0,0.6131471927654584,0.5,0.3333333333333333,0.3065735963827292
+PubMed,What are the genetic changes related to Kabuki syndrome ?,genetic,2,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed,Is preeclampsia inherited ?,inheritance,31,0.03225806451612903,0.3333333333333333,0.23463936301137822,0.0967741935483871,1.0,1.0
+PubMed,What are the genetic changes related to pulmonary arterial hypertension ?,genetic,17,0.11764705882352941,1.0,0.7653606369886217,0.11764705882352941,0.5,0.5307212739772434
+PubMed,How many people are affected by congenital hypothyroidism ?,frequency,2,0.5,1.0,0.6131471927654584,1.0,1.0,0.9197207891481876
+PubMed,What is (are) metachromatic leukodystrophy ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed,How many people are affected by cleidocranial dysplasia ?,frequency,1,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed,What are the treatments for nemaline myopathy ?,treatment,2,0.5,1.0,0.6131471927654584,1.0,0.5,0.6934264036172708
+PubMed,Is mycosis fungoides inherited ?,inheritance,1,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed,What are the treatments for cone-rod dystrophy ?,treatment,2,0.5,0.5,0.38685280723454163,0.0,0.0,0.0
+PubMed,What is (are) neurofibromatosis type 1 ?,info,4,0.75,1.0,1.0,0.5,1.0,0.7653606369886217
+PubMed,What is (are) Friedreich ataxia ?,info,3,1.0,1.0,1.0,0.3333333333333333,0.3333333333333333,0.23463936301137822
+PubMed,How many people are affected by idiopathic inflammatory myopathy ?,frequency,2,1.0,1.0,1.0,0.5,0.5,0.38685280723454163
+PubMed,What are the genetic changes related to hereditary hypophosphatemic rickets ?,genetic,1,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed,What are the genetic changes related to oculocutaneous albinism ?,genetic,1,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed,What is (are) ovarian cancer ?,info,71,0.014084507042253521,1.0,0.46927872602275644,0.028169014084507043,1.0,0.7039180890341347
+PubMed,Is essential tremor inherited ?,inheritance,6,0.5,1.0,1.0,0.5,1.0,1.0
+PubMed,What are the genetic changes related to centronuclear myopathy ?,genetic,2,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed,What are the treatments for centronuclear myopathy ?,treatment,2,0.5,1.0,0.6131471927654584,1.0,0.5,0.6934264036172708
+PubMed,How many people are affected by congenital diaphragmatic hernia ?,frequency,6,0.16666666666666666,1.0,0.46927872602275644,0.16666666666666666,0.3333333333333333,0.23463936301137822
+PubMed,What is (are) cranioectodermal dysplasia ?,info,2,0.5,0.5,0.38685280723454163,0.5,0.5,0.38685280723454163
+PubMed,Is phenylketonuria inherited ?,inheritance,8,0.375,1.0,1.0,0.25,1.0,0.7653606369886217
+PubMed,How many people are affected by granulomatosis with polyangiitis ?,frequency,6,0.5,1.0,1.0,0.5,1.0,1.0
+PubMed,How many people are affected by progressive external ophthalmoplegia ?,frequency,1,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed,What are the genetic changes related to spina bifida ?,genetic,6,0.16666666666666666,1.0,0.46927872602275644,0.16666666666666666,0.5,0.2960819109658652
+PubMed,What is (are) neuromyelitis optica ?,info,16,0.1875,1.0,1.0,0.1875,1.0,1.0
+PubMed,Is dyskeratosis congenita inherited ?,inheritance,3,0.6666666666666666,1.0,0.7653606369886217,1.0,1.0,1.0
+PubMed,What are the genetic changes related to achondroplasia ?,genetic,1,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed,What causes Myotonic dystrophy ?,cause,5,0.6,1.0,1.0,0.2,0.3333333333333333,0.23463936301137822
+PubMed,What are the symptoms of Rett syndrome ?,symptom,6,0.5,1.0,1.0,0.5,1.0,1.0
+PubMed,What is (are) Acromegaly ?,info,2,1.0,0.5,0.6934264036172708,1.0,1.0,1.0
+PubMed,What are the symptoms of Hypoplastic left heart syndrome ?,symptom,4,0.75,1.0,1.0,0.75,1.0,1.0
+PubMed,What are the symptoms of Papillary thyroid carcinoma ?,symptom,19,0.15789473684210525,1.0,1.0,0.10526315789473684,1.0,0.7653606369886217
+PubMed,What causes Friedreich ataxia ?,cause,3,1.0,1.0,1.0,0.0,0.0,0.0
+PubMed,How to diagnose Multiple sclerosis ?,diagnosis,120,0.025,1.0,1.0,0.016666666666666666,1.0,0.7653606369886217
+PubMed,What are the symptoms of Alopecia areata ?,symptom,3,0.0,0.0,0.0,0.6666666666666666,1.0,0.7653606369886217
+PubMed,What are the symptoms of Cholesteatoma ?,symptom,3,0.6666666666666666,1.0,0.7653606369886217,0.0,0.0,0.0
+PubMed,Is Duchenne muscular dystrophy inherited ?,inheritance,12,0.25,1.0,1.0,0.08333333333333333,0.3333333333333333,0.23463936301137822
+PubMed,What is (are) Kaposi sarcoma ?,info,4,0.75,1.0,1.0,0.75,1.0,1.0
+PubMed,What is (are) Hydrops fetalis ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed,What are the treatments for Langerhans cell histiocytosis ?,treatment,4,0.5,1.0,0.7653606369886217,0.25,1.0,0.46927872602275644
+PubMed,What are the symptoms of Osteogenesis imperfecta ?,symptom,1,1.0,1.0,1.0,0.0,0.0,0.0
+PubMed,What is (are) Urachal cyst ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed,What are the symptoms of Urachal cyst ?,symptom,1,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed,What are the symptoms of Diabetes mellitus type 1 ?,symptom,2,0.5,1.0,0.6131471927654584,0.0,0.0,0.0
+PubMed,What is (are) Factor V deficiency ?,info,2,0.0,0.0,0.0,1.0,1.0,1.0
+PubMed,What is (are) Hereditary sensory and autonomic neuropathy ?,info,1,0.0,0.0,0.0,1.0,0.3333333333333333,0.5
+PubMed,What are the treatments for Stevens-Johnson syndrome ?,treatment,2,0.0,0.0,0.0,0.5,1.0,0.6131471927654584
+PubMed,What causes Sialadenitis ?,cause,2,0.5,1.0,0.6131471927654584,0.5,1.0,0.6131471927654584
+PubMed,Is Frontal fibrosing alopecia inherited ?,inheritance,2,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed,What causes Multiple myeloma ?,cause,53,0.05660377358490566,1.0,1.0,0.05660377358490566,1.0,1.0
+PubMed,What are the treatments for Multiple myeloma ?,treatment,53,0.05660377358490566,1.0,1.0,0.05660377358490566,1.0,1.0
+PubMed,What is (are) Progressive multifocal leukoencephalopathy ?,info,2,0.5,0.5,0.38685280723454163,1.0,1.0,1.0
+PubMed,What are the treatments for Bell's palsy ?,treatment,3,0.6666666666666666,1.0,0.7653606369886217,0.3333333333333333,1.0,0.46927872602275644
+PubMed,Is Stargardt disease inherited ?,inheritance,1,0.0,0.0,0.0,1.0,0.3333333333333333,0.5
+PubMed,How to diagnose Parkinson disease ?,diagnosis,15,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed,Is Adenoid cystic carcinoma inherited ?,inheritance,4,0.5,1.0,0.7039180890341347,0.5,0.5,0.5307212739772434
+PubMed,How to diagnose Situs inversus ?,diagnosis,1,1.0,1.0,1.0,1.0,0.3333333333333333,0.5
+Clinical Guidelines,How to diagnose Parasites - Trichuriasis (also known as Whipworm Infection) ?,diagnosis,3,0.6666666666666666,1.0,0.7653606369886217,0.6666666666666666,0.5,0.5307212739772434
+Clinical Guidelines,What are the treatments for Parasites - Hookworm ?,treatment,1,1.0,0.5,0.6309297535714575,0.0,0.0,0.0
+Clinical Guidelines,What are the treatments for Nocardiosis ?,treatment,2,0.0,0.0,0.0,0.5,1.0,0.6131471927654584
+Clinical Guidelines,How to diagnose Crimean-Congo Hemorrhagic Fever (CCHF) ?,diagnosis,4,0.75,1.0,1.0,0.75,1.0,1.0
+Clinical Guidelines,What are the treatments for Tuberculosis (TB) ?,treatment,120,0.016666666666666666,1.0,0.7653606369886217,0.025,1.0,1.0
+Clinical Guidelines,Who is at risk for Kyasanur Forest Disease (KFD)? ?,susceptibility,2,1.0,1.0,1.0,1.0,1.0,1.0
+Clinical Guidelines,What is the outlook for Batten Disease ?,prognosis,1,0.0,0.0,0.0,1.0,1.0,1.0
+Clinical Guidelines,What are the treatments for Lambert-Eaton Myasthenic Syndrome ?,treatment,1,1.0,0.3333333333333333,0.5,1.0,1.0,1.0
+Clinical Guidelines,What are the treatments for Multiple Sclerosis ?,treatment,69,0.043478260869565216,1.0,1.0,0.043478260869565216,1.0,1.0
+Clinical Guidelines,What is the outlook for Piriformis Syndrome ?,prognosis,2,1.0,1.0,1.0,1.0,1.0,1.0
+Clinical Guidelines,What are the treatments for Kearns-Sayre Syndrome ?,treatment,1,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,What is the outlook for Restless Legs Syndrome ?,prognosis,4,0.5,0.5,0.5307212739772434,0.25,1.0,0.46927872602275644
+Clinical Guidelines,What is the outlook for Incontinentia Pigmenti ?,prognosis,2,1.0,1.0,1.0,1.0,1.0,1.0
+Clinical Guidelines,What are the treatments for Encephaloceles ?,treatment,2,0.5,1.0,0.6131471927654584,0.5,0.3333333333333333,0.3065735963827292
+Clinical Guidelines,What is (are) Attention Deficit-Hyperactivity Disorder ?,info,26,0.11538461538461539,1.0,1.0,0.11538461538461539,1.0,1.0
+Clinical Guidelines,What are the treatments for Essential Tremor ?,treatment,8,0.25,1.0,0.7653606369886217,0.375,1.0,1.0
+Clinical Guidelines,What are the complications of Lupus Nephritis ?,complications,6,0.16666666666666666,1.0,0.46927872602275644,0.16666666666666666,1.0,0.46927872602275644
+Clinical Guidelines,What is (are) Hematuria (Blood in the Urine) ?,info,32,0.09375,1.0,1.0,0.09375,1.0,1.0
+Clinical Guidelines,How to diagnose Hypothyroidism ?,diagnosis,37,0.08108108108108109,1.0,1.0,0.08108108108108109,1.0,1.0
+Clinical Guidelines,How to diagnose Gastroparesis ?,diagnosis,1,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,What are the symptoms of Abdominal Adhesions ?,symptom,1,1.0,1.0,1.0,1.0,1.0,1.0
+Clinical Guidelines,What causes Primary Hyperparathyroidism ?,cause,5,0.4,1.0,0.7653606369886217,0.6,1.0,1.0
+Clinical Guidelines,How many people are affected by Prolactinoma ?,frequency,10,0.3,1.0,1.0,0.2,1.0,0.7039180890341347
+Clinical Guidelines,What causes Diarrhea ?,cause,199,0.01507537688442211,1.0,1.0,0.01507537688442211,1.0,1.0
+Clinical Guidelines,What is (are) Biliary Atresia ?,info,7,0.42857142857142855,1.0,1.0,0.2857142857142857,1.0,0.7653606369886217
+Clinical Guidelines,What causes Primary Sclerosing Cholangitis ?,cause,1,0.0,0.0,0.0,1.0,0.5,0.6309297535714575
+Clinical Guidelines,What are the treatments for Primary Sclerosing Cholangitis ?,treatment,1,0.0,0.0,0.0,1.0,0.5,0.6309297535714575
+Clinical Guidelines,What are the symptoms of Hemorrhoids ?,symptom,5,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,What are the treatments for Cushing's Syndrome ?,treatment,9,0.2222222222222222,1.0,0.7653606369886217,0.3333333333333333,1.0,1.0
+Clinical Guidelines,What causes IgA Nephropathy ?,cause,4,0.25,0.5,0.2960819109658652,0.5,1.0,0.7653606369886217
+Clinical Guidelines,What is (are) Neuroblastoma ?,info,9,0.1111111111111111,1.0,0.46927872602275644,0.1111111111111111,0.5,0.2960819109658652
+Clinical Guidelines,What are the stages of Nasopharyngeal Cancer ?,stages,1,0.0,0.0,0.0,1.0,0.5,0.6309297535714575
+Clinical Guidelines,How to diagnose Laryngeal Cancer ?,diagnosis,2,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,What are the stages of Salivary Gland Cancer ?,stages,2,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,How to diagnose Ewing Sarcoma ?,diagnosis,3,0.3333333333333333,1.0,0.46927872602275644,0.6666666666666666,0.5,0.5307212739772434
+Clinical Guidelines,What are the symptoms of Oropharyngeal Cancer ?,symptom,5,0.6,1.0,1.0,0.4,1.0,0.7039180890341347
+Clinical Guidelines,What are the treatments for Rectal Cancer ?,treatment,19,0.10526315789473684,1.0,0.7039180890341347,0.10526315789473684,1.0,0.7039180890341347
+Clinical Guidelines,What are the symptoms of Endometrial Cancer ?,symptom,23,0.13043478260869565,1.0,1.0,0.13043478260869565,1.0,1.0
+Clinical Guidelines,What is (are) Endometrial Cancer ?,info,23,0.13043478260869565,1.0,1.0,0.13043478260869565,1.0,1.0
+Clinical Guidelines,Who is at risk for Testicular Cancer? ?,susceptibility,5,0.0,0.0,0.0,0.2,0.3333333333333333,0.23463936301137822
+Clinical Guidelines,How to diagnose Intraocular (Uveal) Melanoma ?,diagnosis,11,0.18181818181818182,1.0,0.7653606369886217,0.18181818181818182,1.0,0.7653606369886217
+Clinical Guidelines,What are the stages of Prostate Cancer ?,stages,122,0.02459016393442623,1.0,1.0,0.02459016393442623,1.0,1.0
+Clinical Guidelines,What are the treatments for Gout ?,treatment,21,0.14285714285714285,1.0,1.0,0.14285714285714285,1.0,1.0
+Clinical Guidelines,What are the treatments for Lung Cancer ?,treatment,164,0.018292682926829267,1.0,1.0,0.018292682926829267,1.0,1.0
+Clinical Guidelines,What is (are) Age-related Macular Degeneration ?,info,27,0.1111111111111111,1.0,1.0,0.1111111111111111,1.0,1.0
+Clinical Guidelines,Who is at risk for Peripheral Arterial Disease (P.A.D.)? ?,susceptibility,19,0.15789473684210525,1.0,1.0,0.15789473684210525,1.0,1.0
+Clinical Guidelines,What is (are) Peripheral Arterial Disease (P.A.D.) ?,info,19,0.10526315789473684,0.5,0.5307212739772434,0.15789473684210525,1.0,1.0
+Clinical Guidelines,What causes Diabetic Retinopathy ?,cause,14,0.14285714285714285,0.5,0.5307212739772434,0.14285714285714285,0.5,0.5307212739772434
+Clinical Guidelines,What are the treatments for COPD ?,treatment,76,0.039473684210526314,1.0,1.0,0.039473684210526314,1.0,1.0
+Clinical Guidelines,What is (are) Dry Mouth ?,info,25,0.0,0.0,0.0,0.04,0.3333333333333333,0.23463936301137822
+Clinical Guidelines,What are the symptoms of Heart Failure ?,symptom,309,0.006472491909385114,1.0,0.7039180890341347,0.009708737864077669,1.0,1.0
+Clinical Guidelines,What are the treatments for Heart Failure ?,treatment,309,0.009708737864077669,1.0,1.0,0.009708737864077669,1.0,1.0
+Clinical Guidelines,What are the treatments for Alzheimer's Disease ?,treatment,71,0.014084507042253521,0.5,0.2960819109658652,0.028169014084507043,0.5,0.5307212739772434
+Clinical Guidelines,How to diagnose Psoriasis ?,diagnosis,45,0.044444444444444446,1.0,0.7653606369886217,0.06666666666666667,1.0,1.0
+Clinical Guidelines,What are the treatments for Psoriasis ?,treatment,45,0.06666666666666667,1.0,1.0,0.06666666666666667,1.0,1.0
+Clinical Guidelines,What are the symptoms of Heart Attack ?,symptom,29,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,What are the treatments for Parkinson's Disease ?,treatment,50,0.06,1.0,1.0,0.04,1.0,0.7653606369886217
+Clinical Guidelines,What are the treatments for Congenital Heart Defects ?,treatment,9,0.0,0.0,0.0,0.1111111111111111,0.3333333333333333,0.23463936301137822
+Clinical Guidelines,How to diagnose Cystic Fibrosis ?,diagnosis,32,0.09375,1.0,1.0,0.09375,1.0,1.0
+Clinical Guidelines,How to diagnose Peripheral Artery Disease ?,diagnosis,17,0.11764705882352941,1.0,0.7039180890341347,0.17647058823529413,1.0,1.0
+Clinical Guidelines,What are the symptoms of Sarcoidosis ?,symptom,21,0.14285714285714285,1.0,1.0,0.14285714285714285,1.0,1.0
+Clinical Guidelines,What causes Pneumonia ?,cause,139,0.02158273381294964,1.0,1.0,0.014388489208633094,1.0,0.7653606369886217
+Clinical Guidelines,What are the symptoms of Pneumonia ?,symptom,139,0.02158273381294964,1.0,1.0,0.02158273381294964,1.0,1.0
+Clinical Guidelines,How to diagnose Hypersensitivity Pneumonitis ?,diagnosis,5,0.6,1.0,1.0,0.6,1.0,1.0
+Clinical Guidelines,Who is at risk for Atrial Fibrillation? ?,susceptibility,139,0.02158273381294964,1.0,1.0,0.02158273381294964,1.0,1.0
+Clinical Guidelines,What are the symptoms of Polycythemia Vera ?,symptom,3,0.0,0.0,0.0,0.6666666666666666,1.0,0.7653606369886217
+Clinical Guidelines,Who is at risk for Deep Vein Thrombosis? ?,susceptibility,27,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,How to diagnose Deep Vein Thrombosis ?,diagnosis,27,0.037037037037037035,1.0,0.46927872602275644,0.0,0.0,0.0
+Clinical Guidelines,What are the treatments for Idiopathic Pulmonary Fibrosis ?,treatment,17,0.17647058823529413,1.0,1.0,0.11764705882352941,1.0,0.7653606369886217
+Clinical Guidelines,What is (are) Chronic Myeloid Leukemia ?,info,10,0.3,1.0,1.0,0.3,1.0,1.0
+Clinical Guidelines,What is (are) Breast Cancer ?,info,219,0.0136986301369863,1.0,1.0,0.0136986301369863,1.0,1.0
+Clinical Guidelines,What is (are) Acute Bronchitis ?,info,2,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,What is (are) Earthquakes ?,info,3,0.6666666666666666,1.0,0.7653606369886217,0.6666666666666666,1.0,0.7039180890341347
+Clinical Guidelines,What is (are) Hemochromatosis ?,info,3,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,What is (are) Attention Deficit Hyperactivity Disorder ?,info,26,0.11538461538461539,1.0,1.0,0.11538461538461539,1.0,1.0
+Clinical Guidelines,What is (are) Migraine ?,info,61,0.04918032786885246,1.0,1.0,0.04918032786885246,1.0,1.0
+Clinical Guidelines,What is (are) Pulmonary Fibrosis ?,info,22,0.13636363636363635,1.0,1.0,0.13636363636363635,1.0,1.0
+Clinical Guidelines,What is (are) Brain Tumors ?,info,12,0.08333333333333333,0.5,0.2960819109658652,0.0,0.0,0.0
+Clinical Guidelines,What is (are) Hay Fever ?,info,11,0.0,0.0,0.0,0.09090909090909091,1.0,0.46927872602275644
+Clinical Guidelines,What is (are) Enlarged Prostate (BPH) ?,info,4,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,What is (are) Atrial Fibrillation ?,info,139,0.02158273381294964,1.0,1.0,0.02158273381294964,1.0,1.0
+Clinical Guidelines,What is (are) Fistulas ?,info,18,0.1111111111111111,0.5,0.5307212739772434,0.0,0.0,0.0
+Clinical Guidelines,What is (are) Melanoma ?,info,55,0.05454545454545454,1.0,1.0,0.05454545454545454,1.0,1.0
+Clinical Guidelines,What is (are) Pancreatic Diseases ?,info,1,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,What is (are) Jervell and Lange-Nielsen syndrome ?,info,1,0.0,0.0,0.0,1.0,0.5,0.6309297535714575
+Clinical Guidelines,Is alpha thalassemia inherited ?,inheritance,2,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,Is Niemann-Pick disease inherited ?,inheritance,4,0.5,1.0,0.7653606369886217,0.5,1.0,0.7653606369886217
+Clinical Guidelines,What are the treatments for severe congenital neutropenia ?,treatment,2,0.5,1.0,0.6131471927654584,0.5,1.0,0.6131471927654584
+Clinical Guidelines,What is (are) otospondylomegaepiphyseal dysplasia ?,info,2,1.0,1.0,1.0,1.0,1.0,1.0
+Clinical Guidelines,What are the treatments for otospondylomegaepiphyseal dysplasia ?,treatment,2,1.0,1.0,1.0,1.0,0.5,0.6934264036172708
+Clinical Guidelines,Is paroxysmal nocturnal hemoglobinuria inherited ?,inheritance,4,0.5,1.0,0.7039180890341347,0.5,1.0,0.7039180890341347
+Clinical Guidelines,Is preeclampsia inherited ?,inheritance,29,0.06896551724137931,0.5,0.5307212739772434,0.06896551724137931,1.0,0.7653606369886217
+Clinical Guidelines,What is (are) pantothenate kinase-associated neurodegeneration ?,info,2,1.0,1.0,1.0,1.0,1.0,1.0
+Clinical Guidelines,What are the genetic changes related to propionic acidemia ?,genetic,2,0.0,0.0,0.0,1.0,1.0,1.0
+Clinical Guidelines,What are the genetic changes related to pulmonary arterial hypertension ?,genetic,16,0.125,1.0,0.7653606369886217,0.0625,1.0,0.46927872602275644
+Clinical Guidelines,How many people are affected by congenital hypothyroidism ?,frequency,4,0.75,1.0,1.0,0.25,1.0,0.46927872602275644
+Clinical Guidelines,Is Andersen-Tawil syndrome inherited ?,inheritance,3,1.0,1.0,1.0,1.0,1.0,1.0
+Clinical Guidelines,What is (are) metachromatic leukodystrophy ?,info,1,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,Is mycosis fungoides inherited ?,inheritance,8,0.375,1.0,1.0,0.375,1.0,1.0
+Clinical Guidelines,What are the treatments for Wagner syndrome ?,treatment,1,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,How many people are affected by hereditary angioedema ?,frequency,6,0.5,1.0,1.0,0.5,1.0,1.0
+Clinical Guidelines,How many people are affected by familial atrial fibrillation ?,frequency,3,1.0,1.0,1.0,1.0,1.0,1.0
+Clinical Guidelines,What is (are) neurofibromatosis type 1 ?,info,3,0.6666666666666666,1.0,0.7653606369886217,1.0,1.0,1.0
+Clinical Guidelines,What is (are) Friedreich ataxia ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+Clinical Guidelines,What are the genetic changes related to guanidinoacetate methyltransferase deficiency ?,genetic,2,1.0,1.0,1.0,1.0,1.0,1.0
+Clinical Guidelines,Is Diamond-Blackfan anemia inherited ?,inheritance,1,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,What are the treatments for Diamond-Blackfan anemia ?,treatment,1,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,What is (are) ovarian cancer ?,info,40,0.025,0.5,0.2960819109658652,0.075,1.0,1.0
+Clinical Guidelines,What is (are) Mowat-Wilson syndrome ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+Clinical Guidelines,Is essential tremor inherited ?,inheritance,8,0.25,1.0,0.7039180890341347,0.25,1.0,0.7653606369886217
+Clinical Guidelines,How many people are affected by congenital diaphragmatic hernia ?,frequency,3,0.3333333333333333,1.0,0.46927872602275644,0.6666666666666666,1.0,0.7653606369886217
+Clinical Guidelines,Is phenylketonuria inherited ?,inheritance,3,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,What are the treatments for Emery-Dreifuss muscular dystrophy ?,treatment,4,0.75,1.0,1.0,0.75,1.0,1.0
+Clinical Guidelines,Is congenital generalized lipodystrophy inherited ?,inheritance,1,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,What is (are) 3-hydroxyacyl-CoA dehydrogenase deficiency ?,info,1,1.0,1.0,1.0,1.0,0.5,0.6309297535714575
+Clinical Guidelines,How many people are affected by granulomatosis with polyangiitis ?,frequency,6,0.3333333333333333,1.0,0.7653606369886217,0.5,1.0,1.0
+Clinical Guidelines,What are the genetic changes related to familial isolated pituitary adenoma ?,genetic,2,0.0,0.0,0.0,0.5,1.0,0.6131471927654584
+Clinical Guidelines,What are the genetic changes related to holocarboxylase synthetase deficiency ?,genetic,2,1.0,1.0,1.0,1.0,1.0,1.0
+Clinical Guidelines,What are the treatments for Unverricht-Lundborg disease ?,treatment,2,0.0,0.0,0.0,1.0,1.0,1.0
+Clinical Guidelines,How many people are affected by progressive external ophthalmoplegia ?,frequency,2,0.5,1.0,0.6131471927654584,0.5,1.0,0.6131471927654584
+Clinical Guidelines,Is Kallmann syndrome inherited ?,inheritance,1,0.0,0.0,0.0,1.0,0.3333333333333333,0.5
+Clinical Guidelines,Is glutaric acidemia type I inherited ?,inheritance,1,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,What are the genetic changes related to spina bifida ?,genetic,16,0.1875,1.0,1.0,0.1875,1.0,1.0
+Clinical Guidelines,Is mandibuloacral dysplasia inherited ?,inheritance,1,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,What are the treatments for abetalipoproteinemia ?,treatment,2,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,Is hypokalemic periodic paralysis inherited ?,inheritance,1,0.0,0.0,0.0,1.0,0.5,0.6309297535714575
+Clinical Guidelines,What is (are) neuromyelitis optica ?,info,7,0.42857142857142855,1.0,1.0,0.2857142857142857,1.0,0.7039180890341347
+Clinical Guidelines,"How many people are affected by neuropathy, ataxia, and retinitis pigmentosa ?",frequency,3,1.0,1.0,1.0,0.6666666666666666,1.0,0.7653606369886217
+Clinical Guidelines,What are the treatments for dihydropyrimidine dehydrogenase deficiency ?,treatment,1,1.0,1.0,1.0,1.0,1.0,1.0
+Clinical Guidelines,What are the genetic changes related to achondroplasia ?,genetic,5,0.6,1.0,1.0,0.6,1.0,1.0
+Clinical Guidelines,How many people are affected by Lowe syndrome ?,frequency,1,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,What causes Myotonic dystrophy ?,cause,5,0.4,0.5,0.5307212739772434,0.4,1.0,0.7653606369886217
+Clinical Guidelines,What are the symptoms of Rett syndrome ?,symptom,3,0.3333333333333333,1.0,0.46927872602275644,0.6666666666666666,1.0,0.7653606369886217
+Clinical Guidelines,What causes Cold urticaria ?,cause,1,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,What is (are) Acromegaly ?,info,9,0.1111111111111111,1.0,0.46927872602275644,0.3333333333333333,1.0,1.0
+Clinical Guidelines,What are the symptoms of Hypoplastic left heart syndrome ?,symptom,1,1.0,0.3333333333333333,0.5,1.0,1.0,1.0
+Clinical Guidelines,What are the symptoms of Papillary thyroid carcinoma ?,symptom,11,0.0,0.0,0.0,0.09090909090909091,0.3333333333333333,0.23463936301137822
+Clinical Guidelines,What is (are) Lafora disease ?,info,1,1.0,0.3333333333333333,0.5,1.0,1.0,1.0
+Clinical Guidelines,What is (are) Granulomatous Amebic Encephalitis ?,info,1,1.0,0.5,0.6309297535714575,1.0,0.5,0.6309297535714575
+Clinical Guidelines,What are the symptoms of Zunich neuroectodermal syndrome ?,symptom,1,1.0,1.0,1.0,1.0,1.0,1.0
+Clinical Guidelines,What causes Friedreich ataxia ?,cause,1,1.0,0.5,0.6309297535714575,1.0,1.0,1.0
+Clinical Guidelines,How to diagnose Holt-Oram syndrome ?,diagnosis,3,1.0,1.0,1.0,1.0,1.0,1.0
+Clinical Guidelines,What is (are) Hairy tongue ?,info,3,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,How to diagnose Multiple sclerosis ?,diagnosis,69,0.043478260869565216,1.0,1.0,0.028985507246376812,1.0,0.7653606369886217
+Clinical Guidelines,What are the symptoms of Alopecia areata ?,symptom,1,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,What are the symptoms of Cholesteatoma ?,symptom,3,0.6666666666666666,0.5,0.5307212739772434,1.0,1.0,1.0
+Clinical Guidelines,Is Duchenne muscular dystrophy inherited ?,inheritance,6,0.16666666666666666,0.3333333333333333,0.23463936301137822,0.3333333333333333,0.5,0.5307212739772434
+Clinical Guidelines,What is (are) Hydrops fetalis ?,info,9,0.3333333333333333,1.0,1.0,0.2222222222222222,1.0,0.7653606369886217
+Clinical Guidelines,What is (are) Progeria ?,info,5,0.6,1.0,1.0,0.4,1.0,0.7653606369886217
+Clinical Guidelines,What is (are) Pseudohypoparathyroidism ?,info,3,0.6666666666666666,1.0,0.7653606369886217,0.6666666666666666,1.0,0.7653606369886217
+Clinical Guidelines,What is (are) Peutz-Jeghers syndrome ?,info,1,0.0,0.0,0.0,1.0,1.0,1.0
+Clinical Guidelines,What are the treatments for Langerhans cell histiocytosis ?,treatment,2,1.0,0.5,0.6934264036172708,1.0,1.0,1.0
+Clinical Guidelines,What causes Erythropoietic protoporphyria ?,cause,2,0.5,1.0,0.6131471927654584,0.5,1.0,0.6131471927654584
+Clinical Guidelines,What are the symptoms of Osteogenesis imperfecta ?,symptom,6,0.3333333333333333,1.0,0.7653606369886217,0.5,1.0,1.0
+Clinical Guidelines,What are the symptoms of Diabetes mellitus type 1 ?,symptom,2,0.5,0.5,0.38685280723454163,0.0,0.0,0.0
+Clinical Guidelines,What are the treatments for Stevens-Johnson syndrome ?,treatment,25,0.0,0.0,0.0,0.08,0.5,0.5307212739772434
+Clinical Guidelines,Is Frontal fibrosing alopecia inherited ?,inheritance,1,1.0,1.0,1.0,0.0,0.0,0.0
+Clinical Guidelines,What causes Multiple myeloma ?,cause,31,0.0967741935483871,1.0,1.0,0.0967741935483871,1.0,1.0
+Clinical Guidelines,What are the treatments for Multiple myeloma ?,treatment,31,0.0967741935483871,1.0,1.0,0.0967741935483871,1.0,1.0
+Clinical Guidelines,What is (are) Fitz-Hugh-Curtis syndrome ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+Clinical Guidelines,What is (are) Progressive multifocal leukoencephalopathy ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+Clinical Guidelines,What are the symptoms of Costello syndrome ?,symptom,2,1.0,1.0,1.0,1.0,1.0,1.0
+Clinical Guidelines,What are the treatments for Bell's palsy ?,treatment,1,1.0,1.0,1.0,1.0,0.5,0.6309297535714575
+Clinical Guidelines,What are the symptoms of Neonatal progeroid syndrome ?,symptom,1,1.0,0.3333333333333333,0.5,1.0,0.3333333333333333,0.5
+Clinical Guidelines,"What is (are) Periodic fever, aphthous stomatitis, pharyngitis and adenitis ?",info,2,1.0,1.0,1.0,1.0,1.0,1.0
+Clinical Guidelines,Is Stargardt disease inherited ?,inheritance,1,0.0,0.0,0.0,1.0,0.5,0.6309297535714575
+Clinical Guidelines,What is (are) Hypertryptophanemia ?,info,3,0.6666666666666666,1.0,0.7653606369886217,0.0,0.0,0.0
+Clinical Guidelines,How to diagnose Weill-Marchesani syndrome ?,diagnosis,1,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,How to diagnose Parkinson disease ?,diagnosis,4,0.0,0.0,0.0,0.0,0.0,0.0
+Clinical Guidelines,What is (are) Fowler's syndrome ?,info,2,0.0,0.0,0.0,1.0,1.0,1.0
+Clinical Guidelines,Is Adenoid cystic carcinoma inherited ?,inheritance,5,0.4,1.0,0.7039180890341347,0.4,1.0,0.7039180890341347
+Clinical Guidelines,How to diagnose Situs inversus ?,diagnosis,1,0.0,0.0,0.0,1.0,1.0,1.0
+Medical Textbooks,How to diagnose Parasites - Trichuriasis (also known as Whipworm Infection) ?,diagnosis,1,0.0,0.0,0.0,0.0,0.0,0.0
+Medical Textbooks,What are the treatments for Parasites - Hookworm ?,treatment,1,0.0,0.0,0.0,0.0,0.0,0.0
+Medical Textbooks,What are the treatments for Tuberculosis (TB) ?,treatment,69,0.014492753623188406,0.5,0.2960819109658652,0.028985507246376812,1.0,0.7039180890341347
+Medical Textbooks,What are the treatments for Lambert-Eaton Myasthenic Syndrome ?,treatment,2,0.5,1.0,0.6131471927654584,0.5,1.0,0.6131471927654584
+Medical Textbooks,What are the treatments for Multiple Sclerosis ?,treatment,31,0.0967741935483871,1.0,1.0,0.0967741935483871,1.0,1.0
+Medical Textbooks,What is the outlook for Klippel Feil Syndrome ?,prognosis,1,0.0,0.0,0.0,1.0,1.0,1.0
+Medical Textbooks,What is the outlook for Restless Legs Syndrome ?,prognosis,1,1.0,0.5,0.6309297535714575,0.0,0.0,0.0
+Medical Textbooks,What are the treatments for Encephaloceles ?,treatment,1,0.0,0.0,0.0,0.0,0.0,0.0
+Medical Textbooks,What is (are) Attention Deficit-Hyperactivity Disorder ?,info,14,0.14285714285714285,1.0,0.7039180890341347,0.21428571428571427,1.0,1.0
+Medical Textbooks,What are the complications of Lupus Nephritis ?,complications,3,0.0,0.0,0.0,0.6666666666666666,1.0,0.7653606369886217
+Medical Textbooks,What is (are) Hematuria (Blood in the Urine) ?,info,6,0.16666666666666666,1.0,0.46927872602275644,0.0,0.0,0.0
+Medical Textbooks,How to diagnose Hypothyroidism ?,diagnosis,18,0.1111111111111111,1.0,0.7653606369886217,0.16666666666666666,1.0,1.0
+Medical Textbooks,How to diagnose Gastroparesis ?,diagnosis,3,0.6666666666666666,1.0,0.7653606369886217,0.0,0.0,0.0
+Medical Textbooks,What causes Primary Hyperparathyroidism ?,cause,3,0.0,0.0,0.0,0.0,0.0,0.0
+Medical Textbooks,How many people are affected by Prolactinoma ?,frequency,1,1.0,1.0,1.0,1.0,1.0,1.0
+Medical Textbooks,What causes Diarrhea ?,cause,37,0.02702702702702703,1.0,0.46927872602275644,0.08108108108108109,1.0,1.0
+Medical Textbooks,What is (are) Biliary Atresia ?,info,3,0.3333333333333333,1.0,0.46927872602275644,1.0,1.0,1.0
+Medical Textbooks,What causes Primary Sclerosing Cholangitis ?,cause,1,1.0,1.0,1.0,1.0,1.0,1.0
+Medical Textbooks,What are the treatments for Primary Sclerosing Cholangitis ?,treatment,1,1.0,0.3333333333333333,0.5,1.0,1.0,1.0
+Medical Textbooks,What are the symptoms of Hemorrhoids ?,symptom,5,0.6,1.0,1.0,0.4,1.0,0.7653606369886217
+Medical Textbooks,What are the treatments for Cushing's Syndrome ?,treatment,6,0.3333333333333333,1.0,0.7653606369886217,0.5,1.0,1.0
+Medical Textbooks,What causes IgA Nephropathy ?,cause,2,0.0,0.0,0.0,0.5,0.5,0.38685280723454163
+Medical Textbooks,What is (are) Neuroblastoma ?,info,3,0.0,0.0,0.0,0.6666666666666666,1.0,0.7039180890341347
+Medical Textbooks,How to diagnose Ewing Sarcoma ?,diagnosis,3,0.3333333333333333,0.3333333333333333,0.23463936301137822,0.3333333333333333,1.0,0.46927872602275644
+Medical Textbooks,What are the symptoms of Oropharyngeal Cancer ?,symptom,2,0.5,1.0,0.6131471927654584,1.0,1.0,0.9197207891481876
+Medical Textbooks,What are the treatments for Rectal Cancer ?,treatment,4,0.0,0.0,0.0,0.25,1.0,0.46927872602275644
+Medical Textbooks,What are the symptoms of Endometrial Cancer ?,symptom,4,0.75,1.0,1.0,0.5,1.0,0.7653606369886217
+Medical Textbooks,What is (are) Endometrial Cancer ?,info,4,0.5,1.0,0.7653606369886217,0.5,1.0,0.7653606369886217
+Medical Textbooks,How to diagnose Intraocular (Uveal) Melanoma ?,diagnosis,1,1.0,0.5,0.6309297535714575,1.0,1.0,1.0
+Medical Textbooks,What are the stages of Prostate Cancer ?,stages,21,0.047619047619047616,1.0,0.46927872602275644,0.14285714285714285,1.0,1.0
+Medical Textbooks,What are the treatments for Gout ?,treatment,9,0.2222222222222222,1.0,0.7653606369886217,0.3333333333333333,1.0,1.0
+Medical Textbooks,What is (are) High Blood Cholesterol ?,info,1,1.0,0.5,0.6309297535714575,0.0,0.0,0.0
+Medical Textbooks,What is (are) High Blood Cholesterol ?,info,1,1.0,0.5,0.6309297535714575,0.0,0.0,0.0
+Medical Textbooks,What are the treatments for Lung Cancer ?,treatment,50,0.06,1.0,1.0,0.04,1.0,0.7039180890341347
+Medical Textbooks,What is (are) Age-related Macular Degeneration ?,info,6,0.3333333333333333,1.0,0.7653606369886217,0.3333333333333333,1.0,0.7653606369886217
+Medical Textbooks,Who is at risk for Peripheral Arterial Disease (P.A.D.)? ?,susceptibility,6,0.0,0.0,0.0,0.16666666666666666,0.3333333333333333,0.23463936301137822
+Medical Textbooks,What is (are) Peripheral Arterial Disease (P.A.D.) ?,info,6,0.16666666666666666,1.0,0.46927872602275644,0.16666666666666666,0.3333333333333333,0.23463936301137822
+Medical Textbooks,What causes Diabetic Retinopathy ?,cause,8,0.125,1.0,0.46927872602275644,0.375,1.0,1.0
+Medical Textbooks,What are the treatments for COPD ?,treatment,29,0.10344827586206896,1.0,1.0,0.10344827586206896,1.0,1.0
+Medical Textbooks,What is (are) Dry Mouth ?,info,2,0.0,0.0,0.0,0.0,0.0,0.0
+Medical Textbooks,What are the symptoms of Heart Failure ?,symptom,85,0.03529411764705882,1.0,1.0,0.03529411764705882,1.0,1.0
+Medical Textbooks,What are the treatments for Heart Failure ?,treatment,85,0.03529411764705882,1.0,1.0,0.03529411764705882,1.0,1.0
+Medical Textbooks,What are the treatments for Alzheimer's Disease ?,treatment,60,0.03333333333333333,1.0,0.7039180890341347,0.03333333333333333,1.0,0.7653606369886217
+Medical Textbooks,How to diagnose Psoriasis ?,diagnosis,13,0.23076923076923078,1.0,1.0,0.15384615384615385,1.0,0.7653606369886217
+Medical Textbooks,What are the treatments for Psoriasis ?,treatment,13,0.15384615384615385,1.0,0.7653606369886217,0.07692307692307693,1.0,0.46927872602275644
+Medical Textbooks,What are the symptoms of Heart Attack ?,symptom,2,0.0,0.0,0.0,0.5,1.0,0.6131471927654584
+Medical Textbooks,What are the treatments for Parkinson's Disease ?,treatment,35,0.08571428571428572,1.0,1.0,0.08571428571428572,1.0,1.0
+Medical Textbooks,What are the symptoms of Paget's Disease of Bone ?,symptom,2,1.0,1.0,1.0,1.0,1.0,1.0
+Medical Textbooks,What are the treatments for Congenital Heart Defects ?,treatment,5,0.2,0.5,0.2960819109658652,0.4,1.0,0.7653606369886217
+Medical Textbooks,How to diagnose Cystic Fibrosis ?,diagnosis,31,0.0967741935483871,1.0,1.0,0.03225806451612903,1.0,0.46927872602275644
+Medical Textbooks,How to diagnose Peripheral Artery Disease ?,diagnosis,1,0.0,0.0,0.0,1.0,0.5,0.6309297535714575
+Medical Textbooks,What are the symptoms of Sarcoidosis ?,symptom,23,0.13043478260869565,1.0,1.0,0.13043478260869565,1.0,1.0
+Medical Textbooks,What causes Pneumonia ?,cause,75,0.04,1.0,1.0,0.02666666666666667,1.0,0.7039180890341347
+Medical Textbooks,What are the symptoms of Pneumonia ?,symptom,75,0.04,1.0,1.0,0.013333333333333334,1.0,0.46927872602275644
+Medical Textbooks,How to diagnose Hypersensitivity Pneumonitis ?,diagnosis,4,0.0,0.0,0.0,0.0,0.0,0.0
+Medical Textbooks,Who is at risk for Atrial Fibrillation? ?,susceptibility,15,0.2,1.0,1.0,0.2,1.0,1.0
+Medical Textbooks,What are the symptoms of Polycythemia Vera ?,symptom,2,0.5,1.0,0.6131471927654584,0.5,0.5,0.38685280723454163
+Medical Textbooks,Who is at risk for Deep Vein Thrombosis? ?,susceptibility,7,0.14285714285714285,1.0,0.46927872602275644,0.14285714285714285,1.0,0.46927872602275644
+Medical Textbooks,How to diagnose Deep Vein Thrombosis ?,diagnosis,7,0.0,0.0,0.0,0.2857142857142857,1.0,0.7039180890341347
+Medical Textbooks,What causes Antiphospholipid Antibody Syndrome ?,cause,1,1.0,1.0,1.0,1.0,0.5,0.6309297535714575
+Medical Textbooks,How to diagnose Antiphospholipid Antibody Syndrome ?,diagnosis,1,1.0,1.0,1.0,1.0,0.3333333333333333,0.5
+Medical Textbooks,What are the treatments for Idiopathic Pulmonary Fibrosis ?,treatment,3,0.6666666666666666,1.0,0.7039180890341347,0.6666666666666666,0.5,0.5307212739772434
+Medical Textbooks,What is (are) Chronic Myeloid Leukemia ?,info,3,0.3333333333333333,1.0,0.46927872602275644,0.0,0.0,0.0
+Medical Textbooks,What is (are) Breast Cancer ?,info,111,0.02702702702702703,1.0,1.0,0.02702702702702703,1.0,1.0
+Medical Textbooks,What is (are) Acute Bronchitis ?,info,3,0.6666666666666666,1.0,0.7653606369886217,0.3333333333333333,1.0,0.46927872602275644
+Medical Textbooks,What is (are) Earthquakes ?,info,2,0.0,0.0,0.0,0.0,0.0,0.0
+Medical Textbooks,What is (are) Hemochromatosis ?,info,8,0.25,1.0,0.7653606369886217,0.125,0.3333333333333333,0.23463936301137822
+Medical Textbooks,What is (are) Attention Deficit Hyperactivity Disorder ?,info,14,0.14285714285714285,1.0,0.7039180890341347,0.21428571428571427,1.0,1.0
+Medical Textbooks,What is (are) Infections and Pregnancy ?,info,1,0.0,0.0,0.0,0.0,0.0,0.0
+Medical Textbooks,What is (are) Migraine ?,info,12,0.25,1.0,1.0,0.25,1.0,1.0
+Medical Textbooks,What is (are) Pulmonary Fibrosis ?,info,5,0.4,1.0,0.7039180890341347,0.0,0.0,0.0
+Medical Textbooks,What is (are) Brain Tumors ?,info,8,0.25,1.0,0.7653606369886217,0.125,0.5,0.2960819109658652
+Medical Textbooks,What is (are) Salmonella Infections ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+Medical Textbooks,What is (are) Atrial Fibrillation ?,info,15,0.13333333333333333,1.0,0.7653606369886217,0.2,1.0,1.0
+Medical Textbooks,What is (are) Fistulas ?,info,6,0.3333333333333333,1.0,0.7653606369886217,0.3333333333333333,1.0,0.7653606369886217
+Medical Textbooks,What is (are) Melanoma ?,info,40,0.075,1.0,1.0,0.075,1.0,1.0
+Medical Textbooks,What are the treatments for biotinidase deficiency ?,treatment,2,1.0,1.0,1.0,1.0,1.0,1.0
+Medical Textbooks,Is Niemann-Pick disease inherited ?,inheritance,6,0.16666666666666666,0.5,0.2960819109658652,0.5,1.0,1.0
+Medical Textbooks,Is paroxysmal nocturnal hemoglobinuria inherited ?,inheritance,2,0.0,0.0,0.0,0.0,0.0,0.0
+Medical Textbooks,Is Sandhoff disease inherited ?,inheritance,1,0.0,0.0,0.0,1.0,1.0,1.0
+Medical Textbooks,What are the genetic changes related to Kabuki syndrome ?,genetic,1,1.0,0.3333333333333333,0.5,0.0,0.0,0.0
+Medical Textbooks,How many people are affected by trisomy 13 ?,frequency,2,0.0,0.0,0.0,1.0,1.0,1.0
+Medical Textbooks,Is preeclampsia inherited ?,inheritance,13,0.15384615384615385,1.0,0.7039180890341347,0.15384615384615385,1.0,0.7039180890341347
+Medical Textbooks,What are the genetic changes related to pulmonary arterial hypertension ?,genetic,3,0.6666666666666666,0.5,0.5307212739772434,0.3333333333333333,1.0,0.46927872602275644
+Medical Textbooks,How many people are affected by congenital hypothyroidism ?,frequency,1,0.0,0.0,0.0,0.0,0.0,0.0
+Medical Textbooks,What is (are) metachromatic leukodystrophy ?,info,1,0.0,0.0,0.0,0.0,0.0,0.0
+Medical Textbooks,Is mycosis fungoides inherited ?,inheritance,3,0.6666666666666666,1.0,0.7653606369886217,0.6666666666666666,1.0,0.7653606369886217
+Medical Textbooks,How many people are affected by hereditary angioedema ?,frequency,2,0.5,1.0,0.6131471927654584,0.5,0.5,0.38685280723454163
+Medical Textbooks,What is (are) neurofibromatosis type 1 ?,info,4,0.5,1.0,0.7039180890341347,0.5,1.0,0.7039180890341347
+Medical Textbooks,Is mucopolysaccharidosis type I inherited ?,inheritance,1,0.0,0.0,0.0,0.0,0.0,0.0
+Medical Textbooks,What is (are) Friedreich ataxia ?,info,2,0.0,0.0,0.0,0.0,0.0,0.0
+Medical Textbooks,Is Diamond-Blackfan anemia inherited ?,inheritance,1,0.0,0.0,0.0,0.0,0.0,0.0
+Medical Textbooks,What are the treatments for Diamond-Blackfan anemia ?,treatment,1,0.0,0.0,0.0,0.0,0.0,0.0
+Medical Textbooks,What are the genetic changes related to oculocutaneous albinism ?,genetic,1,1.0,1.0,1.0,0.0,0.0,0.0
+Medical Textbooks,What is (are) ovarian cancer ?,info,20,0.15,1.0,1.0,0.15,1.0,1.0
+Medical Textbooks,What is (are) Mowat-Wilson syndrome ?,info,2,1.0,1.0,1.0,1.0,1.0,1.0
+Medical Textbooks,How many people are affected by congenital diaphragmatic hernia ?,frequency,4,0.5,1.0,0.7653606369886217,0.5,1.0,0.7653606369886217
+Medical Textbooks,Is phenylketonuria inherited ?,inheritance,7,0.0,0.0,0.0,0.2857142857142857,0.5,0.5307212739772434
+Medical Textbooks,How many people are affected by granulomatosis with polyangiitis ?,frequency,2,0.5,1.0,0.6131471927654584,0.0,0.0,0.0
+Medical Textbooks,How many people are affected by Canavan disease ?,frequency,1,0.0,0.0,0.0,0.0,0.0,0.0
+Medical Textbooks,What are the genetic changes related to spina bifida ?,genetic,2,0.5,0.5,0.38685280723454163,0.5,0.5,0.38685280723454163
+Medical Textbooks,What are the treatments for abetalipoproteinemia ?,treatment,1,1.0,1.0,1.0,1.0,0.5,0.6309297535714575
+Medical Textbooks,Is hypokalemic periodic paralysis inherited ?,inheritance,1,1.0,1.0,1.0,0.0,0.0,0.0
+Medical Textbooks,What is (are) neuromyelitis optica ?,info,3,0.6666666666666666,1.0,0.7653606369886217,0.6666666666666666,1.0,0.7653606369886217
+Medical Textbooks,What are the genetic changes related to achondroplasia ?,genetic,3,0.0,0.0,0.0,0.3333333333333333,0.5,0.2960819109658652
+Medical Textbooks,How many people are affected by Lowe syndrome ?,frequency,2,0.5,1.0,0.6131471927654584,0.0,0.0,0.0
+Medical Textbooks,What causes Myotonic dystrophy ?,cause,1,1.0,0.5,0.6309297535714575,0.0,0.0,0.0
+Medical Textbooks,What are the symptoms of Rett syndrome ?,symptom,5,0.6,1.0,1.0,0.6,1.0,1.0
+Medical Textbooks,What is (are) Acromegaly ?,info,2,0.5,1.0,0.6131471927654584,0.5,1.0,0.6131471927654584
+Medical Textbooks,What are the symptoms of Papillary thyroid carcinoma ?,symptom,5,0.0,0.0,0.0,0.0,0.0,0.0
+Medical Textbooks,What causes Friedreich ataxia ?,cause,2,0.0,0.0,0.0,0.0,0.0,0.0
+Medical Textbooks,How to diagnose Multiple sclerosis ?,diagnosis,31,0.0967741935483871,1.0,1.0,0.06451612903225806,1.0,0.7039180890341347
+Medical Textbooks,What are the symptoms of Cholesteatoma ?,symptom,1,1.0,1.0,1.0,1.0,1.0,1.0
+Medical Textbooks,Is Duchenne muscular dystrophy inherited ?,inheritance,2,0.5,0.5,0.38685280723454163,0.5,1.0,0.6131471927654584
+Medical Textbooks,What is (are) Kaposi sarcoma ?,info,4,0.25,0.3333333333333333,0.23463936301137822,0.0,0.0,0.0
+Medical Textbooks,What is (are) Hydrops fetalis ?,info,3,0.0,0.0,0.0,0.0,0.0,0.0
+Medical Textbooks,What are the symptoms of Mucopolysaccharidosis type I ?,symptom,1,0.0,0.0,0.0,0.0,0.0,0.0
+Medical Textbooks,What is (are) Progeria ?,info,1,0.0,0.0,0.0,1.0,0.3333333333333333,0.5
+Medical Textbooks,What is (are) Pseudohypoparathyroidism ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+Medical Textbooks,What are the treatments for Langerhans cell histiocytosis ?,treatment,3,0.6666666666666666,1.0,0.7039180890341347,0.0,0.0,0.0
+Medical Textbooks,What are the symptoms of Osteogenesis imperfecta ?,symptom,5,0.6,1.0,1.0,0.2,1.0,0.46927872602275644
+Medical Textbooks,What are the symptoms of Tay-Sachs disease ?,symptom,7,0.42857142857142855,1.0,1.0,0.2857142857142857,1.0,0.7039180890341347
+Medical Textbooks,What are the treatments for Stevens-Johnson syndrome ?,treatment,3,0.0,0.0,0.0,0.3333333333333333,1.0,0.46927872602275644
+Medical Textbooks,What is (are) Pudendal Neuralgia ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+Medical Textbooks,What causes Sialadenitis ?,cause,5,0.2,1.0,0.46927872602275644,0.2,1.0,0.46927872602275644
+Medical Textbooks,What causes Multiple myeloma ?,cause,16,0.1875,1.0,1.0,0.1875,1.0,1.0
+Medical Textbooks,What are the treatments for Multiple myeloma ?,treatment,16,0.125,1.0,0.7653606369886217,0.1875,1.0,1.0
+Medical Textbooks,What is (are) Fitz-Hugh-Curtis syndrome ?,info,1,0.0,0.0,0.0,1.0,1.0,1.0
+Medical Textbooks,What are the treatments for Bell's palsy ?,treatment,1,0.0,0.0,0.0,0.0,0.0,0.0
+Medical Textbooks,What is (are) Henoch-Schonlein purpura ?,info,2,0.5,0.3333333333333333,0.3065735963827292,0.5,0.3333333333333333,0.3065735963827292
+Medical Textbooks,How to diagnose Parkinson disease ?,diagnosis,11,0.0,0.0,0.0,0.0,0.0,0.0
+Medical Textbooks,What are the symptoms of Biotinidase deficiency ?,symptom,2,1.0,1.0,1.0,1.0,1.0,1.0
+Medical Textbooks,Is Adenoid cystic carcinoma inherited ?,inheritance,4,0.25,0.3333333333333333,0.23463936301137822,0.5,1.0,0.7653606369886217
+Medical Textbooks,How to diagnose Situs inversus ?,diagnosis,2,0.0,0.0,0.0,0.0,0.0,0.0
+NIH Health Information,How to diagnose Parasites - Trichuriasis (also known as Whipworm Infection) ?,diagnosis,2,0.5,0.5,0.38685280723454163,0.5,0.3333333333333333,0.3065735963827292
+NIH Health Information,Who is at risk for Alkhurma Hemorrhagic Fever (AHF)? ?,susceptibility,3,0.6666666666666666,1.0,0.7653606369886217,0.3333333333333333,1.0,0.46927872602275644
+NIH Health Information,What are the treatments for Parasites - Hookworm ?,treatment,5,0.4,1.0,0.7653606369886217,0.4,0.5,0.5307212739772434
+NIH Health Information,What are the treatments for Nocardiosis ?,treatment,2,1.0,1.0,1.0,1.0,1.0,0.9197207891481876
+NIH Health Information,Who is at risk for Parasites - Fascioliasis (Fasciola Infection)? ?,susceptibility,2,0.5,1.0,0.6131471927654584,1.0,1.0,0.9197207891481876
+NIH Health Information,Who is at risk for Parasites - Angiostrongyliasis (also known as Angiostrongylus Infection)? ?,susceptibility,2,0.5,1.0,0.6131471927654584,0.5,1.0,0.6131471927654584
+NIH Health Information,How to diagnose Crimean-Congo Hemorrhagic Fever (CCHF) ?,diagnosis,5,0.4,1.0,0.7039180890341347,0.6,1.0,1.0
+NIH Health Information,What are the treatments for Tuberculosis (TB) ?,treatment,28,0.03571428571428571,1.0,0.46927872602275644,0.10714285714285714,1.0,1.0
+NIH Health Information,Who is at risk for Kyasanur Forest Disease (KFD)? ?,susceptibility,3,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is the outlook for Batten Disease ?,prognosis,3,1.0,1.0,1.0,0.6666666666666666,1.0,0.7653606369886217
+NIH Health Information,What is the outlook for Cavernous Malformation ?,prognosis,4,0.75,1.0,1.0,0.5,1.0,0.7653606369886217
+NIH Health Information,What are the treatments for Lambert-Eaton Myasthenic Syndrome ?,treatment,2,1.0,1.0,0.9197207891481876,1.0,1.0,1.0
+NIH Health Information,What is (are) Melkersson-Rosenthal Syndrome ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is the outlook for Melkersson-Rosenthal Syndrome ?,prognosis,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the treatments for Multiple Sclerosis ?,treatment,23,0.08695652173913043,1.0,0.7653606369886217,0.13043478260869565,1.0,1.0
+NIH Health Information,What is the outlook for Piriformis Syndrome ?,prognosis,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is the outlook for Klippel Feil Syndrome ?,prognosis,5,0.4,1.0,0.7653606369886217,0.4,1.0,0.7653606369886217
+NIH Health Information,What are the treatments for Opsoclonus Myoclonus ?,treatment,2,1.0,1.0,0.9197207891481876,1.0,1.0,1.0
+NIH Health Information,What are the treatments for Kearns-Sayre Syndrome ?,treatment,5,0.6,1.0,1.0,0.6,1.0,1.0
+NIH Health Information,What is the outlook for Restless Legs Syndrome ?,prognosis,7,0.2857142857142857,1.0,0.7039180890341347,0.42857142857142855,1.0,1.0
+NIH Health Information,What is the outlook for Schizencephaly ?,prognosis,2,0.0,0.0,0.0,0.5,1.0,0.6131471927654584
+NIH Health Information,What are the treatments for Paroxysmal Choreoathetosis ?,treatment,6,0.5,1.0,1.0,0.5,1.0,1.0
+NIH Health Information,What is the outlook for Incontinentia Pigmenti ?,prognosis,3,1.0,1.0,1.0,0.6666666666666666,1.0,0.7653606369886217
+NIH Health Information,What are the treatments for Encephaloceles ?,treatment,2,0.5,0.3333333333333333,0.3065735963827292,1.0,1.0,1.0
+NIH Health Information,What is the outlook for Tethered Spinal Cord Syndrome ?,prognosis,2,1.0,1.0,1.0,0.5,1.0,0.6131471927654584
+NIH Health Information,What is the outlook for Porencephaly ?,prognosis,5,0.2,1.0,0.46927872602275644,0.2,1.0,0.46927872602275644
+NIH Health Information,What is (are) Attention Deficit-Hyperactivity Disorder ?,info,16,0.125,1.0,0.7653606369886217,0.1875,1.0,1.0
+NIH Health Information,What are the treatments for Essential Tremor ?,treatment,5,0.4,1.0,0.7039180890341347,0.6,1.0,1.0
+NIH Health Information,How to diagnose What I need to know about Crohn's Disease ?,diagnosis,5,0.4,1.0,0.7039180890341347,0.4,0.5,0.5307212739772434
+NIH Health Information,What are the complications of Lupus Nephritis ?,complications,4,0.5,1.0,0.7039180890341347,0.25,1.0,0.46927872602275644
+NIH Health Information,What is (are) Hematuria (Blood in the Urine) ?,info,36,0.08333333333333333,1.0,1.0,0.08333333333333333,1.0,1.0
+NIH Health Information,What causes What I need to know about Erectile Dysfunction ?,cause,12,0.25,1.0,1.0,0.25,1.0,1.0
+NIH Health Information,How to diagnose Hypothyroidism ?,diagnosis,23,0.08695652173913043,1.0,0.7653606369886217,0.13043478260869565,1.0,1.0
+NIH Health Information,Who is at risk for I Can Lower My Risk for Type 2 Diabetes: A Guide for American Indians? ?,susceptibility,7,0.14285714285714285,0.5,0.2960819109658652,0.2857142857142857,1.0,0.7653606369886217
+NIH Health Information,Who is at risk for What I need to know about Diverticular Disease? ?,susceptibility,2,0.5,0.5,0.38685280723454163,1.0,0.5,0.6934264036172708
+NIH Health Information,What are the treatments for What I need to know about Diverticular Disease ?,treatment,2,0.5,1.0,0.6131471927654584,1.0,1.0,1.0
+NIH Health Information,What is (are) What I need to know about Diverticular Disease ?,info,2,0.5,1.0,0.6131471927654584,1.0,1.0,1.0
+NIH Health Information,How to diagnose What I need to know about Hirschsprung Disease ?,diagnosis,4,0.75,1.0,1.0,0.5,0.5,0.5307212739772434
+NIH Health Information,How to diagnose Kidney Disease of Diabetes ?,diagnosis,6,0.3333333333333333,1.0,0.7039180890341347,0.3333333333333333,1.0,0.7039180890341347
+NIH Health Information,What causes Urine Blockage in Newborns ?,cause,8,0.375,1.0,1.0,0.375,1.0,1.0
+NIH Health Information,How to diagnose Gastroparesis ?,diagnosis,9,0.3333333333333333,1.0,1.0,0.2222222222222222,0.5,0.5307212739772434
+NIH Health Information,What are the symptoms of Abdominal Adhesions ?,symptom,9,0.3333333333333333,1.0,1.0,0.3333333333333333,1.0,1.0
+NIH Health Information,What is (are) Financial Help for Diabetes Care ?,info,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is (are) Viral Hepatitis: A through E and Beyond ?,info,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is (are) Diabetic Neuropathies: The Nerve Damage of Diabetes ?,info,9,0.3333333333333333,1.0,1.0,0.1111111111111111,0.5,0.2960819109658652
+NIH Health Information,What causes Primary Hyperparathyroidism ?,cause,5,0.6,1.0,1.0,0.4,1.0,0.7039180890341347
+NIH Health Information,How many people are affected by Prolactinoma ?,frequency,9,0.0,0.0,0.0,0.2222222222222222,1.0,0.7653606369886217
+NIH Health Information,What is (are) Solitary Kidney ?,info,4,0.75,1.0,1.0,0.75,1.0,1.0
+NIH Health Information,How to diagnose Overview of Kidney Disease in Children ?,diagnosis,3,0.3333333333333333,1.0,0.46927872602275644,0.3333333333333333,1.0,0.46927872602275644
+NIH Health Information,What are the symptoms of What I need to know about Kidney Stones ?,symptom,4,0.5,0.5,0.5307212739772434,0.75,1.0,1.0
+NIH Health Information,What causes Causes of Diabetes ?,cause,18,0.1111111111111111,1.0,0.7653606369886217,0.1111111111111111,0.5,0.5307212739772434
+NIH Health Information,What causes Diarrhea ?,cause,128,0.0234375,1.0,1.0,0.0234375,1.0,1.0
+NIH Health Information,What is (are) Biliary Atresia ?,info,7,0.42857142857142855,1.0,1.0,0.42857142857142855,1.0,1.0
+NIH Health Information,What are the symptoms of Pyelonephritis: Kidney Infection ?,symptom,4,0.75,1.0,1.0,0.75,1.0,1.0
+NIH Health Information,What causes Primary Sclerosing Cholangitis ?,cause,9,0.2222222222222222,1.0,0.7653606369886217,0.3333333333333333,1.0,1.0
+NIH Health Information,What are the treatments for Primary Sclerosing Cholangitis ?,treatment,9,0.2222222222222222,1.0,0.7653606369886217,0.3333333333333333,1.0,1.0
+NIH Health Information,What is (are) Kidney Failure: Eat Right to Feel Right on Hemodialysis ?,info,3,0.3333333333333333,0.5,0.2960819109658652,0.0,0.0,0.0
+NIH Health Information,What causes What I need to know about Gas ?,cause,3,1.0,1.0,1.0,0.6666666666666666,1.0,0.7039180890341347
+NIH Health Information,What are the symptoms of Hemorrhoids ?,symptom,8,0.375,1.0,1.0,0.25,1.0,0.7653606369886217
+NIH Health Information,What is (are) Mineral and Bone Disorder in Chronic Kidney Disease ?,info,7,0.42857142857142855,1.0,1.0,0.2857142857142857,1.0,0.7653606369886217
+NIH Health Information,What are the treatments for Cushing's Syndrome ?,treatment,14,0.21428571428571427,1.0,1.0,0.21428571428571427,1.0,1.0
+NIH Health Information,What causes IgA Nephropathy ?,cause,9,0.3333333333333333,1.0,1.0,0.3333333333333333,1.0,1.0
+NIH Health Information,Who is at risk for Urinary Tract Infections in Children? ?,susceptibility,11,0.09090909090909091,0.3333333333333333,0.23463936301137822,0.09090909090909091,1.0,0.46927872602275644
+NIH Health Information,How to diagnose Medullary Sponge Kidney ?,diagnosis,5,0.6,1.0,1.0,0.6,1.0,1.0
+NIH Health Information,What is (are) What I need to know about Gestational Diabetes ?,info,6,0.5,1.0,1.0,0.16666666666666666,1.0,0.46927872602275644
+NIH Health Information,What are the stages of AIDS-Related Lymphoma ?,stages,5,0.2,1.0,0.46927872602275644,0.2,1.0,0.46927872602275644
+NIH Health Information,What is (are) Neuroblastoma ?,info,31,0.0967741935483871,1.0,1.0,0.0967741935483871,1.0,1.0
+NIH Health Information,What are the stages of Nasopharyngeal Cancer ?,stages,7,0.0,0.0,0.0,0.2857142857142857,1.0,0.7653606369886217
+NIH Health Information,What is (are) Childhood Acute Lymphoblastic Leukemia ?,info,8,0.375,1.0,1.0,0.375,1.0,1.0
+NIH Health Information,What is (are) Myelodysplastic/ Myeloproliferative Neoplasms ?,info,9,0.3333333333333333,1.0,1.0,0.2222222222222222,1.0,0.7653606369886217
+NIH Health Information,How to diagnose Laryngeal Cancer ?,diagnosis,9,0.1111111111111111,0.5,0.2960819109658652,0.3333333333333333,1.0,1.0
+NIH Health Information,What are the stages of Salivary Gland Cancer ?,stages,5,0.0,0.0,0.0,0.2,1.0,0.46927872602275644
+NIH Health Information,How to diagnose Ewing Sarcoma ?,diagnosis,10,0.2,0.5,0.5307212739772434,0.3,1.0,1.0
+NIH Health Information,What are the symptoms of Oropharyngeal Cancer ?,symptom,20,0.1,1.0,0.7653606369886217,0.15,1.0,1.0
+NIH Health Information,What are the treatments for Rectal Cancer ?,treatment,13,0.07692307692307693,1.0,0.46927872602275644,0.23076923076923078,1.0,1.0
+NIH Health Information,What are the treatments for Lip and Oral Cavity Cancer ?,treatment,10,0.3,1.0,1.0,0.3,1.0,1.0
+NIH Health Information,What are the symptoms of Endometrial Cancer ?,symptom,29,0.06896551724137931,1.0,0.7039180890341347,0.10344827586206896,1.0,1.0
+NIH Health Information,What are the symptoms of Childhood Rhabdomyosarcoma ?,symptom,16,0.125,0.5,0.5307212739772434,0.1875,1.0,1.0
+NIH Health Information,How to diagnose Childhood Brain and Spinal Cord Tumors ?,diagnosis,11,0.0,0.0,0.0,0.18181818181818182,0.5,0.5307212739772434
+NIH Health Information,What is (are) Endometrial Cancer ?,info,29,0.10344827586206896,1.0,1.0,0.10344827586206896,1.0,1.0
+NIH Health Information,What is (are) Mycosis Fungoides and the Szary Syndrome ?,info,10,0.3,1.0,1.0,0.3,1.0,1.0
+NIH Health Information,What are the symptoms of Ovarian Germ Cell Tumors ?,symptom,14,0.07142857142857142,0.5,0.2960819109658652,0.21428571428571427,1.0,1.0
+NIH Health Information,What is the outlook for Small Intestine Cancer ?,prognosis,7,0.42857142857142855,1.0,1.0,0.42857142857142855,1.0,1.0
+NIH Health Information,Who is at risk for Testicular Cancer? ?,susceptibility,11,0.18181818181818182,1.0,0.7039180890341347,0.2727272727272727,1.0,1.0
+NIH Health Information,How to diagnose Adult Hodgkin Lymphoma ?,diagnosis,12,0.25,1.0,1.0,0.16666666666666666,1.0,0.7039180890341347
+NIH Health Information,How to diagnose Intraocular (Uveal) Melanoma ?,diagnosis,13,0.23076923076923078,1.0,1.0,0.23076923076923078,1.0,1.0
+NIH Health Information,What are the stages of Prostate Cancer ?,stages,55,0.03636363636363636,0.5,0.5307212739772434,0.05454545454545454,1.0,1.0
+NIH Health Information,What are the treatments for Gout ?,treatment,14,0.14285714285714285,1.0,0.7039180890341347,0.21428571428571427,1.0,1.0
+NIH Health Information,What is (are) High Blood Cholesterol ?,info,55,0.05454545454545454,1.0,1.0,0.03636363636363636,1.0,0.7039180890341347
+NIH Health Information,What is (are) High Blood Cholesterol ?,info,55,0.05454545454545454,1.0,1.0,0.03636363636363636,1.0,0.7039180890341347
+NIH Health Information,What are the treatments for Lung Cancer ?,treatment,107,0.028037383177570093,1.0,1.0,0.028037383177570093,1.0,1.0
+NIH Health Information,What is (are) Age-related Macular Degeneration ?,info,10,0.3,1.0,1.0,0.3,1.0,1.0
+NIH Health Information,Who is at risk for Peripheral Arterial Disease (P.A.D.)? ?,susceptibility,19,0.15789473684210525,1.0,1.0,0.15789473684210525,1.0,1.0
+NIH Health Information,What is (are) Peripheral Arterial Disease (P.A.D.) ?,info,19,0.15789473684210525,1.0,1.0,0.15789473684210525,1.0,1.0
+NIH Health Information,What causes Diabetic Retinopathy ?,cause,9,0.2222222222222222,1.0,0.7653606369886217,0.3333333333333333,1.0,1.0
+NIH Health Information,What are the treatments for COPD ?,treatment,13,0.15384615384615385,1.0,0.7039180890341347,0.23076923076923078,1.0,1.0
+NIH Health Information,What is (are) Dry Mouth ?,info,16,0.1875,1.0,1.0,0.1875,1.0,1.0
+NIH Health Information,What are the symptoms of Heart Failure ?,symptom,97,0.030927835051546393,1.0,1.0,0.030927835051546393,1.0,1.0
+NIH Health Information,What are the treatments for Heart Failure ?,treatment,97,0.030927835051546393,1.0,1.0,0.030927835051546393,1.0,1.0
+NIH Health Information,What is (are) Problems with Taste ?,info,12,0.25,1.0,1.0,0.25,1.0,1.0
+NIH Health Information,What are the treatments for Alzheimer's Disease ?,treatment,31,0.06451612903225806,0.5,0.5307212739772434,0.0967741935483871,1.0,1.0
+NIH Health Information,How to diagnose Psoriasis ?,diagnosis,18,0.05555555555555555,1.0,0.46927872602275644,0.1111111111111111,1.0,0.7653606369886217
+NIH Health Information,What are the treatments for Psoriasis ?,treatment,18,0.1111111111111111,1.0,0.7653606369886217,0.16666666666666666,1.0,1.0
+NIH Health Information,What are the symptoms of Heart Attack ?,symptom,136,0.022058823529411766,1.0,1.0,0.022058823529411766,1.0,1.0
+NIH Health Information,What are the treatments for Parkinson's Disease ?,treatment,31,0.0967741935483871,1.0,1.0,0.0967741935483871,1.0,1.0
+NIH Health Information,What is (are) Alzheimer's Caregiving ?,info,15,0.2,1.0,1.0,0.13333333333333333,1.0,0.7653606369886217
+NIH Health Information,What are the symptoms of Paget's Disease of Bone ?,symptom,4,0.75,1.0,1.0,0.75,1.0,1.0
+NIH Health Information,What are the treatments for Congenital Heart Defects ?,treatment,22,0.13636363636363635,1.0,1.0,0.13636363636363635,1.0,1.0
+NIH Health Information,What causes Asbestos-Related Lung Diseases ?,cause,7,0.42857142857142855,1.0,1.0,0.42857142857142855,1.0,1.0
+NIH Health Information,How to diagnose Cystic Fibrosis ?,diagnosis,22,0.045454545454545456,1.0,0.46927872602275644,0.09090909090909091,1.0,0.7653606369886217
+NIH Health Information,How to diagnose Peripheral Artery Disease ?,diagnosis,8,0.0,0.0,0.0,0.0,0.0,0.0
+NIH Health Information,What are the symptoms of Sarcoidosis ?,symptom,20,0.15,1.0,1.0,0.15,1.0,1.0
+NIH Health Information,Who is at risk for Childhood Interstitial Lung Disease? ?,susceptibility,6,0.5,1.0,1.0,0.3333333333333333,0.5,0.5307212739772434
+NIH Health Information,What causes Pneumonia ?,cause,58,0.05172413793103448,1.0,1.0,0.05172413793103448,1.0,1.0
+NIH Health Information,What are the symptoms of Pneumonia ?,symptom,58,0.034482758620689655,1.0,0.7653606369886217,0.05172413793103448,1.0,1.0
+NIH Health Information,How to diagnose Hypersensitivity Pneumonitis ?,diagnosis,3,0.6666666666666666,1.0,0.7653606369886217,0.3333333333333333,0.5,0.2960819109658652
+NIH Health Information,Who is at risk for Atrial Fibrillation? ?,susceptibility,14,0.21428571428571427,1.0,1.0,0.21428571428571427,1.0,1.0
+NIH Health Information,What are the symptoms of Polycythemia Vera ?,symptom,16,0.125,1.0,0.7653606369886217,0.1875,1.0,1.0
+NIH Health Information,Who is at risk for Deep Vein Thrombosis? ?,susceptibility,13,0.07692307692307693,1.0,0.46927872602275644,0.23076923076923078,1.0,1.0
+NIH Health Information,How to diagnose Deep Vein Thrombosis ?,diagnosis,13,0.15384615384615385,1.0,0.7039180890341347,0.15384615384615385,1.0,0.7039180890341347
+NIH Health Information,What causes Antiphospholipid Antibody Syndrome ?,cause,4,0.25,0.3333333333333333,0.23463936301137822,0.0,0.0,0.0
+NIH Health Information,How to diagnose Antiphospholipid Antibody Syndrome ?,diagnosis,4,0.5,1.0,0.7653606369886217,0.0,0.0,0.0
+NIH Health Information,What are the treatments for Idiopathic Pulmonary Fibrosis ?,treatment,7,0.14285714285714285,0.5,0.2960819109658652,0.2857142857142857,1.0,0.7039180890341347
+NIH Health Information,What is (are) Chronic Myeloid Leukemia ?,info,3,0.0,0.0,0.0,0.0,0.0,0.0
+NIH Health Information,What is (are) Breast Cancer ?,info,109,0.027522935779816515,1.0,1.0,0.027522935779816515,1.0,1.0
+NIH Health Information,What is (are) Acute Bronchitis ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is (are) Hemochromatosis ?,info,23,0.13043478260869565,1.0,1.0,0.13043478260869565,1.0,1.0
+NIH Health Information,What is (are) Attention Deficit Hyperactivity Disorder ?,info,16,0.125,1.0,0.7653606369886217,0.1875,1.0,1.0
+NIH Health Information,What is (are) Migraine ?,info,26,0.07692307692307693,1.0,0.7653606369886217,0.07692307692307693,0.5,0.5307212739772434
+NIH Health Information,What is (are) Pulmonary Fibrosis ?,info,14,0.21428571428571427,1.0,1.0,0.14285714285714285,1.0,0.7039180890341347
+NIH Health Information,What is (are) Brain Tumors ?,info,19,0.10526315789473684,1.0,0.7653606369886217,0.0,0.0,0.0
+NIH Health Information,What is (are) Hay Fever ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is (are) Enlarged Prostate (BPH) ?,info,11,0.09090909090909091,0.3333333333333333,0.23463936301137822,0.09090909090909091,0.5,0.2960819109658652
+NIH Health Information,What is (are) Atrial Fibrillation ?,info,14,0.21428571428571427,1.0,1.0,0.21428571428571427,1.0,1.0
+NIH Health Information,What is (are) Fistulas ?,info,5,0.0,0.0,0.0,0.2,0.5,0.2960819109658652
+NIH Health Information,What is (are) Melanoma ?,info,54,0.05555555555555555,1.0,1.0,0.05555555555555555,1.0,1.0
+NIH Health Information,What are the treatments for congenital stromal corneal dystrophy ?,treatment,3,0.6666666666666666,0.5,0.5307212739772434,0.6666666666666666,1.0,0.7653606369886217
+NIH Health Information,What are the treatments for biotinidase deficiency ?,treatment,2,1.0,1.0,1.0,1.0,1.0,0.9197207891481876
+NIH Health Information,What is (are) Jervell and Lange-Nielsen syndrome ?,info,3,1.0,1.0,1.0,0.6666666666666666,1.0,0.7653606369886217
+NIH Health Information,Is alpha thalassemia inherited ?,inheritance,7,0.42857142857142855,1.0,1.0,0.14285714285714285,0.3333333333333333,0.23463936301137822
+NIH Health Information,Is Niemann-Pick disease inherited ?,inheritance,6,0.5,1.0,1.0,0.5,1.0,1.0
+NIH Health Information,What are the treatments for severe congenital neutropenia ?,treatment,2,1.0,1.0,1.0,0.5,1.0,0.6131471927654584
+NIH Health Information,What are the treatments for Aicardi syndrome ?,treatment,4,0.75,1.0,1.0,0.75,1.0,1.0
+NIH Health Information,How many people are affected by hereditary diffuse gastric cancer ?,frequency,5,0.4,1.0,0.7653606369886217,0.6,1.0,1.0
+NIH Health Information,What are the treatments for familial hyperaldosteronism ?,treatment,2,1.0,1.0,0.9197207891481876,0.5,1.0,0.6131471927654584
+NIH Health Information,What is (are) otospondylomegaepiphyseal dysplasia ?,info,1,1.0,0.5,0.6309297535714575,1.0,1.0,1.0
+NIH Health Information,What are the treatments for otospondylomegaepiphyseal dysplasia ?,treatment,1,0.0,0.0,0.0,0.0,0.0,0.0
+NIH Health Information,How many people are affected by Czech dysplasia ?,frequency,1,1.0,0.5,0.6309297535714575,1.0,0.3333333333333333,0.5
+NIH Health Information,What is (are) MECP2 duplication syndrome ?,info,6,0.5,1.0,1.0,0.5,1.0,1.0
+NIH Health Information,Is paroxysmal nocturnal hemoglobinuria inherited ?,inheritance,2,0.0,0.0,0.0,0.0,0.0,0.0
+NIH Health Information,What are the genetic changes related to LAMA2-related muscular dystrophy ?,genetic,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is (are) Barth syndrome ?,info,3,0.6666666666666666,1.0,0.7653606369886217,1.0,1.0,1.0
+NIH Health Information,Is Sandhoff disease inherited ?,inheritance,6,0.3333333333333333,1.0,0.7653606369886217,0.3333333333333333,1.0,0.7653606369886217
+NIH Health Information,What are the genetic changes related to CHOPS syndrome ?,genetic,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the treatments for CHOPS syndrome ?,treatment,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the genetic changes related to Kabuki syndrome ?,genetic,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,How many people are affected by trisomy 13 ?,frequency,3,0.3333333333333333,0.3333333333333333,0.23463936301137822,0.3333333333333333,1.0,0.46927872602275644
+NIH Health Information,Is Aarskog-Scott syndrome inherited ?,inheritance,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,Is preeclampsia inherited ?,inheritance,11,0.18181818181818182,1.0,0.7653606369886217,0.18181818181818182,1.0,0.7653606369886217
+NIH Health Information,What is (are) pantothenate kinase-associated neurodegeneration ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the genetic changes related to Carpenter syndrome ?,genetic,2,0.5,1.0,0.6131471927654584,1.0,1.0,1.0
+NIH Health Information,What is (are) cerebral autosomal recessive arteriopathy with subcortical infarcts and leukoencephalopathy ?,info,1,1.0,0.3333333333333333,0.5,1.0,1.0,1.0
+NIH Health Information,What are the treatments for cerebral autosomal recessive arteriopathy with subcortical infarcts and leukoencephalopathy ?,treatment,1,0.0,0.0,0.0,1.0,0.5,0.6309297535714575
+NIH Health Information,Is CAV3-related distal myopathy inherited ?,inheritance,2,1.0,1.0,1.0,0.5,1.0,0.6131471927654584
+NIH Health Information,"What is (are) Ohdo syndrome, Maat-Kievit-Brunner type ?",info,3,1.0,1.0,1.0,0.6666666666666666,1.0,0.7653606369886217
+NIH Health Information,What are the treatments for hereditary pancreatitis ?,treatment,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,How many people are affected by X-linked adrenal hypoplasia congenita ?,frequency,3,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the treatments for otopalatodigital syndrome type 2 ?,treatment,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the genetic changes related to familial dilated cardiomyopathy ?,genetic,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the genetic changes related to pulmonary arterial hypertension ?,genetic,3,0.3333333333333333,1.0,0.46927872602275644,0.6666666666666666,1.0,0.7039180890341347
+NIH Health Information,What is (are) mitochondrial complex III deficiency ?,info,2,1.0,0.5,0.6934264036172708,1.0,1.0,0.9197207891481876
+NIH Health Information,How many people are affected by congenital hypothyroidism ?,frequency,3,0.0,0.0,0.0,0.6666666666666666,0.5,0.5307212739772434
+NIH Health Information,What are the genetic changes related to Rubinstein-Taybi syndrome ?,genetic,3,0.0,0.0,0.0,0.3333333333333333,1.0,0.46927872602275644
+NIH Health Information,Is Andersen-Tawil syndrome inherited ?,inheritance,1,1.0,1.0,1.0,0.0,0.0,0.0
+NIH Health Information,Is isolated ectopia lentis inherited ?,inheritance,5,0.6,1.0,1.0,0.6,1.0,1.0
+NIH Health Information,What is (are) branchio-oculo-facial syndrome ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,Is branchio-oculo-facial syndrome inherited ?,inheritance,1,0.0,0.0,0.0,1.0,1.0,1.0
+NIH Health Information,What is (are) metachromatic leukodystrophy ?,info,5,0.6,1.0,1.0,0.4,1.0,0.7653606369886217
+NIH Health Information,How many people are affected by cleidocranial dysplasia ?,frequency,5,0.2,1.0,0.46927872602275644,0.6,1.0,1.0
+NIH Health Information,What are the treatments for Cohen syndrome ?,treatment,2,0.0,0.0,0.0,0.5,1.0,0.6131471927654584
+NIH Health Information,What are the treatments for nemaline myopathy ?,treatment,1,0.0,0.0,0.0,0.0,0.0,0.0
+NIH Health Information,Is congenital mirror movement disorder inherited ?,inheritance,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the genetic changes related to Duane-radial ray syndrome ?,genetic,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the genetic changes related to boomerang dysplasia ?,genetic,1,1.0,1.0,1.0,0.0,0.0,0.0
+NIH Health Information,What is (are) combined malonic and methylmalonic aciduria ?,info,2,1.0,1.0,1.0,1.0,1.0,0.9197207891481876
+NIH Health Information,What is (are) hereditary fructose intolerance ?,info,3,0.6666666666666666,1.0,0.7653606369886217,0.6666666666666666,1.0,0.7653606369886217
+NIH Health Information,Is mycosis fungoides inherited ?,inheritance,13,0.07692307692307693,0.3333333333333333,0.23463936301137822,0.23076923076923078,1.0,1.0
+NIH Health Information,What are the treatments for Muenke syndrome ?,treatment,1,1.0,0.5,0.6309297535714575,1.0,1.0,1.0
+NIH Health Information,What are the genetic changes related to adenylosuccinate lyase deficiency ?,genetic,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the treatments for Wagner syndrome ?,treatment,3,0.3333333333333333,0.5,0.2960819109658652,0.6666666666666666,1.0,0.7039180890341347
+NIH Health Information,What is (are) alternating hemiplegia of childhood ?,info,4,0.75,1.0,1.0,0.5,1.0,0.7653606369886217
+NIH Health Information,Is horizontal gaze palsy with progressive scoliosis inherited ?,inheritance,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,How many people are affected by hereditary angioedema ?,frequency,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,Is Proteus syndrome inherited ?,inheritance,1,1.0,1.0,1.0,0.0,0.0,0.0
+NIH Health Information,What are the treatments for cone-rod dystrophy ?,treatment,3,0.3333333333333333,1.0,0.46927872602275644,0.3333333333333333,1.0,0.46927872602275644
+NIH Health Information,How many people are affected by X-linked chondrodysplasia punctata 2 ?,frequency,1,1.0,0.5,0.6309297535714575,1.0,0.5,0.6309297535714575
+NIH Health Information,How many people are affected by familial atrial fibrillation ?,frequency,1,1.0,1.0,1.0,1.0,0.5,0.6309297535714575
+NIH Health Information,Is Meige disease inherited ?,inheritance,1,0.0,0.0,0.0,1.0,1.0,1.0
+NIH Health Information,Is ring chromosome 14 syndrome inherited ?,inheritance,1,1.0,0.5,0.6309297535714575,1.0,1.0,1.0
+NIH Health Information,What is (are) neurofibromatosis type 1 ?,info,21,0.14285714285714285,1.0,1.0,0.14285714285714285,1.0,1.0
+NIH Health Information,Is adenosine deaminase deficiency inherited ?,inheritance,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the treatments for Legius syndrome ?,treatment,1,0.0,0.0,0.0,0.0,0.0,0.0
+NIH Health Information,What are the genetic changes related to dihydropyrimidinase deficiency ?,genetic,2,0.0,0.0,0.0,1.0,1.0,1.0
+NIH Health Information,Is Ellis-van Creveld syndrome inherited ?,inheritance,6,0.5,1.0,1.0,0.5,1.0,1.0
+NIH Health Information,What are the genetic changes related to nonsyndromic aplasia cutis congenita ?,genetic,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is (are) North American Indian childhood cirrhosis ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is (are) cryptogenic cirrhosis ?,info,3,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,Is mucopolysaccharidosis type I inherited ?,inheritance,2,0.5,0.5,0.38685280723454163,0.5,1.0,0.6131471927654584
+NIH Health Information,What is (are) Friedreich ataxia ?,info,2,0.5,0.3333333333333333,0.3065735963827292,0.0,0.0,0.0
+NIH Health Information,How many people are affected by Laron syndrome ?,frequency,1,0.0,0.0,0.0,0.0,0.0,0.0
+NIH Health Information,How many people are affected by autosomal recessive hyper-IgE syndrome ?,frequency,2,1.0,0.5,0.6934264036172708,0.5,0.5,0.38685280723454163
+NIH Health Information,How many people are affected by idiopathic inflammatory myopathy ?,frequency,2,0.0,0.0,0.0,1.0,1.0,1.0
+NIH Health Information,What is (are) dyserythropoietic anemia and thrombocytopenia ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,How many people are affected by ethylmalonic encephalopathy ?,frequency,1,0.0,0.0,0.0,1.0,0.5,0.6309297535714575
+NIH Health Information,What are the genetic changes related to hereditary hypophosphatemic rickets ?,genetic,1,1.0,1.0,1.0,0.0,0.0,0.0
+NIH Health Information,Is Diamond-Blackfan anemia inherited ?,inheritance,3,0.6666666666666666,1.0,0.7653606369886217,0.6666666666666666,1.0,0.7039180890341347
+NIH Health Information,What are the treatments for Diamond-Blackfan anemia ?,treatment,3,0.6666666666666666,1.0,0.7653606369886217,0.6666666666666666,1.0,0.7039180890341347
+NIH Health Information,How many people are affected by osteoglophonic dysplasia ?,frequency,1,0.0,0.0,0.0,1.0,0.3333333333333333,0.5
+NIH Health Information,What are the genetic changes related to Schimke immuno-osseous dysplasia ?,genetic,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the genetic changes related to oculocutaneous albinism ?,genetic,4,0.5,1.0,0.7039180890341347,0.5,1.0,0.7653606369886217
+NIH Health Information,What is (are) ovarian cancer ?,info,38,0.05263157894736842,1.0,0.7039180890341347,0.0,0.0,0.0
+NIH Health Information,What is (are) multiple lentigines syndrome ?,info,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the treatments for caudal regression syndrome ?,treatment,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is (are) Mowat-Wilson syndrome ?,info,3,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is (are) intranuclear rod myopathy ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the genetic changes related to Peters plus syndrome ?,genetic,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is (are) recurrent hydatidiform mole ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,How many people are affected by lattice corneal dystrophy type II ?,frequency,3,1.0,1.0,1.0,0.6666666666666666,1.0,0.7653606369886217
+NIH Health Information,What is (are) leukoencephalopathy with vanishing white matter ?,info,6,0.5,1.0,1.0,0.5,1.0,1.0
+NIH Health Information,What are the treatments for cardiofaciocutaneous syndrome ?,treatment,1,1.0,1.0,1.0,0.0,0.0,0.0
+NIH Health Information,Is essential tremor inherited ?,inheritance,5,0.4,1.0,0.7653606369886217,0.6,1.0,1.0
+NIH Health Information,Is multiple mitochondrial dysfunctions syndrome inherited ?,inheritance,1,1.0,0.5,0.6309297535714575,1.0,1.0,1.0
+NIH Health Information,What are the genetic changes related to epidermolytic hyperkeratosis ?,genetic,1,0.0,0.0,0.0,1.0,1.0,1.0
+NIH Health Information,What are the genetic changes related to fucosidosis ?,genetic,3,0.3333333333333333,1.0,0.46927872602275644,1.0,1.0,1.0
+NIH Health Information,What are the genetic changes related to centronuclear myopathy ?,genetic,5,0.6,1.0,1.0,0.4,1.0,0.7653606369886217
+NIH Health Information,What are the treatments for centronuclear myopathy ?,treatment,5,0.6,1.0,1.0,0.4,1.0,0.7653606369886217
+NIH Health Information,How many people are affected by glutathione synthetase deficiency ?,frequency,3,0.6666666666666666,0.5,0.5307212739772434,1.0,1.0,1.0
+NIH Health Information,Is juvenile primary osteoporosis inherited ?,inheritance,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the treatments for Lafora progressive myoclonus epilepsy ?,treatment,2,1.0,1.0,1.0,0.0,0.0,0.0
+NIH Health Information,How many people are affected by congenital diaphragmatic hernia ?,frequency,8,0.125,0.3333333333333333,0.23463936301137822,0.25,1.0,0.7653606369886217
+NIH Health Information,What is (are) cranioectodermal dysplasia ?,info,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,"What are the treatments for X-linked immunodeficiency with magnesium defect, Epstein-Barr virus infection, and neoplasia ?",treatment,3,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the treatments for infantile systemic hyalinosis ?,treatment,1,1.0,0.3333333333333333,0.5,1.0,0.5,0.6309297535714575
+NIH Health Information,Is phenylketonuria inherited ?,inheritance,2,0.0,0.0,0.0,0.5,1.0,0.6131471927654584
+NIH Health Information,Is congenital generalized lipodystrophy inherited ?,inheritance,2,1.0,1.0,1.0,0.5,1.0,0.6131471927654584
+NIH Health Information,What are the treatments for multiminicore disease ?,treatment,5,0.6,1.0,1.0,0.6,1.0,1.0
+NIH Health Information,What is (are) 3-hydroxyacyl-CoA dehydrogenase deficiency ?,info,4,0.75,1.0,1.0,0.75,1.0,1.0
+NIH Health Information,How many people are affected by Buschke-Ollendorff syndrome ?,frequency,1,0.0,0.0,0.0,0.0,0.0,0.0
+NIH Health Information,How many people are affected by granulomatosis with polyangiitis ?,frequency,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the genetic changes related to familial isolated pituitary adenoma ?,genetic,1,1.0,0.3333333333333333,0.5,1.0,1.0,1.0
+NIH Health Information,What are the genetic changes related to holocarboxylase synthetase deficiency ?,genetic,1,0.0,0.0,0.0,1.0,1.0,1.0
+NIH Health Information,What are the treatments for Unverricht-Lundborg disease ?,treatment,2,0.5,1.0,0.6131471927654584,1.0,1.0,0.9197207891481876
+NIH Health Information,What are the treatments for nail-patella syndrome ?,treatment,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,Is phosphoribosylpyrophosphate synthetase superactivity inherited ?,inheritance,1,1.0,1.0,1.0,0.0,0.0,0.0
+NIH Health Information,Is 5-alpha reductase deficiency inherited ?,inheritance,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,How many people are affected by progressive external ophthalmoplegia ?,frequency,3,0.0,0.0,0.0,0.3333333333333333,1.0,0.46927872602275644
+NIH Health Information,Is Kallmann syndrome inherited ?,inheritance,5,0.4,1.0,0.7653606369886217,0.4,1.0,0.7653606369886217
+NIH Health Information,How many people are affected by Canavan disease ?,frequency,3,0.0,0.0,0.0,0.3333333333333333,1.0,0.46927872602275644
+NIH Health Information,Is glutaric acidemia type I inherited ?,inheritance,4,0.75,1.0,1.0,0.5,1.0,0.7653606369886217
+NIH Health Information,What is (are) pseudohypoaldosteronism type 2 ?,info,6,0.5,1.0,1.0,0.5,1.0,1.0
+NIH Health Information,Is nonsyndromic hearing loss inherited ?,inheritance,2,0.0,0.0,0.0,1.0,1.0,1.0
+NIH Health Information,What are the genetic changes related to Donnai-Barrow syndrome ?,genetic,3,0.6666666666666666,1.0,0.7653606369886217,1.0,1.0,1.0
+NIH Health Information,Is MPV17-related hepatocerebral mitochondrial DNA depletion syndrome inherited ?,inheritance,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the genetic changes related to spina bifida ?,genetic,9,0.0,0.0,0.0,0.1111111111111111,1.0,0.46927872602275644
+NIH Health Information,Is mandibuloacral dysplasia inherited ?,inheritance,1,0.0,0.0,0.0,0.0,0.0,0.0
+NIH Health Information,What are the treatments for abetalipoproteinemia ?,treatment,4,0.5,1.0,0.7653606369886217,0.25,1.0,0.46927872602275644
+NIH Health Information,Is congenital sucrase-isomaltase deficiency inherited ?,inheritance,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,How many people are affected by Coffin-Siris syndrome ?,frequency,4,0.75,1.0,1.0,0.5,0.5,0.5307212739772434
+NIH Health Information,Is hypokalemic periodic paralysis inherited ?,inheritance,2,0.5,1.0,0.6131471927654584,1.0,0.5,0.6934264036172708
+NIH Health Information,Is Townes-Brocks Syndrome inherited ?,inheritance,3,0.6666666666666666,1.0,0.7653606369886217,0.3333333333333333,1.0,0.46927872602275644
+NIH Health Information,What is (are) neuromyelitis optica ?,info,4,0.75,1.0,1.0,0.75,1.0,1.0
+NIH Health Information,Is microcephaly-capillary malformation syndrome inherited ?,inheritance,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,Is dyskeratosis congenita inherited ?,inheritance,2,1.0,1.0,1.0,0.0,0.0,0.0
+NIH Health Information,"How many people are affected by neuropathy, ataxia, and retinitis pigmentosa ?",frequency,3,0.3333333333333333,0.3333333333333333,0.23463936301137822,0.6666666666666666,0.5,0.5307212739772434
+NIH Health Information,What are the treatments for dihydropyrimidine dehydrogenase deficiency ?,treatment,5,0.4,1.0,0.7653606369886217,0.6,1.0,1.0
+NIH Health Information,What are the genetic changes related to myotonia congenita ?,genetic,2,0.5,0.3333333333333333,0.3065735963827292,0.0,0.0,0.0
+NIH Health Information,What is (are) Laing distal myopathy ?,info,1,1.0,1.0,1.0,0.0,0.0,0.0
+NIH Health Information,What are the genetic changes related to achondroplasia ?,genetic,4,0.25,0.5,0.2960819109658652,0.25,0.5,0.2960819109658652
+NIH Health Information,What causes Myotonic dystrophy ?,cause,3,0.6666666666666666,1.0,0.7653606369886217,0.3333333333333333,1.0,0.46927872602275644
+NIH Health Information,How to diagnose 11-beta-hydroxylase deficiency ?,diagnosis,4,0.5,1.0,0.7039180890341347,0.25,0.5,0.2960819109658652
+NIH Health Information,What are the symptoms of Rett syndrome ?,symptom,9,0.3333333333333333,1.0,1.0,0.3333333333333333,1.0,1.0
+NIH Health Information,What causes Cold urticaria ?,cause,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is (are) Acromegaly ?,info,17,0.17647058823529413,1.0,1.0,0.17647058823529413,1.0,1.0
+NIH Health Information,What are the symptoms of Benign schwannoma ?,symptom,2,0.5,1.0,0.6131471927654584,0.5,1.0,0.6131471927654584
+NIH Health Information,What are the treatments for Type 1 plasminogen deficiency ?,treatment,1,1.0,0.5,0.6309297535714575,1.0,1.0,1.0
+NIH Health Information,What are the symptoms of Hypoplastic left heart syndrome ?,symptom,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the symptoms of Papillary thyroid carcinoma ?,symptom,1,0.0,0.0,0.0,0.0,0.0,0.0
+NIH Health Information,What is (are) DICER1-related pleuropulmonary blastoma cancer predisposition syndrome ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the symptoms of Paroxysmal extreme pain disorder ?,symptom,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is (are) Lafora disease ?,info,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is (are) Granulomatous Amebic Encephalitis ?,info,4,0.75,1.0,1.0,0.75,1.0,1.0
+NIH Health Information,What causes Friedreich ataxia ?,cause,2,0.5,0.5,0.38685280723454163,0.0,0.0,0.0
+NIH Health Information,How to diagnose Holt-Oram syndrome ?,diagnosis,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the symptoms of Factor XIII deficiency ?,symptom,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the treatments for Factor XIII deficiency ?,treatment,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,How to diagnose Multiple sclerosis ?,diagnosis,23,0.043478260869565216,0.5,0.2960819109658652,0.08695652173913043,1.0,0.7653606369886217
+NIH Health Information,Is VLCAD deficiency inherited ?,inheritance,3,1.0,1.0,1.0,0.6666666666666666,1.0,0.7653606369886217
+NIH Health Information,What are the symptoms of Dihydropteridine reductase deficiency ?,symptom,1,1.0,0.3333333333333333,0.5,1.0,1.0,1.0
+NIH Health Information,How to diagnose Mosaic trisomy 9 ?,diagnosis,3,1.0,1.0,1.0,0.6666666666666666,1.0,0.7653606369886217
+NIH Health Information,What are the symptoms of Alopecia areata ?,symptom,1,0.0,0.0,0.0,0.0,0.0,0.0
+NIH Health Information,What causes Meesmann corneal dystrophy ?,cause,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the treatments for Stiff person syndrome ?,treatment,3,1.0,1.0,1.0,0.6666666666666666,1.0,0.7653606369886217
+NIH Health Information,What causes Hypomyelination with atrophy of basal ganglia and cerebellum ?,cause,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the symptoms of Cholesteatoma ?,symptom,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,Is Duchenne muscular dystrophy inherited ?,inheritance,4,0.25,0.3333333333333333,0.23463936301137822,0.5,1.0,0.7653606369886217
+NIH Health Information,What is (are) Kaposi sarcoma ?,info,14,0.14285714285714285,0.5,0.5307212739772434,0.14285714285714285,1.0,0.7653606369886217
+NIH Health Information,What is (are) 17q23.1q23.2 microdeletion syndrome ?,info,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is (are) Hydrops fetalis ?,info,4,0.0,0.0,0.0,0.0,0.0,0.0
+NIH Health Information,What are the symptoms of Malignant hyperthermia susceptibility type 3 ?,symptom,1,1.0,0.3333333333333333,0.5,1.0,1.0,1.0
+NIH Health Information,What are the symptoms of Mucopolysaccharidosis type I ?,symptom,2,0.5,1.0,0.6131471927654584,1.0,1.0,1.0
+NIH Health Information,What is (are) Progeria ?,info,6,0.5,1.0,1.0,0.3333333333333333,1.0,0.7653606369886217
+NIH Health Information,What is (are) Pseudohypoparathyroidism ?,info,2,1.0,1.0,1.0,0.5,0.5,0.38685280723454163
+NIH Health Information,What is (are) COACH syndrome ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is (are) Peutz-Jeghers syndrome ?,info,7,0.42857142857142855,1.0,1.0,0.42857142857142855,1.0,1.0
+NIH Health Information,What are the treatments for Langerhans cell histiocytosis ?,treatment,11,0.18181818181818182,1.0,0.7039180890341347,0.2727272727272727,1.0,1.0
+NIH Health Information,How to diagnose Buschke Ollendorff syndrome ?,diagnosis,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What causes Erythropoietic protoporphyria ?,cause,2,1.0,1.0,1.0,0.5,1.0,0.6131471927654584
+NIH Health Information,What are the symptoms of Phosphoglycerate kinase deficiency ?,symptom,3,0.6666666666666666,1.0,0.7039180890341347,0.6666666666666666,1.0,0.7653606369886217
+NIH Health Information,What are the symptoms of Hepatic lipase deficiency ?,symptom,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is (are) Anophthalmia plus syndrome ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the symptoms of Osteogenesis imperfecta ?,symptom,8,0.375,1.0,1.0,0.375,1.0,1.0
+NIH Health Information,What is (are) Factor V deficiency ?,info,4,0.75,1.0,1.0,0.5,1.0,0.7039180890341347
+NIH Health Information,What is (are) Autosomal dominant nocturnal frontal lobe epilepsy ?,info,3,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the symptoms of Tay-Sachs disease ?,symptom,7,0.2857142857142857,1.0,0.7653606369886217,0.2857142857142857,1.0,0.7653606369886217
+NIH Health Information,What is (are) Hereditary sensory and autonomic neuropathy ?,info,6,0.3333333333333333,1.0,0.7653606369886217,0.5,1.0,1.0
+NIH Health Information,How to diagnose Laron syndrome ?,diagnosis,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the treatments for Stevens-Johnson syndrome ?,treatment,4,0.75,1.0,1.0,0.5,1.0,0.7653606369886217
+NIH Health Information,How to diagnose Congenital sucrase-isomaltase deficiency ?,diagnosis,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What causes Hallermann-Streiff syndrome ?,cause,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is (are) Prothrombin thrombophilia ?,info,4,0.75,1.0,1.0,0.5,1.0,0.7653606369886217
+NIH Health Information,What is (are) Opitz G/BBB syndrome ?,info,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,Is Frontal fibrosing alopecia inherited ?,inheritance,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What causes Multiple myeloma ?,cause,23,0.08695652173913043,0.5,0.5307212739772434,0.13043478260869565,1.0,1.0
+NIH Health Information,What are the treatments for Multiple myeloma ?,treatment,23,0.13043478260869565,1.0,1.0,0.13043478260869565,1.0,1.0
+NIH Health Information,What is (are) Kawasaki syndrome ?,info,2,0.5,0.5,0.38685280723454163,0.0,0.0,0.0
+NIH Health Information,Is Cowden syndrome inherited ?,inheritance,8,0.25,1.0,0.7653606369886217,0.25,1.0,0.7653606369886217
+NIH Health Information,What is (are) Osteopetrosis autosomal dominant type 1 ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is (are) X-linked creatine deficiency ?,info,3,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is (are) Progressive multifocal leukoencephalopathy ?,info,5,0.6,1.0,1.0,0.6,1.0,1.0
+NIH Health Information,What are the symptoms of Juvenile retinoschisis ?,symptom,4,0.75,1.0,1.0,0.75,1.0,1.0
+NIH Health Information,What are the symptoms of Costello syndrome ?,symptom,1,0.0,0.0,0.0,0.0,0.0,0.0
+NIH Health Information,What is (are) Orofaciodigital syndrome 2 ?,info,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the treatments for Bell's palsy ?,treatment,3,0.3333333333333333,0.5,0.2960819109658652,0.6666666666666666,1.0,0.7653606369886217
+NIH Health Information,What are the symptoms of Neonatal progeroid syndrome ?,symptom,3,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is (are) Henoch-Schonlein purpura ?,info,2,0.0,0.0,0.0,0.5,0.3333333333333333,0.3065735963827292
+NIH Health Information,How to diagnose Cohen syndrome ?,diagnosis,2,0.5,1.0,0.6131471927654584,1.0,1.0,1.0
+NIH Health Information,"What is (are) Periodic fever, aphthous stomatitis, pharyngitis and adenitis ?",info,3,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,Is Stargardt disease inherited ?,inheritance,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,How to diagnose Weill-Marchesani syndrome ?,diagnosis,4,0.75,1.0,1.0,0.75,1.0,1.0
+NIH Health Information,How to diagnose Parkinson disease ?,diagnosis,7,0.0,0.0,0.0,0.14285714285714285,0.3333333333333333,0.23463936301137822
+NIH Health Information,What is (are) Congenitally corrected transposition of the great arteries ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is (are) Fowler's syndrome ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What are the symptoms of Biotinidase deficiency ?,symptom,2,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,Is Adenoid cystic carcinoma inherited ?,inheritance,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,What is (are) Fibrolamellar carcinoma ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+NIH Health Information,How to diagnose Situs inversus ?,diagnosis,11,0.2727272727272727,1.0,1.0,0.2727272727272727,1.0,1.0
+NIH Health Information,What are the treatments for Schwannomatosis ?,treatment,5,0.4,1.0,0.7653606369886217,0.4,1.0,0.7653606369886217
+NIH Health Information,What are the symptoms of MECP2 duplication syndrome ?,symptom,6,0.5,1.0,1.0,0.5,1.0,1.0
+PubMed Pharmacology,What are the treatments for Parasites - Hookworm ?,treatment,1,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed Pharmacology,What are the treatments for Tuberculosis (TB) ?,treatment,30,0.1,1.0,1.0,0.1,1.0,1.0
+PubMed Pharmacology,What are the treatments for Multiple Sclerosis ?,treatment,12,0.25,1.0,1.0,0.25,1.0,1.0
+PubMed Pharmacology,What is (are) Attention Deficit-Hyperactivity Disorder ?,info,7,0.42857142857142855,1.0,1.0,0.42857142857142855,1.0,1.0
+PubMed Pharmacology,What are the treatments for Essential Tremor ?,treatment,2,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed Pharmacology,What is (are) Hematuria (Blood in the Urine) ?,info,1,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed Pharmacology,How to diagnose Hypothyroidism ?,diagnosis,5,0.6,1.0,1.0,0.6,1.0,1.0
+PubMed Pharmacology,What causes Diarrhea ?,cause,27,0.07407407407407407,1.0,0.7653606369886217,0.1111111111111111,1.0,1.0
+PubMed Pharmacology,What are the symptoms of Hemorrhoids ?,symptom,1,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed Pharmacology,What causes IgA Nephropathy ?,cause,4,0.75,1.0,1.0,0.5,1.0,0.7653606369886217
+PubMed Pharmacology,What is (are) Neuroblastoma ?,info,14,0.14285714285714285,1.0,0.7653606369886217,0.14285714285714285,1.0,0.7653606369886217
+PubMed Pharmacology,How to diagnose Laryngeal Cancer ?,diagnosis,1,1.0,0.5,0.6309297535714575,1.0,0.5,0.6309297535714575
+PubMed Pharmacology,How to diagnose Ewing Sarcoma ?,diagnosis,2,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed Pharmacology,What are the treatments for Rectal Cancer ?,treatment,3,0.3333333333333333,1.0,0.46927872602275644,0.6666666666666666,1.0,0.7653606369886217
+PubMed Pharmacology,What are the symptoms of Endometrial Cancer ?,symptom,4,0.75,1.0,1.0,0.5,1.0,0.7653606369886217
+PubMed Pharmacology,What is (are) Endometrial Cancer ?,info,4,0.5,1.0,0.7653606369886217,0.25,1.0,0.46927872602275644
+PubMed Pharmacology,How to diagnose Intraocular (Uveal) Melanoma ?,diagnosis,1,0.0,0.0,0.0,1.0,1.0,1.0
+PubMed Pharmacology,What are the stages of Prostate Cancer ?,stages,26,0.07692307692307693,0.5,0.5307212739772434,0.07692307692307693,1.0,0.7039180890341347
+PubMed Pharmacology,What are the treatments for Gout ?,treatment,4,0.25,0.3333333333333333,0.23463936301137822,0.5,1.0,0.7039180890341347
+PubMed Pharmacology,What is (are) High Blood Cholesterol ?,info,2,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed Pharmacology,What is (are) High Blood Cholesterol ?,info,2,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed Pharmacology,What are the treatments for Lung Cancer ?,treatment,83,0.03614457831325301,1.0,1.0,0.03614457831325301,1.0,1.0
+PubMed Pharmacology,What is (are) Age-related Macular Degeneration ?,info,6,0.5,1.0,1.0,0.3333333333333333,1.0,0.7653606369886217
+PubMed Pharmacology,What causes Diabetic Retinopathy ?,cause,1,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed Pharmacology,What are the treatments for COPD ?,treatment,10,0.2,1.0,0.7039180890341347,0.1,0.3333333333333333,0.23463936301137822
+PubMed Pharmacology,What are the symptoms of Heart Failure ?,symptom,58,0.05172413793103448,1.0,1.0,0.05172413793103448,1.0,1.0
+PubMed Pharmacology,What are the treatments for Heart Failure ?,treatment,58,0.05172413793103448,1.0,1.0,0.034482758620689655,1.0,0.7039180890341347
+PubMed Pharmacology,What are the treatments for Alzheimer's Disease ?,treatment,41,0.07317073170731707,1.0,1.0,0.07317073170731707,1.0,1.0
+PubMed Pharmacology,How to diagnose Psoriasis ?,diagnosis,15,0.2,1.0,1.0,0.2,1.0,1.0
+PubMed Pharmacology,What are the treatments for Psoriasis ?,treatment,15,0.2,1.0,1.0,0.2,1.0,1.0
+PubMed Pharmacology,What are the symptoms of Heart Attack ?,symptom,1,0.0,0.0,0.0,0.0,0.0,0.0
+PubMed Pharmacology,What are the treatments for Parkinson's Disease ?,treatment,22,0.13636363636363635,1.0,1.0,0.09090909090909091,1.0,0.7039180890341347
+PubMed Pharmacology,How to diagnose Cystic Fibrosis ?,diagnosis,5,0.0,0.0,0.0,0.4,0.5,0.5307212739772434
+PubMed Pharmacology,How to diagnose Peripheral Artery Disease ?,diagnosis,5,0.2,0.5,0.2960819109658652,0.4,1.0,0.7653606369886217
+PubMed Pharmacology,What are the symptoms of Sarcoidosis ?,symptom,1,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed Pharmacology,What causes Pneumonia ?,cause,33,0.09090909090909091,1.0,1.0,0.06060606060606061,1.0,0.7653606369886217
+PubMed Pharmacology,What are the symptoms of Pneumonia ?,symptom,33,0.09090909090909091,1.0,1.0,0.09090909090909091,1.0,1.0
+PubMed Pharmacology,Who is at risk for Atrial Fibrillation? ?,susceptibility,32,0.09375,1.0,1.0,0.09375,1.0,1.0
+PubMed Pharmacology,What are the symptoms of Polycythemia Vera ?,symptom,1,0.0,0.0,0.0,1.0,1.0,1.0
+PubMed Pharmacology,What are the treatments for Idiopathic Pulmonary Fibrosis ?,treatment,2,0.0,0.0,0.0,0.5,0.3333333333333333,0.3065735963827292
+PubMed Pharmacology,What is (are) Chronic Myeloid Leukemia ?,info,4,0.5,0.5,0.5307212739772434,0.25,0.3333333333333333,0.23463936301137822
+PubMed Pharmacology,What is (are) Breast Cancer ?,info,62,0.016129032258064516,0.3333333333333333,0.23463936301137822,0.04838709677419355,1.0,1.0
+PubMed Pharmacology,What is (are) Attention Deficit Hyperactivity Disorder ?,info,7,0.42857142857142855,1.0,1.0,0.42857142857142855,1.0,1.0
+PubMed Pharmacology,What is (are) Migraine ?,info,13,0.23076923076923078,1.0,1.0,0.23076923076923078,1.0,1.0
+PubMed Pharmacology,What is (are) Pulmonary Fibrosis ?,info,7,0.2857142857142857,1.0,0.7653606369886217,0.2857142857142857,1.0,0.7039180890341347
+PubMed Pharmacology,What is (are) Brain Tumors ?,info,7,0.14285714285714285,0.3333333333333333,0.23463936301137822,0.0,0.0,0.0
+PubMed Pharmacology,What is (are) Salmonella Infections ?,info,2,1.0,1.0,1.0,0.0,0.0,0.0
+PubMed Pharmacology,What is (are) Atrial Fibrillation ?,info,32,0.09375,1.0,1.0,0.09375,1.0,1.0
+PubMed Pharmacology,What is (are) Fistulas ?,info,2,1.0,1.0,0.9197207891481876,0.5,0.5,0.38685280723454163
+PubMed Pharmacology,What is (are) Melanoma ?,info,22,0.13636363636363635,1.0,1.0,0.13636363636363635,1.0,1.0
+PubMed Pharmacology,What is (are) Pancreatic Diseases ?,info,2,1.0,1.0,0.9197207891481876,0.5,1.0,0.6131471927654584
+PubMed Pharmacology,Is preeclampsia inherited ?,inheritance,7,0.2857142857142857,1.0,0.7653606369886217,0.2857142857142857,1.0,0.7039180890341347
+PubMed Pharmacology,What are the genetic changes related to pulmonary arterial hypertension ?,genetic,5,0.6,1.0,1.0,0.4,1.0,0.7039180890341347
+PubMed Pharmacology,What is (are) metachromatic leukodystrophy ?,info,1,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed Pharmacology,What is (are) hereditary fructose intolerance ?,info,2,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed Pharmacology,How many people are affected by hereditary angioedema ?,frequency,1,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed Pharmacology,Is Diamond-Blackfan anemia inherited ?,inheritance,1,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed Pharmacology,What are the treatments for Diamond-Blackfan anemia ?,treatment,1,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed Pharmacology,What is (are) ovarian cancer ?,info,17,0.17647058823529413,1.0,1.0,0.17647058823529413,1.0,1.0
+PubMed Pharmacology,Is essential tremor inherited ?,inheritance,2,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed Pharmacology,What are the symptoms of Papillary thyroid carcinoma ?,symptom,1,1.0,0.5,0.6309297535714575,1.0,0.3333333333333333,0.5
+PubMed Pharmacology,How to diagnose Multiple sclerosis ?,diagnosis,12,0.25,1.0,1.0,0.25,1.0,1.0
+PubMed Pharmacology,What are the symptoms of Alopecia areata ?,symptom,2,0.5,0.3333333333333333,0.3065735963827292,1.0,1.0,1.0
+PubMed Pharmacology,What are the symptoms of Cholesteatoma ?,symptom,2,1.0,1.0,1.0,1.0,1.0,1.0
+PubMed Pharmacology,Is Duchenne muscular dystrophy inherited ?,inheritance,2,1.0,1.0,0.9197207891481876,0.5,1.0,0.6131471927654584
+PubMed Pharmacology,What is (are) Progeria ?,info,4,0.75,1.0,1.0,0.75,1.0,1.0
+PubMed Pharmacology,What are the treatments for Stevens-Johnson syndrome ?,treatment,3,1.0,1.0,1.0,0.6666666666666666,1.0,0.7653606369886217
+PubMed Pharmacology,What causes Multiple myeloma ?,cause,9,0.3333333333333333,1.0,1.0,0.3333333333333333,1.0,1.0
+PubMed Pharmacology,What are the treatments for Multiple myeloma ?,treatment,9,0.3333333333333333,1.0,1.0,0.3333333333333333,1.0,1.0
+PubMed Pharmacology,Is Fuchs endothelial corneal dystrophy inherited ?,inheritance,1,0.0,0.0,0.0,1.0,0.5,0.6309297535714575
+PubMed Pharmacology,Is Adenoid cystic carcinoma inherited ?,inheritance,1,1.0,1.0,1.0,1.0,1.0,1.0

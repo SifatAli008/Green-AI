@@ -1,0 +1,26 @@
+{
+  "medqa_norag": {
+    "n_items": 1666,
+    "accuracy": 0.569,
+    "mean_latency_s": 0.7372,
+    "total_time_s": 1231.14
+  },
+  "pubmedqa_norag": {
+    "n_items": 1666,
+    "accuracy": 0.8331,
+    "mean_latency_s": 0.756,
+    "total_time_s": 1263.5
+  },
+  "pubmedqa_rag": {
+    "n_items": 1666,
+    "accuracy": 0.8649,
+    "mean_latency_s": 1.6404,
+    "total_time_s": 2772.82
+  },
+  "mmlu_med_norag": {
+    "n_items": 1666,
+    "accuracy": 0.6795,
+    "mean_latency_s": 0.4983,
+    "total_time_s": 832.48
+  }
+}

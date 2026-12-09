@@ -1,0 +1,13 @@
+domain,model,n_queries,recall@3,hit@3,mrr@3,ndcg@3
+PubMed,bge,139,0.3074,0.7914,0.7482,0.6608
+PubMed,medcpt,139,0.3017,0.7842,0.6727,0.6037
+Clinical Guidelines,bge,172,0.3223,0.7151,0.6492,0.5904
+Clinical Guidelines,medcpt,172,0.398,0.8023,0.7258,0.6698
+Medical Textbooks,bge,134,0.3281,0.709,0.6381,0.5355
+Medical Textbooks,medcpt,134,0.33,0.7164,0.6455,0.5442
+NIH Health Information,bge,358,0.5376,0.8939,0.8194,0.7502
+NIH Health Information,medcpt,358,0.5431,0.9134,0.8659,0.7873
+PubMed Pharmacology,bge,71,0.426,0.8451,0.7723,0.7379
+PubMed Pharmacology,medcpt,71,0.4361,0.8873,0.8216,0.7493
+ALL,bge,874,0.4174,0.8101,0.7429,0.6706
+ALL,medcpt,874,0.4348,0.8387,0.7702,0.6946

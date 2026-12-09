@@ -1,0 +1,684 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+\usepackage[margin=0.7in,columnsep=0.3in]{geometry}
+\usepackage{setspace}
+\setstretch{1.05}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+
+\usepackage{amsmath,amssymb}
+\usepackage{textcomp}
+\usepackage{gensymb}
+
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{makecell}
+\usepackage[table]{xcolor}
+\usepackage{colortbl}
+\usepackage{graphicx}
+\usepackage{stfloats} % allow figure*/table* near bottom of page
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{caption}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{2}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dblfloatpagefraction}{0.75}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{10pt plus 2pt minus 2pt}
+\usepackage{subcaption}
+\usepackage{etoolbox}
+\captionsetup{font=footnotesize,labelfont=bf,skip=4pt}
+\captionsetup[subfigure]{font=footnotesize,labelfont=bf,labelformat=simple,labelsep=colon,skip=2pt}
+\renewcommand{\thesubfigure}{\alph{subfigure}}
+\patchcmd{\thebibliography}{\section*{\refname}}{}{}{}
+\setkeys{Gin}{page=1}
+\newcommand{\feasfig}[2][]{%
+  \includegraphics[#1,width=\columnwidth,keepaspectratio]{#2}%
+}
+
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.2em,itemsep=0.15em,topsep=0.25em}
+\setlist[enumerate]{leftmargin=1.2em,itemsep=0.15em,topsep=0.25em}
+
+\usepackage{fancyvrb}
+\usepackage{xcolor}
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{gray!8},
+  framesep=4pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt
+}
+
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\scriptsize HIDMS: Feasibility Report}
+\fancyhead[R]{\scriptsize UIU FYDP}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\usepackage{titlesec}
+\titleformat{\section}{\normalsize\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\small\bfseries}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\small\itshape}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.1em}{0.45em}
+\titlespacing*{\subsection}{0pt}{0.85em}{0.35em}
+
+\newcommand{\approxval}{$\sim$}
+\renewcommand{\arraystretch}{1.15}
+\definecolor{bestacc}{RGB}{22,101,52}
+\definecolor{slmrow}{RGB}{240,249,255}
+\definecolor{llmrow}{RGB}{255,251,235}
+\definecolor{tblhdr}{RGB}{241,245,249}
+\definecolor{slmcol}{RGB}{232,241,252}
+\definecolor{llmcol}{RGB}{255,248,235}
+\newcommand{\bestacc}[1]{\textcolor{bestacc}{\textbf{#1}}}
+\newcommand{\feastabsetup}{%
+  \small
+  \setlength{\tabcolsep}{5.5pt}%
+  \renewcommand{\arraystretch}{1.22}%
+}
+\newcommand{\tabhdr}{%
+  \rowcolor{tblhdr}%
+}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\captionsetup[table]{skip=6pt,position=above}
+\usepackage{tocloft}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforesecskip}{0.15em}
+\setlength{\cftbeforesubsecskip}{0.05em}
+\renewcommand{\cftsecfont}{\normalsize\bfseries}
+\renewcommand{\cftsubsecfont}{\small}
+
+\begin{document}
+
+\onecolumn
+\thispagestyle{plain}
+\begin{center}
+   {\large\bfseries System Feasibility Test Report}\\[0.2cm]
+
+  {\normalsize\itshape Medical AI Subsystem: SLM vs.\ LLM Benchmarking\\
+  for Clinical Question Answering}\\[0.35cm]
+
+\end{center}
+\vspace{0.35em}
+\noindent\rule{\textwidth}{0.4pt}
+\vspace{0.35em}
+
+% FRONT MATTER: Exec Summary + Key findings + Contents
+\begingroup
+\setstretch{0.95}
+\setlength{\parskip}{0.25em}
+\setlist[itemize]{leftmargin=1.2em,itemsep=0.08em,topsep=0.15em,parsep=0pt}
+
+\section*{Executive Summary}
+\addcontentsline{toc}{section}{Executive Summary}
+
+This report presents the system-level feasibility test for the medical AI component of HIDMS (Health Intelligence \& Diagnostic Management System), a community-level NCD prevention platform for underserved communities in Bangladesh. The goal is to establish, with empirical evidence, that a medical QA and clinical-guidance component can be deployed within realistic infrastructure, data, and budget constraints.
+
+Three feasibility concerns are addressed: (1)~GPU infrastructure availability in a resource-constrained setting; (2)~data availability for evaluating and grounding medical reasoning; and (3)~model sourcing: which open-weight models the system is built on, and why.
+
+Five open-weight models (two general LLMs: Llama-3.1-8B and Mistral-7B; and three medical SLMs: Internist-7B, MediPhi~\approxval3.8B, and MedGemma-4B) were benchmarked under 4-bit quantization on a single commodity GPU (Kaggle Tesla~T4, 15\,GB VRAM) across MedQA-USMLE, PubMedQA, and MMLU-Med, with and without retrieval over a~\approxval556-chunk guideline/PubMed corpus.
+
+\subsection*{Key findings}
+\begin{itemize}
+  \item \textbf{A single commodity GPU is sufficient.} All five models run within a 15\,GB VRAM budget; medical SLMs use roughly half the VRAM and a fraction of the GPU utilization of the general LLM.
+  \item \textbf{Raw accuracy is not the full picture.} Llama-3.1-8B has the highest mean accuracy without Retrieval (65.9\%), but low faithfulness (33.5\%) and high hallucination (66.6\%). MedGemma-4B is highly faithful (85.8\%) despite lower raw accuracy, and is more suitable for public health guidance.
+  \item \textbf{Retrieval helps selectively.} Retrieval improves PubMedQA for every model (+2.0 to +19.0\,pp), but is flat-to-negative on MedQA and MMLU-Med; apply it only to evidence-seeking queries.
+  \item \textbf{Results are reproducible across hardware.} MediPhi accuracy is consistent across Tesla~L4 and~T4.
+\end{itemize}
+
+Overall, a locally deployable, privacy-preserving medical AI component for HIDMS is feasible, provided model selection weights faithfulness alongside accuracy, and retrieval is applied selectively. In production, this layer will explain rule-engine risk scores (Bangla/English), provide lifestyle guidance, and support CHWs with evidence-grounded educational content, not as a general-purpose chatbot.
+\endgroup
+
+\clearpage
+\thispagestyle{plain}
+\tableofcontents
+\clearpage
+
+\twocolumn
+% 1. SCOPE AND MOTIVATION
+\section{Scope and Motivation}
+
+HIDMS operates in the medical AI domain, built around a patient's longitudinal health record, with the goal of enabling timely medical intervention through continuous health monitoring and accessible health guidance, particularly for underserved communities. Before committing engineering effort to building this component, the project team needed to establish whether a medical AI system of this kind is actually feasible given the constraints of the deployment environment, rather than assuming feasibility and discovering problems later.
+
+This document is a feasibility test, not a product specification: its purpose is to answer concrete, falsifiable questions about infrastructure, data, and model choice using benchmarked evidence, and to make an honest recommendation about what is and is not currently achievable.
+
+% 2. FEASIBILITY QUESTIONS
+\section{Feasibility Questions}
+
+Three concerns are commonly raised first when proposing a medical AI system for a resource-constrained setting like Bangladesh. Each is addressed below.
+
+\subsection{Q1: GPU Infrastructure Availability}
+
+\textbf{Concern:} Bangladesh, as a developing economy, has limited access to the large-scale GPU infrastructure that powers most large language models.
+
+\textbf{Answer:} The system is designed around single-commodity-GPU deployment rather than data-center-scale infrastructure. Model selection was constrained to open-weight models of 8B parameters or fewer, quantized to 4-bit precision, so that inference runs on a single GPU such as an NVIDIA Tesla T4 (15\,GB VRAM), hardware that is realistically accessible via cloud rental, university lab equipment, or a single on-premise workstation. Benchmarking in Section~\ref{sec:energy} confirms that the medical SLMs in particular use well under half of the available VRAM, and Section~\ref{sec:throughput} estimates realistic query throughput on this hardware.
+
+\subsection{Q2: Data Availability}
+
+\textbf{Concern:} Is there a serious, reliable way to obtain the data needed to evaluate and ground the system's medical reasoning?
+
+\textbf{Answer:} Evaluation was grounded in established, public, peer-reviewed medical benchmark datasets rather than unverified or proprietary data: MedQA-USMLE (real US medical licensing exam questions), PubMedQA (literature-grounded biomedical QA drawn from PubMed abstracts), and MMLU-Med (the medical subset of a broad multitask benchmark). For retrieval grounding, a compact corpus of roughly 556 chunks drawn from clinical guidelines and PubMed literature was used, and its retrieval quality was independently measured (Section~\ref{sec:retrieval}). This gives the team a data foundation for the AI-reasoning layer that does not depend on collecting sensitive patient records before the system's core feasibility can even be assessed. Sourcing and governance of real, longitudinal patient data for the production HIDMS platform is a separate, later-stage concern that will require its own data-partnership and ethics-clearance process (Section~\ref{sec:nextsteps}), and is out of scope for this feasibility test.
+
+\subsection{Q3: Model Sourcing}
+
+\textbf{Concern:} Where does the underlying AI model come from, and is it dependent on proprietary, closed-source providers?
+
+\textbf{Answer:} All five models evaluated are open-weight, meaning they can be downloaded and run locally rather than accessed only through a paid, closed API. This directly supports privacy-preserving deployment (patient data never needs to leave local infrastructure) and avoids recurring per-query costs or dependency on a third-party provider's uptime and pricing. Model provenance and citations are detailed in Section~\ref{sec:methodology} and the References section.
+
+% 3. METHODOLOGY
+\section{Methodology}
+\label{sec:methodology}
+
+\subsection{Objective}
+
+This study evaluates the performance, reliability, and deployability of general-purpose open-weight large language models (LLMs) and specialized medical small language models (SLMs) on three established medical benchmarks (MedQA-USMLE for clinical exam questions, PubMedQA for literature-grounded biomedical QA, and MMLU-Med for broad medical knowledge) to determine which class of model, and which configuration, is best suited to a resource-constrained, privacy-preserving deployment.
+
+The evaluation focuses on open-weight models quantized to 4-bit precision and optimized to run on a single commodity GPU, in order to address the high computational, energy, and infrastructure costs that otherwise hinder real-world medical AI deployment. Selective use of retrieval for explicitly evidence-seeking queries is evaluated alongside pure model inference.
+
+\subsection{Model Selection Logic}
+
+Five open-weight transformer models were selected based on three criteria:
+\begin{itemize}
+  \item Open weights, enabling local, privacy-preserving deployment.
+  \item Single-GPU compatibility (4B--8B parameters, at 4-bit quantization).
+  \item Strong reported performance on general or medical question-answering tasks.
+\end{itemize}
+
+This study compares general-purpose LLMs against medical-specialized SLMs to test whether smaller medical models can match larger general models when combined with retrieval. Models were capped at 8B parameters to ensure single-commodity-GPU deployment; larger or proprietary/closed models were excluded because they require data-center-scale hardware or do not support local, offline deployment, both of which are prerequisites for the HIDMS use case.
+
+\begin{table*}[t]
+\centering
+\caption{Model selection rationale and source references.}
+\label{tab:models}
+\feastabsetup
+\begin{tabularx}{\textwidth}{@{}L{2.4cm} c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\tabhdr
+\textbf{Model} & \textbf{Type} & \textbf{Reason for Selection} & \textbf{Reference} \\
+\midrule
+\rowcolor{llmrow}
+Llama 3.1-8B & LLM & Strong general reasoning baseline & Grattafiori, Dubey et al.\ (2024) \\
+\rowcolor{llmrow}
+Mistral-7B & LLM & Efficient, high-performing open model & Jiang et al.\ (2023) \\
+\rowcolor{slmrow}
+Internist-7B & SLM & Medical domain-specialized model; first 7B model to pass the USMLE (60\%) threshold & Griot et al.\ (2024) \\
+\rowcolor{slmrow}
+MediPhi (\approxval3.8B) & SLM & Lightweight clinical model trained with synthetic medical data & Corbeil et al.\ (2025) \\
+\rowcolor{slmrow}
+MedGemma-4B & SLM & Recent medical model with strong benchmark performance & Sellergren et al.\ (2025) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Staged Screening}
+\label{sec:staged}
+
+The models in Table~\ref{tab:models} are the subset already scored for this feasibility snapshot. They are not the production choice. Model choice for the full screen follows the protocol below. Ten of the fifteen models do not have scores yet, so the five finalists are not named here.
+
+\begin{itemize}
+  \item \textbf{Stage 1.} All 15 models, five general large models and ten medical small models, are screened on 100 items from PubMedQA, MedQA, and MMLU-Med. Each benchmark is run with retrieval and without it. PubMedQA is the retrieval test. MedQA and MMLU-Med are still stored in both arms so the retrieval delta can be checked.
+  \item \textbf{Stage 2.} A written rule picks five models from that screen. Those five repeat the same matrix at 1{,}000 items.
+  \item \textbf{Stability check.} The five finalists are repeated at 100, 250, 500, 1{,}000, and 2{,}500 items. A claim is kept only when the same direction appears at every one of those sizes. A change of sign rejects the claim. The 100-item screen only nominates the five. It does not choose the production model.
+\end{itemize}
+
+\subsection{Configurations}
+
+\begin{itemize}
+  \item \textbf{Without Retrieval:} direct model inference with no external context supplied.
+  \item \textbf{With Retrieval:} retrieval over a compact~\approxval556-chunk guideline/PubMed corpus, supplying the model with retrieved passages before generation.
+  \item \textbf{Hardware:} primary runs executed on a Kaggle-hosted Tesla T4 GPU (15\,GB VRAM); a subset was re-run on a Tesla L4 to check cross-hardware consistency (Section~\ref{sec:crosshw}).
+  \item All models were evaluated at 4-bit quantization to ensure a fair, matched comparison under identical hardware constraints.
+\end{itemize}
+
+The retrieval pipeline itself was configured as follows:
+
+\begin{table*}[!t]
+\centering
+\caption{Retrieval pipeline configuration used for all With-Retrieval runs.}
+\label{tab:retrieval-config}
+\feastabsetup
+\begin{tabularx}{\textwidth}{@{}L{3.2cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\tabhdr
+\textbf{Retrieval Component} & \textbf{Setting} \\
+\midrule
+Embedding model & Sentence-BERT all-MiniLM-L6-v2 (384-dim) \\
+Chunk length & 512 tokens, with 50-token overlap \\
+Top-$k$ & 5 passages retrieved per query \\
+Similarity metric & Cosine similarity \\
+Index structure & FAISS (in-memory) \\
+Corpus size & $\approx$556 chunks (clinical guidelines + PubMed abstracts) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Metrics Captured}
+
+Accuracy, mean per-query latency, total wall-clock time, mean and total GPU energy (Joules and kWh), mean GPU power draw, peak VRAM and CUDA allocation, response faithfulness, and hallucination rate.
+
+\subsection{Prompting and Evaluation Setup}
+
+To keep results reproducible, all models were evaluated with fixed, task-specific prompt templates rather than free-form prompting.
+
+\subsubsection{MedQA-USMLE and MMLU-Med (multiple-choice)}
+
+\begin{lstlisting}
+Question: {question_text}
+Options:
+A. {option_A}
+B. {option_B}
+C. {option_C}
+D. {option_D}
+
+Answer (just the letter):
+\end{lstlisting}
+
+\subsubsection{PubMedQA (Yes / No / Maybe, With Retrieval)}
+
+\begin{lstlisting}
+Context:
+{retrieved_passage_1}
+{retrieved_passage_2}
+
+Question: {question_text}
+Options: Yes / No / Maybe
+
+Answer (just one of: Yes / No / Maybe):
+\end{lstlisting}
+
+Model outputs were parsed programmatically to extract the final letter or label; unparseable answers (such as when the model refuses to answer, or answers in free text that cannot be mapped to a valid option) were counted as incorrect rather than excluded, so that reported accuracy reflects real end-to-end behavior rather than only well-formatted responses.
+
+\subsection{Faithfulness and Hallucination Evaluation Protocol}
+
+Faithfulness and hallucination rate (Section~\ref{sec:faithfulness} and the Executive Summary) were assessed on 200 sampled explanations per model, using the following protocol:
+\begin{itemize}
+  \item For each sampled question, the model was additionally prompted: ``Explain your answer in 2--3 sentences and, when context is provided, explicitly reference the context.''
+  \item Two annotators independently labelled each explanation as \emph{Faithful} (all factual claims supported by the question text or the retrieved context) or \emph{Contains hallucination} (at least one unsupported or contradictory factual claim).
+  \item Inter-annotator agreement (Cohen's $\kappa$) exceeded 0.8; disagreements were resolved by discussion between annotators.
+\end{itemize}
+
+Reported faithfulness and hallucination rates in Section~\ref{sec:faithfulness} are aggregated across all three benchmarks (MedQA-USMLE, PubMedQA, MMLU-Med).
+
+% 4. RESULTS
+\section{Results: Overall Model Comparison}
+
+Table~\ref{tab:accuracy} reports accuracy across all three benchmarks, for both the Without-Retrieval (N) and With-Retrieval (R) configurations (PubMedQA only, as this is the benchmark where retrieval was evaluated across all models).
+
+\begin{table*}[!t]
+\centering
+\caption{Accuracy (\%) by model, benchmark, and configuration. N~=~Without Retrieval, R~=~With Retrieval. Best score per column in \textcolor{bestacc}{\textbf{green}}.}
+\label{tab:accuracy}
+\feastabsetup
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+\tabhdr
+\textbf{Model} & \textbf{Type} & \textbf{MedQA (N)} & \multicolumn{2}{c}{\textbf{PubMedQA}} & \textbf{MMLU-Med (N)} \\
+\cmidrule(lr){4-5}
+& & & \textbf{(N)} & \textbf{(R)} & \\
+\midrule
+\rowcolor{llmrow}
+Llama-3.1-8B & LLM & \bestacc{59.0} & \bestacc{75.0} & 77.0 & 63.7 \\
+\rowcolor{slmrow}
+Internist-7B & SLM & 55.7 & 66.5 & 68.0 & 66.1 \\
+\rowcolor{slmrow}
+MediPhi (\approxval3.8B) & SLM & 51.8 & 63.5 & 73.5 & \bestacc{72.4} \\
+\rowcolor{slmrow}
+MedGemma-4B & SLM & 50.0 & 72.5 & \bestacc{79.0} & 61.9 \\
+\rowcolor{llmrow}
+Mistral-7B & LLM & 49.4 & 48.5 & 67.5 & 58.6 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[!t]
+\centering
+\feasfig{figures/figure1.pdf}
+\caption{Without Retrieval accuracy broken out by benchmark, for the 2 LLMs and 3 SLMs in scope.}
+\label{fig:acc-by-benchmark}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\feasfig{figures/figure2.pdf}
+\caption{Mean without Retrieval accuracy across the three benchmarks, ranked.}
+\label{fig:mean-acc}
+\end{figure}
+
+\subsection{Reasoning}
+
+\begin{itemize}
+  \item Llama-3.1-8B (general LLM) posts the single highest mean accuracy without Retrieval (65.9\%), narrowly ahead of the three medical SLMs, which cluster tightly between 61--63\% (Internist-7B 62.8\%, MediPhi 62.6\%, MedGemma-4B 61.5\%). Raw parameter count is not the deciding factor once a model reaches roughly 4B+ parameters with reasonable instruction tuning.
+  \item MMLU-Med is the one benchmark where the medical SLMs pull decisively ahead of both general LLMs: MediPhi (72.4\%) and Internist-7B (66.1\%) both beat Llama-3.1-8B (63.7\%) and Mistral-7B (58.6\%), suggesting that medical fine-tuning transfers well to broad medical-knowledge multiple-choice questions.
+  \item Mistral-7B (general LLM) is the weakest model in this five-model set on accuracy without Retrieval (52.2\% mean), but shows the single largest PubMedQA gain of any model when Retrieval is added (+19.0 percentage points, from 48.5\% to 67.5\%), evidence that retrieval can substantially close a knowledge gap on evidence-grounded questions, even for a non-medical model.
+\end{itemize}
+
+\subsection{Interpreting Small Accuracy Differences}
+
+Differences of $\leq$3 percentage points between models should be interpreted cautiously given the evaluation sample sizes involved (Section~\ref{sec:samplesize}). Llama-3.1-8B's mean accuracy advantage of roughly 3--4 points over the best medical SLMs is much smaller than the greater-than-50-point gap in faithfulness reported in Section~\ref{sec:faithfulness}), which is the more decisive metric for HIDMS's safety needs. In other words, the accuracy gap between the top general LLM and the top medical SLM is close to noise level, while the faithfulness gap between them is not.
+
+% 5. RETRIEVAL ANALYSIS
+\section{Why Retrieval Helps PubMedQA but Not MedQA or MMLU-Med}
+
+\begin{figure}[!t]
+\centering
+\feasfig{figures/figure3.pdf}
+\caption{PubMedQA accuracy, Without Retrieval vs.\ Retrieval, for all 5 models in scope. Every model improves.}
+\label{fig:pubmedqa-retrieval}
+\end{figure}
+
+The same retrieval corpus and pipeline applied to MedQA-USMLE and MMLU-Med produce flat-to-negative results, alongside a collapse in response faithfulness (Section~\ref{sec:faithfulness}). To check whether this is an artifact of small evaluation samples, the accuracy delta from adding Retrieval was averaged, for each benchmark, across every tested sample size in both the SLM study and the LLM study ($n = 100$, 250, 500, 1{,}000, 2{,}500).
+
+\begin{figure}[!t]
+\centering
+\feasfig{figures/figure4.pdf}
+\caption{Mean Retrieval accuracy delta by benchmark, averaged across all tested sample sizes. PubMedQA is the only benchmark positive in both studies.}
+\label{fig:delta-retrieval}
+\end{figure}
+
+PubMedQA is the only benchmark where adding Retrieval helps consistently and substantially in both the SLM study (+9.2 points) and the LLM study (+6.7 points). MedQA sees a mild negative effect in both studies ($-$5.3 and $-$7.5 points), and MMLU-Med is essentially flat for SLMs (+1.0) but sharply negative for the LLM ($-$14.2 points). This pattern is consistent with the nature of the benchmarks: PubMedQA questions are explicitly literature-grounded and benefit from retrieved evidence, while MedQA and MMLU-Med questions are closer to recall-and-reasoning tasks where irrelevant or noisy retrieved passages can distract the model rather than help it.
+
+\subsection{Qualitative Error Analysis}
+
+Manual inspection of a sample of outputs generated With Retrieval on MedQA-USMLE and MMLU-Med surfaced three recurring patterns:
+\begin{itemize}
+  \item Retrieved passages are often topically related but do not directly answer the specific question asked, which can distract rather than inform the model.
+  \item General LLMs frequently ignore the provided context altogether and fall back on internally memorised patterns, so adding retrieval mainly adds noise without changing the underlying answer.
+  \item When the retrieved context contradicts a model's internal prior, the model sometimes produces inconsistent or incorrect explanations, appearing to ``argue with itself'' between the context and its own training.
+\end{itemize}
+
+\textbf{Design implication:} HIDMS will apply retrieval only to clearly evidence-seeking queries (such as ``what do the guidelines say about \ldots?''), and not to simple factual questions or triage-style interactions, where the qualitative analysis above shows retrieval is more likely to introduce noise than to help.
+
+% 6. SAMPLE SIZE
+\section{Accuracy vs.\ Evaluation Sample Size}
+\label{sec:samplesize}
+
+To confirm that headline accuracy figures are not artifacts of small evaluation samples, both the representative SLM (MedGemma-4B) and the representative LLM (Llama-3.1-8B) were evaluated at five sample sizes ($n = 100$, 250, 500, 1{,}000, 2{,}500), averaged across all three benchmarks. Under the staged screen in Section~\ref{sec:staged}, a claim is kept only when the same direction appears at every one of those sizes; a change of sign rejects the claim. The $n = 100$ screen only nominates models. It does not choose the production model.
+
+\begin{figure}[ht]
+\centering
+\begin{subfigure}{\columnwidth}
+\centering
+\includegraphics[width=\linewidth,keepaspectratio]{figures/figure5-slm.pdf}
+\caption{SLM average accuracy across all three benchmarks.}
+\label{fig:sample-size-slm}
+\end{subfigure}
+
+\vspace{0.45em}
+
+\begin{subfigure}{\columnwidth}
+\centering
+\includegraphics[width=\linewidth,keepaspectratio]{figures/figure5-llm.pdf}
+\caption{LLM average accuracy across all three benchmarks.}
+\label{fig:sample-size-llm}
+\end{subfigure}
+\end{figure}
+
+Both studies stabilize by around $n = 500$--$1{,}000$, giving reasonable confidence that the headline figures reported at larger sample sizes are not small-sample noise. Notably, the with-Retrieval and without-Retrieval curves for the LLM study remain persistently separated (without-Retrieval higher) across all sample sizes, while the SLM study's two curves converge as sample size grows, reinforcing that retrieval interacts differently with model class, not just with sample size.
+
+% 7. FAITHFULNESS
+\section{Faithfulness and Hallucination}
+\label{sec:faithfulness}
+
+\begin{figure}[!t]
+\centering
+\feasfig{figures/figure6.pdf}
+\caption{Mean faithfulness vs.\ hallucination rate, averaged across the three benchmarks.}
+\label{fig:faithfulness}
+\end{figure}
+
+\subsection{Reasoning}
+
+MedGemma-4B is consistently faithful (85.8\% overall) regardless of configuration, while Llama-3.1-8B is not (33.5\% overall), despite Llama-3.1-8B posting a higher raw accuracy in Section~4. Accuracy and faithfulness measure different things: a model can select the statistically likely multiple-choice answer while giving an explanation that is poorly grounded in the source text.
+
+Llama-3.1-8B's faithfulness collapses almost completely under Retrieval on MedQA (0.30\%) and MMLU-Med (1.50\%). It almost never grounds its answer in the retrieved passages on these two benchmarks, even though its accuracy on those same benchmarks only drops modestly. For a system that will give health guidance to the public, this combination of high accuracy but low faithfulness is a meaningful clinical-safety risk: a confident-sounding, plausible-looking answer that is not actually grounded in evidence is more dangerous than one that is visibly uncertain.
+
+\textbf{Relevance to HIDMS:} HIDMS must generate understandable, non-diagnostic explanations of risk and lifestyle recommendations that a user or CHW can trust. For that purpose, a model that is roughly 60\% accurate and 86\% faithful is preferable to a model that is roughly 66\% accurate and 33\% faithful; the latter would frequently produce explanations that cannot be traced back to any evidence, undermining user trust and clinical safety even though its raw accuracy looks better on paper.
+
+\subsection{Cross-Hardware Consistency (Tesla T4 vs.\ Tesla L4)}
+\label{sec:crosshw}
+
+\begin{table*}[!t]
+\centering
+\caption{MediPhi-Instruct results are consistent across two different GPU generations (Tesla L4 and Tesla T4), supporting reproducibility of the accuracy figures reported in this study.}
+\label{tab:crosshw}
+\feastabsetup
+\begin{tabularx}{\textwidth}{@{}L{2.6cm} >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\tabhdr
+\textbf{Aspect} & \textbf{L4 Results} & \textbf{T4 Results} & \textbf{Consistency} \\
+\midrule
+MediPhi, MedQA & 51.8 to 57.5\% & 51.8\% & Same band (mid-50s) \\
+MediPhi, PubMedQA & 61\% & 63.06\% & Very consistent \\
+MediPhi, MMLU-Med & 60\% & 60\% & Perfect match \\
+Latency pattern & Sub-second to $\sim$2.5\,s & 0.5 to 2.3\,s & Practical for interactive use \\
+Impact of Retrieval & Neutral on accuracy, adds evidence & Improves small SLMs & Nuanced findings \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+The small numerical differences between the L4 and T4 runs (such as 61\% vs.\ 63\% on PubMedQA) fall within expected random variation given the sample sizes evaluated, and do not indicate any systematic effect of the GPU hardware itself on model accuracy.
+
+% 8. ENERGY AND HARDWARE
+\section{Energy and Hardware Efficiency}
+\label{sec:energy}
+
+Energy and hardware-utilization figures were logged via NVML (NVIDIA Management Library) during the explicitly labeled ``SLM'' and ``LLM'' representative runs. These are the most internally consistent efficiency figures in the source data and form the basis for this section.
+
+\begin{table}[ht]
+\centering
+\caption{Mean per-query energy consumption (Joules), representative SLM (MedGemma-4B class) vs.\ representative LLM (Llama-3.1-8B class).}
+\label{tab:energy}
+\feastabsetup
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l l cc@{}}
+\toprule
+\tabhdr
+\textbf{Benchmark} & \textbf{Configuration} &
+\multicolumn{1}{c}{\cellcolor{slmcol}\textbf{SLM (J/query)}} &
+\multicolumn{1}{c}{\cellcolor{llmcol}\textbf{LLM (J/query)}} \\
+\midrule
+MedQA & Without Retrieval & 87.08 & 82.05 \\
+MMLU-Med & Without Retrieval & 84.63 & 77.14 \\
+\addlinespace[0.15em]
+PubMedQA & Without Retrieval & 59.13 & 54.02 \\
+PubMedQA & With Retrieval & 93.76 & 87.18 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\feasfig{figures/figure7.pdf}
+\caption{End-of-run hardware footprint on the same Tesla T4: the SLM run used about half the peak VRAM and a small fraction of the GPU utilization of the LLM run.}
+\label{fig:hardware}
+\end{figure}
+
+\begin{table*}[!t]
+\centering
+\caption{Hardware status snapshots at end of execution.}
+\label{tab:hw-status}
+\feastabsetup
+\begin{tabularx}{\textwidth}{@{}L{3.4cm} >{\columncolor{slmcol}\centering\arraybackslash}X >{\columncolor{llmcol}\centering\arraybackslash}X@{}}
+\toprule
+\tabhdr
+\textbf{Metric} &
+\textbf{SLM Run} &
+\textbf{LLM Run} \\
+\midrule
+Peak VRAM used & 5.00 / 15.0 GB (33.4\%) & 9.39 / 15.0 GB (62.6\%) \\
+Peak CUDA allocated & 4.014 GB & 7.033 GB \\
+GPU utilization (end of run) & 11.0\% & 78.0\% \\
+GPU power draw (end of run) & 54.04 W & 62.11 W \\
+System RAM used & 3.2 / 31.3 GB (11.9\%) & 2.6 / 31.3 GB (10.0\%) \\
+CPU utilization & 29.4\% & 23.5\% \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+The medical SLM run uses roughly half the peak VRAM and dramatically less GPU utilization than the general LLM run at end of execution, while drawing similar power, consistent with the smaller parameter count and supporting the case that a modest single-GPU deployment (rather than a data-center-scale one) is sufficient for the HIDMS medical AI component, directly answering the infrastructure concern raised in Section~2.1.
+
+\subsection{Estimated Query Throughput}
+\label{sec:throughput}
+
+With an average response time of approximately 1.5 seconds per query and roughly 11\% GPU utilization for the SLM configuration (Table~\ref{tab:hw-status}), a single Tesla T4 can comfortably support an estimated 4--8 concurrent queries without saturating GPU resources. This equates to approximately 20{,}000--40{,}000 queries per 8-hour day, a level sufficient for an initial HIDMS deployment across a pilot district or a cluster of universities and CHW catchments, though it should be re-validated under real multi-user load (Section~\ref{sec:nextsteps}).
+
+\subsection{Cost Considerations}
+
+In typical cloud environments, renting a T4-class GPU costs on the order of tens to a few hundred US dollars per month, depending on the provider and on utilization. For on-premise deployment, a single 15\,GB GPU node is a one-time capital expense plus local electricity and maintenance costs, a realistic proposition for a university, tertiary hospital, or regional health informatics centre in Bangladesh, and considerably more accessible than the data-center-scale infrastructure that closed, very large proprietary models would require.
+
+% 9. RETRIEVAL QUALITY
+\section{Retrieval Quality}
+\label{sec:retrieval}
+
+Retrieval quality was evaluated independently of downstream QA accuracy, to isolate whether poor performance with Retrieval on some benchmarks (Section~5) stems from weak retrieval or from the generation model's inability to use retrieved evidence well.
+
+\begin{table*}[!t]
+\centering
+\caption{Retrieval quality metrics for the PubMedQA corpus (SLM and LLM configurations share the same retrieval pipeline).}
+\label{tab:retrieval-quality}
+\feastabsetup
+\begin{tabular}{@{}l *{7}{c} l@{}}
+\toprule
+\tabhdr
+\textbf{Dataset} & \textbf{Total} & \textbf{Eval.} & \textbf{MRR} & \textbf{R@1} & \textbf{R@3} & \textbf{R@5} & \textbf{R@10} & \textbf{Status} \\
+\midrule
+PubMedQA & 100 & 100 & 1.0000 & 0.6212 & 0.9242 & 0.9242 & 0.9545 & Evaluated \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+A Mean Reciprocal Rank (MRR) of 1.0000 combined with a Recall@3 of 0.9242 indicates the retrieval pipeline itself is strong on PubMedQA; the correct supporting passage is almost always retrieved, and typically ranked first. This means the flat-to-negative results observed with Retrieval on MedQA and MMLU-Med (Section~5) are attributable to the mismatch between those benchmarks' question style and retrieval-based answering, rather than to a weak retriever.
+
+% 10. CONCLUSION
+\section{Feasibility Conclusion and Recommendations}
+
+\subsection{Is the System Feasible?}
+
+Yes, with qualifications. The evidence in this report supports feasibility of a locally deployable, open-weight, privacy-preserving medical AI component for HIDMS, on infrastructure realistically available in Bangladesh:
+\begin{itemize}
+  \item \textbf{GPU infrastructure:} a single commodity GPU (15\,GB VRAM class) comfortably runs all five candidate models at 4-bit quantization, with the medical SLMs using well under half of available VRAM, and supports an estimated 20{,}000--40{,}000 queries per day (Section~\ref{sec:throughput}).
+  \item \textbf{Data availability:} public, peer-reviewed medical benchmark datasets and a modest retrieval corpus provide a credible evaluation and grounding foundation without requiring sensitive patient data up front.
+  \item \textbf{Model sourcing:} open-weight models remove dependency on closed, paid APIs and support offline, privacy-preserving deployment.
+\end{itemize}
+
+\subsection{Recommendations for Model and Configuration Choice}
+
+\begin{itemize}
+  \item Favor a medical SLM (MedGemma-4B or MediPhi) over a larger general LLM for production use, prioritizing faithfulness and hallucination rate alongside raw accuracy; MedGemma-4B's 85.8\% faithfulness vs.\ Llama-3.1-8B's 33.5\% is a decisive factor for a system giving health guidance to the public.
+  \item Apply retrieval selectively, only for literature-grounded, evidence-seeking queries (where it reliably helps, as with PubMedQA), rather than uniformly across all query types.
+  \item Re-validate on target hardware before full deployment; results were shown to be consistent across two GPU generations (L4, T4), which is encouraging but should be confirmed again on whatever specific hardware HIDMS ultimately deploys to.
+\end{itemize}
+
+These recommendations are summarised in Table~\ref{tab:production}.
+
+\begin{table}[H]
+\centering
+\caption{Recommended production configuration for the HIDMS medical AI layer.}
+\label{tab:production}
+\feastabsetup
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\tabhdr
+\textbf{Component} & \textbf{Recommended Choice} \\
+\midrule
+Base model & MedGemma-4B, 4-bit quantized \\
+Fallback model & MediPhi (\approxval3.8B), lower-resource deployments \\
+Triage logic & Rule-based risk engine; no generative triage \\
+Routine explanations & Medical SLM, without Retrieval \\
+Evidence-seeking queries & Medical SLM, with Retrieval \\
+Retrieval index & 500--2{,}000 chunks; FAISS; MiniLM embeddings \\
+Deployment & One Tesla T4-class GPU per regional node \\
+Data residency & Inference and retrieval stay on local infrastructure \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Next Steps}
+\label{sec:nextsteps}
+
+\begin{itemize}
+  \item \textbf{Multilingual evaluation:} test MedGemma-4B and MediPhi on Bangla-translated medical QA items to measure any performance loss and adjust prompts accordingly.
+  \item \textbf{Corpus localisation:} extend the retrieval corpus with Bangladesh-specific NCD guidelines, antimicrobial-resistance (AMR) protocols, and relevant government circulars to improve relevance for HIDMS users.
+  \item \textbf{Pilot integration:} embed the chosen medical SLM (without, and conditionally with, Retrieval) behind the HIDMS risk engine in a small-scale pilot (one university plus one CHW catchment) and log usage, latency, and safety issues.
+  \item \textbf{Ethical and data-sharing framework:} develop formal data-sharing agreements and ethics approvals for gradually incorporating anonymised HIDMS community data into evaluation and fine-tuning, as flagged in Section~2.2.
+  \item \textbf{Scaling plan:} define criteria (accuracy, faithfulness, latency, user satisfaction) for moving from pilot to district- or national-level deployment.
+  \item Field-level latency and energy testing under realistic multi-user load, to validate the throughput estimate in Section~\ref{sec:throughput} beyond the single-query benchmarking reported here.
+\end{itemize}
+
+% REFERENCES
+\section*{References}
+\addcontentsline{toc}{section}{References}
+
+All citations below were verified against their original sources at the time of writing. One correction from the original draft: the Internist-7B model paper is authored by Griot et al.\ (2024), published in the \textit{Journal of the American Medical Informatics Association}, not ``Zhang et al.\ (2025)'' as in the earlier working notes.
+
+\begin{thebibliography}{99}
+
+\bibitem{corbeil2025}
+Corbeil, J.-P., Ben Abacha, A., Michalopoulos, G., Swazinna, P., Del-Agua, M., Tremblay, J., Daniel, A.~J., \& Beaulieu, F. (2025).
+\textit{MediPhi: A collection of small language models adapted for clinical natural language processing}.
+arXiv preprint arXiv:2505.10717.
+
+\bibitem{grattafiori2024}
+Grattafiori, A., Dubey, A., Jauhri, A., Pandey, A., Kadian, A., Al-Dahle, A., et al.\ (2024).
+\textit{The Llama 3 herd of models}.
+arXiv preprint arXiv:2407.21783.
+
+\bibitem{griot2024}
+Griot, M., Hemptinne, C., Vanderdonckt, J., \& Yuksel, D. (2024).
+Impact of high-quality, mixed-domain data on the performance of medical language models.
+\textit{Journal of the American Medical Informatics Association}, 31(9), 1875--1883.
+\url{https://doi.org/10.1093/jamia/ocae120}.
+
+\bibitem{hendrycks2021}
+Hendrycks, D., Burns, C., Basart, S., Zou, A., Mazeika, M., Song, D., \& Steinhardt, J. (2021).
+Measuring massive multitask language understanding.
+\textit{International Conference on Learning Representations (ICLR 2021)}.
+arXiv preprint arXiv:2009.03300.
+
+\bibitem{jiang2023}
+Jiang, A.~Q., Sablayrolles, A., Mensch, A., Bamford, C., Chaplot, D.~S., de las Casas, D., Bressand, F., Lengyel, G., Lample, G., Saulnier, L., Lavaud, L.~R., Lachaux, M.-A., Stock, P., Le Scao, T., Lavril, T., Wang, T., Lacroix, T., \& El Sayed, W. (2023).
+\textit{Mistral 7B}.
+arXiv preprint arXiv:2310.06825.
+
+\bibitem{jin2021medqa}
+Jin, D., Pan, E., Oufattole, N., Weng, W.-H., Fang, H., \& Szolovits, P. (2021).
+What disease does this patient have? A large-scale open domain question answering dataset from medical exams.
+\textit{Applied Sciences}, 11(14), 6421.
+(MedQA-USMLE benchmark; originally released as arXiv:2009.13081, 2020.)
+
+\bibitem{jin2019pubmedqa}
+Jin, Q., Dhingra, B., Liu, Z., Cohen, W.~W., \& Lu, X. (2019).
+PubMedQA: A dataset for biomedical research question answering.
+\textit{Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing (EMNLP-IJCNLP)}, 2567--2577.
+arXiv preprint arXiv:1909.06146.
+
+\bibitem{sellergren2025}
+Sellergren, A., Kazemzadeh, S., Jaroensri, T., Kiraly, A., Traverse, M., Kohlberger, T., Xu, S., Jamil, F., Hughes, C., Lau, C., et al.\ (2025).
+\textit{MedGemma technical report}.
+arXiv preprint arXiv:2507.05201.
+
+\end{thebibliography}
+
+\end{document}

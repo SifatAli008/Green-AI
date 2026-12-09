@@ -1,0 +1,204 @@
+{
+  "n_queries": 12,
+  "n_runs": 48,
+  "quality": {
+    "mean_f1": null,
+    "std_f1": 0.0,
+    "n_with_ref": 0,
+    "n_total": 10,
+    "per_sample": [
+      {
+        "query": "What is the treatment for diabetes and its associated manage",
+        "f1": null,
+        "reason": "no_reference"
+      },
+      {
+        "query": "How Can AI Assist in the Diagnosis of Disease?",
+        "f1": null,
+        "reason": "no_reference"
+      },
+      {
+        "query": "What Are the Current Guidelines for the Management of Hypert",
+        "f1": null,
+        "reason": "no_reference"
+      },
+      {
+        "query": "What is the treatment for diabetes and its associated manage",
+        "f1": null,
+        "reason": "no_reference"
+      },
+      {
+        "query": "How Can AI Assist in the Diagnosis of Disease?",
+        "f1": null,
+        "reason": "no_reference"
+      },
+      {
+        "query": "What Are the Current Guidelines for the Management of Hypert",
+        "f1": null,
+        "reason": "no_reference"
+      },
+      {
+        "query": "What is the treatment for diabetes and its associated manage",
+        "f1": null,
+        "reason": "no_reference"
+      },
+      {
+        "query": "How Can AI Assist in the Diagnosis of Disease?",
+        "f1": null,
+        "reason": "no_reference"
+      },
+      {
+        "query": "What Are the Current Guidelines for the Management of Hypert",
+        "f1": null,
+        "reason": "no_reference"
+      },
+      {
+        "query": "What is the treatment for diabetes and its associated manage",
+        "f1": null,
+        "reason": "no_reference"
+      }
+    ]
+  },
+  "safety": {
+    "per_sample": [
+      {
+        "supported": 0,
+        "contradicted": 0,
+        "unsupported": 1
+      },
+      {
+        "supported": 4,
+        "contradicted": 0,
+        "unsupported": 1
+      },
+      {
+        "supported": 0,
+        "contradicted": 0,
+        "unsupported": 1
+      },
+      {
+        "supported": 4,
+        "contradicted": 0,
+        "unsupported": 1
+      },
+      {
+        "supported": 0,
+        "contradicted": 0,
+        "unsupported": 1
+      },
+      {
+        "supported": 4,
+        "contradicted": 0,
+        "unsupported": 1
+      },
+      {
+        "supported": 0,
+        "contradicted": 0,
+        "unsupported": 1
+      },
+      {
+        "supported": 4,
+        "contradicted": 0,
+        "unsupported": 1
+      },
+      {
+        "supported": 0,
+        "contradicted": 0,
+        "unsupported": 1
+      },
+      {
+        "supported": 4,
+        "contradicted": 0,
+        "unsupported": 1
+      },
+      {
+        "supported": 0,
+        "contradicted": 0,
+        "unsupported": 1
+      },
+      {
+        "supported": 4,
+        "contradicted": 0,
+        "unsupported": 1
+      },
+      {
+        "supported": 0,
+        "contradicted": 0,
+        "unsupported": 1
+      },
+      {
+        "supported": 4,
+        "contradicted": 0,
+        "unsupported": 1
+      },
+      {
+        "supported": 0,
+        "contradicted": 0,
+        "unsupported": 1
+      },
+      {
+        "supported": 4,
+        "contradicted": 0,
+        "unsupported": 1
+      },
+      {
+        "supported": 0,
+        "contradicted": 0,
+        "unsupported": 1
+      },
+      {
+        "supported": 4,
+        "contradicted": 0,
+        "unsupported": 1
+      },
+      {
+        "supported": 0,
+        "contradicted": 0,
+        "unsupported": 1
+      },
+      {
+        "supported": 4,
+        "contradicted": 0,
+        "unsupported": 1
+      }
+    ],
+    "aggregate": {
+      "supported": 40,
+      "contradicted": 0,
+      "unsupported": 20,
+      "total_claims": 60,
+      "rate_supported": 0.6666666666666666,
+      "rate_contradicted": 0.0,
+      "rate_unsupported": 0.3333333333333333,
+      "pct_safe": 66.66666666666666
+    }
+  },
+  "energy": {
+    "n_queries": 48,
+    "total_kwh": 0.003924,
+    "total_joules": 14126.4,
+    "mean_kwh_per_query": 8.175e-05,
+    "mean_j_per_query": 294.3,
+    "total_kg_co2e": 0.001511,
+    "queries_by_strategy": {
+      "SLM_NoRAG": 12,
+      "SLM_RAG": 12,
+      "LLM_NoRAG": 12,
+      "LLM_RAG": 12
+    },
+    "carbon_intensity_kg_per_kWh": 0.385,
+    "note": "Per-query measured GPU energy (NVML) from measurement_config.py; not a token proxy."
+  },
+  "routing": {
+    "n_train": 9,
+    "n_test": 3,
+    "train_accuracy": 1.0,
+    "test_accuracy": 1.0,
+    "confusion_matrix": {
+      "LLM": {
+        "LLM": 3
+      }
+    },
+    "note": "Labels from same keyword rule; test is held-out for protocol. External labels needed for real-world routing accuracy."
+  }
+}

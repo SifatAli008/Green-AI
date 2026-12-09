@@ -1,0 +1,80 @@
+{
+  "pipeline_version": "v6_debiased_8stage",
+  "total_documents": 50000,
+  "total_chunks": 76878,
+  "faiss_ntotal": 76878,
+  "embed_model": "BAAI/bge-large-en-v1.5",
+  "dim": 1024,
+  "index_type": "IndexHNSWFlat(M=32, efSearch=64) + BM25Okapi",
+  "truncated_docs": 0,
+  "dup_chunks_skipped": 52,
+  "candidate_tokenizer_compat": {
+    "BAAI/bge-large-en-v1.5": {
+      "max_tokens": 380,
+      "p99_tokens": 380,
+      "over_510": 0
+    },
+    "ncbi/MedCPT-Article-Encoder": {
+      "max_tokens": 448,
+      "p99_tokens": 371,
+      "over_510": 0
+    },
+    "sentence-transformers/all-MiniLM-L6-v2": {
+      "max_tokens": 380,
+      "p99_tokens": 380,
+      "over_510": 0
+    }
+  },
+  "stratum_docs": {
+    "A": 25000,
+    "B": 10000,
+    "C": 7500,
+    "D": 5000,
+    "E": 2500
+  },
+  "stratum_chunks": {
+    "A": 38821,
+    "B": 17921,
+    "C": 8995,
+    "D": 6850,
+    "E": 4291
+  },
+  "source_provenance": {
+    "D:MedQuad-NIH": 5000,
+    "B:epfl-llm/guidelines:wikidoc": 2500,
+    "B:epfl-llm/guidelines:nice": 255,
+    "B:epfl-llm/guidelines:spor": 18,
+    "B:epfl-llm/guidelines:cma": 71,
+    "B:epfl-llm/guidelines:cdc": 86,
+    "B:epfl-llm/guidelines:pubmed": 50,
+    "B:epfl-llm/guidelines:who": 13,
+    "B:epfl-llm/guidelines:cco": 35,
+    "B:epfl-llm/guidelines:icrc": 5,
+    "C:MedRAG/textbooks": 4500,
+    "A:PubMedAbstractsSubset": 25000,
+    "C:PubMedAbstractsSubset-ClinicalReview": 3000,
+    "E:PubMedAbstractsSubset-Pharmacology": 2500,
+    "B:PubMedAbstractsSubset-Guideline": 6967
+  },
+  "discarded_8gram_leaks": {
+    "A": 2,
+    "B": 107,
+    "C": 2,
+    "D": 1,
+    "E": 1
+  },
+  "guard_counts": {
+    "pubmedqa_pubids": 273518,
+    "medqa": 1272,
+    "medmcqa": 4183,
+    "careqa": 5621,
+    "medbullets": 0,
+    "mmlu_med": 1089,
+    "total_test_8grams": 153821
+  },
+  "bm25_build_time_s": 10.89,
+  "embed_and_index_time_s": 1208.96,
+  "total_wall_time_s": 2087.86,
+  "cpu_search_ms_per_query": 0.127,
+  "queries_per_sec": 7887.3
+}

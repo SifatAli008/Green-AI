@@ -1,0 +1,11 @@
+{
+  "total_chunks": 50000,
+  "faiss_ntotal": 50000,
+  "dim": 384,
+  "medquad_chunks": 18636,
+  "pubmed_chunks": 31364,
+  "medquad_holdout_n": 500,
+  "medquad_holdout_seed": 42,
+  "excluded_pubmedqa_pubids": 273518,
+  "leakage_hits": 0
+}

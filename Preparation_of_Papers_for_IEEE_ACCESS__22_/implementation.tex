@@ -7,33 +7,44 @@ The system was implemented and evaluated using Kaggle Notebooks, a cloud-based J
  
 \subsection{Model and Library Sources}
  
-Language models were sourced from the Hugging Face Model Hub. The experiments used Gemma-2-2B-it (available at as the SLM, and Llama-2-7B-chat served as the LLM \cite{amugongo2025retrieval}. Sentence-Transformers, specifically all-MiniLM-L6-v2, was employed as the embedding model. This model generates 384-dimensional semantic vectors and was selected for computational efficiency, modest memory requirements, and broad availability in resource-constrained environments. Future work will compare performance with biomedical-specific embedding models, including MedCPT, PubMedBERT, and BGE-med \cite{lee2020biobert, gu2020pubmedbert}.
+Language models were sourced from the Hugging Face Model Hub (and Unsloth 4-bit builds where used for memory-constrained T4 runs).
+The primary comparison uses Llama-3.1-8B-Instruct, Mistral-7B-Instruct, Internist-7B, MediPhi-Instruct ($\sim$3.8B), and MedGemma-4B-it~\cite{amugongo2025retrieval,xiong2024rag}.
+Sentence-Transformers \texttt{all-MiniLM-L6-v2} generated 384-dimensional embeddings.
+Future work will compare MedCPT, PubMedBERT, and BGE-med retrievers~\cite{lee2020biobert,gu2020pubmedbert}.
  
-Vector search infrastructure was implemented using FAISS (Facebook AI Similarity Search). The index utilized the IndexFlatIp configuration with inner product similarity to enable efficient similarity search and clustering \cite{yang2025rag, xiong2024rag}.
+Vector search used FAISS \texttt{IndexFlatIP} with L2-normalized embeddings so that inner-product search equals cosine similarity~\cite{yang2025rag,xiong2024rag}.
  
 \subsection{Corpus Construction Pipeline}
  
-Corpus construction followed established practices for biomedical knowledge base development \cite{pezoulas2023generative, zamzmi2025smd}. Semantic chunking was applied to preserve clinical context and maintain logical relationships between medical concepts \cite{alsentzer2019clinicalbert}. The final corpus contained 556 semantic chunks indexed using FAISS IndexFlatIP, with embeddings and queries L2-normalized so that inner product search corresponds to cosine similarity. Retrieval latency ranged between 50 and 100 milliseconds per query \cite{zakka2023retrieval}.
+Corpus construction followed established practices for biomedical knowledge base development~\cite{pezoulas2023generative,zamzmi2025smd}.
+Semantic chunking preserved clinical context~\cite{alsentzer2019clinicalbert}.
+The final corpus contained 556 semantic chunks; retrieval latency ranged between 50 and 100\,ms per query~\cite{zakka2023retrieval}.
  
 \subsection{Code, Data, and Reproducibility}
  
-All resources used in this study are publicly available, including PubMed articles \cite{krithara2023bioasq}, clinical guidelines from FDA, NICE, and NHS \cite{labkoff2024aicds}, and Hugging Face models (Gemma-2-2B-it, Llama-2-7B-chat, and all-MiniLM-L6-v2) \cite{xiong2024rag, lee2020biobert}. Code, corpus-construction scripts, evaluation scripts, prompt templates, and aggregated evaluation logs are maintained in the project repository. The \texttt{requirements.txt} file specifies core dependencies (Python 3.9, PyTorch $\geq$2.0, Transformers $\geq$4.30, FAISS $\geq$1.7.4, Sentence-Transformers $\geq$2.2). Random seed 42 was used for numpy, torch, and CUDA where applicable. A frozen commit hash, dataset manifest, and reproduction instructions are available upon reasonable request.
+PubMed articles~\cite{krithara2023bioasq}, FDA/NICE/NHS guidelines~\cite{labkoff2024aicds}, and the listed Hugging Face models are publicly available.
+Code, corpus-construction scripts, evaluation notebooks, prompt templates, and aggregated logs are maintained in the project repository.
+Core dependencies include Python~3.9+, PyTorch~$\geq$2.0, Transformers~$\geq$4.30, FAISS~$\geq$1.7.4, and Sentence-Transformers~$\geq$2.2.
+Random seed 42 was used where applicable.
+A frozen commit hash, dataset manifest, and reproduction instructions are available upon reasonable request.
 
-Pipeline scripts cover chunking, embedding generation, index construction, inference, routing, and F1 scoring. The routing module is rule-based (not learned), using lexical features (word length, complexity, word count, entity count); implementation consistency on the 240-query definition set is reported in Appendix~\ref{app:routing-consistency}. Generation used max\_new\_tokens 64--128, temperature 0.7, top\_p $\geq$ 0.9, retrieval top-$k=3$, FP16 precision, and greedy decoding as described in Section~\ref{methodology}.
+Pipeline scripts cover chunking, embedding, index construction, benchmark inference (No-Retrieval/Retrieval), faithfulness scoring, and NVML telemetry.
+Optional rule-based routing consistency on the 240-query definition set is reported in Appendix~\ref{app:routing-consistency}.
+Benchmark generation used greedy decoding for multiple-choice answers as described in Section~\ref{methodology}.
 
 \subsection{Experimental Trial Implementation}
  
-Experimental trials followed the 2$\times$2 factorial design described in \cite{tam2024quest}. The design required 12 experimental runs covering four conditions corresponding to two models and two retrieval configurations. Each condition was evaluated using three medical queries.
- 
-For each trial the system recorded token count, inference latency in seconds, and percentage improvement due to retrieval augmentation \cite{amugongo2025retrieval}. \textbf{Answer quality F1} was computed as the harmonic mean of precision and recall based on token level overlap between generated responses and reference answers prepared for the evaluation set. The scoring script and example annotations are included in the reproducibility package.
- 
-Latency and token counts were averaged across the three queries for each condition. Retrieval improvement percentages were then calculated and performance tables were generated to support comparative analysis \cite{xiong2024rag}.
- 
-Hallucination detection was incorporated using evidence grounded claim verification \cite{asgari2022hallucination, nishizaki2025reducing}. Generated claims were classified as supported, contradicted, or unsupported relative to retrieved evidence \cite{xu2025mega}. Energy consumption metrics were also recorded using established carbon accounting practices for AI systems \cite{ren2024reconciling, dauner2025ai}.
+Primary trials evaluated each of the five models on MedQA, PubMedQA, and MMLU-Medical under No-Retrieval and Retrieval~\cite{tam2024quest,xiong2024rag}.
+For each item the system recorded the predicted label, latency, and (when enabled) retrieved chunk identifiers.
+Faithfulness/hallucination scores were computed for MedGemma-4B and Llama-3.1-8B as the accuracy--faithfulness contrast pair~\cite{asgari2022hallucination,nishizaki2025reducing}.
+Sample-size sweeps tested stability of the Retrieval/No-Retrieval conclusion (Section~\ref{results:sample-size}).
  
 \subsection{Energy and Carbon Accounting}
  
-Energy and carbon measurements were obtained using hardware-level telemetry rather than a token-based proxy. For each strategy, batches of 20 clinical queries were executed and repeated across ten independent trials on NVIDIA T4 GPUs; total GPU energy was read from NVML and normalized to kWh per query. \textbf{Scope:} reported figures are GPU-scoped only and exclude data-center overhead. Carbon emissions were derived as $E_{\mathrm{query}} \times \gamma_{\mathrm{grid}}$ with $\gamma_{\mathrm{grid}} = 0.385$\,kg CO\textsubscript{2}e/kWh~\cite{patterson2021carbon,strubell2019energy,epa2023egrid}. Results are reported in Section~\ref{results:eie}; \textbf{kWh/query} is the primary grid-independent metric~\cite{ren2024reconciling}.
+Energy measurements used NVML GPU telemetry rather than a token-based proxy.
+Per-query Joules and end-of-run peak VRAM / GPU utilization are reported in Section~\ref{results:eie}.
+\textbf{Scope:} figures are GPU-scoped and exclude data-center overhead.
+Where carbon is derived, $E_{\mathrm{query}} \times \gamma_{\mathrm{grid}}$ with $\gamma_{\mathrm{grid}} = 0.385$\,kg CO\textsubscript{2}e/kWh is used~\cite{patterson2021carbon,strubell2019energy,epa2023egrid}; \textbf{kWh/query} (or J/query) remains the primary grid-independent metric~\cite{ren2024reconciling}.
  
 \subsection{Privacy and Compliance}
  

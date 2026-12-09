@@ -1,0 +1,41 @@
+{
+  "total_documents": 50000,
+  "total_chunks": 172003,
+  "faiss_ntotal": 172003,
+  "embed_model": "BAAI/bge-large-en-v1.5",
+  "dim": 1024,
+  "index_type": "IndexHNSWFlat(M=32, efSearch=64)",
+  "stratum_docs": {
+    "A": 25000,
+    "B": 10000,
+    "C": 7500,
+    "D": 5000,
+    "E": 2500
+  },
+  "stratum_chunks": {
+    "A": 25117,
+    "B": 129704,
+    "C": 7500,
+    "D": 7155,
+    "E": 2527
+  },
+  "discarded_8gram_leaks": {
+    "A": 0,
+    "B": 6,
+    "C": 1,
+    "D": 1,
+    "E": 0
+  },
+  "guard_counts": {
+    "pubmedqa_pubids": 273518,
+    "medqa": 1272,
+    "medmcqa": 4183,
+    "careqa": 0,
+    "mmlu_med": 1089,
+    "total_test_8grams": 74324
+  },
+  "embed_and_index_time_s": 3474.7,
+  "total_wall_time_s": 3630.84,
+  "cpu_search_ms_per_query": 0.122,
+  "queries_per_sec": 8214.5
+}

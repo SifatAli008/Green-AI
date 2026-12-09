@@ -1,0 +1,22 @@
+29: Table 2.1 — Models included in the comparison.
+43: Table 2.2 — Benchmarks and sample-size ranges used across runs.
+123: Table 3.1 — Accuracy (%) by model, benchmark, and configuration. N = No-RAG, R = RAG.
+125: Figure 3.1 — Mean accuracy across the three benchmarks, ranked by No-RAG performance.
+127: Figure 3.2 — No-RAG accuracy broken out by benchmark for every model.
+134: Figure 4.1 — No-RAG vs RAG mean accuracy for all eight models. Points below the dashed line were hurt by RAG; points above were helped.
+181: Table 4.1 — Mean accuracy change from adding RAG, averaged across the three benchmarks, sorted by No-RAG accuracy.
+205: Table 4.2 — RAG impact by benchmark, controlling for sample size (n=33 each).
+213: Figure 5.1 — SLM average accuracy across all three benchmarks, computed directly from four independent sample-size runs (n=33, 83, 166, 333).
+234: Table 5.1 — SLM accuracy convergence: RAG's advantage shrinks steadily and reverses by n=333.
+238: Figure 5.2 — LLM (Llama-3.1-8B) average accuracy across sample sizes n=100 to n=2,500, computed directly from the per-n result tables.
+263: Table 5.2 — LLM accuracy gap is stable (≈4–6 pp in favor of No-RAG) at every tested sample size.
+332: Table 6.1 — Faithfulness and hallucination rate, MedGemma-4B vs Meta-Llama-3.1-8B (n=333 for MedQA/MMLU-Med, n=200 for PubMedQA).
+334: Figure 6.1 — Mean faithfulness vs hallucination rate, averaged across the three benchmarks.
+347: Table 6.2 — Overall faithfulness across both configurations and all benchmarks.
+414: Table 7.1 — Per-query latency, MediPhi-Instruct and Meerkat-7B-v1.0 on Tesla T4.
+442: Table 7.2 — MediPhi-Instruct results are consistent across two different GPU generations (L4 and T4), supporting reproducibility of the accuracy figures.
+446: Figure 8.1 — Mean energy consumed per query, by benchmark and configuration, SLM run vs LLM run (Tesla T4).
+475: Table 8.1 — Mean energy per query. RAG adds roughly 40–50% more energy per query than No-RAG in both model classes.
+477: Figure 8.2 — End-of-run hardware footprint on the same Tesla T4: the SLM run used about half the peak VRAM and a small fraction of the GPU utilization of the LLM run.
+499: Table 8.2 — Hardware status snapshots at end of execution.
+542: Table 9.1 — Retrieval quality metrics (consistent for both the SLM and LLM pipelines, which shared the same retrieval index).

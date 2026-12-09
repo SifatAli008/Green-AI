@@ -1,0 +1,318 @@
+{
+  "description": "T1 extended RAG corpus for 15-model x 7-QA study (~1000 docs / ~5500 chunks). Keeps paper 115 as a subset; paper_556 remains a separate ablation index.",
+  "chunk_tokens": 512,
+  "overlap_tokens": 100,
+  "target_docs": 1000,
+  "target_chunks": 5500,
+  "chunk_tolerance": 0.1,
+  "source_quotas": {
+    "paper_base_docs": 115,
+    "extra_pubmed_docs": 620,
+    "medquad_answer_docs": 220,
+    "guideline_docs_total": 48
+  },
+  "domain_quotas_extra_pubmed": {
+    "cardiology": 104,
+    "endocrinology": 104,
+    "neurology": 103,
+    "oncology": 103,
+    "immunology": 103,
+    "general": 103
+  },
+  "domain_balance": {
+    "target_share_per_domain": 0.1667,
+    "note": "Even domain mix so Retrieval is not biased toward one specialty or model class"
+  },
+  "pubmed_source": "slinusc/PubMedAbstractsSubset (exclude PubMedQA pubids)",
+  "medquad_source": "keivalya/MedQuad-MedicalQnADataset (answer text only)",
+  "guidelines": [
+    {
+      "doc_id": "guideline_fda_diabetes",
+      "title": "FDA — Type 2 diabetes pharmacotherapy overview",
+      "section": "FDA",
+      "url": "https://www.fda.gov/consumers/womens-health-topics/diabetes"
+    },
+    {
+      "doc_id": "guideline_nice_hypertension",
+      "title": "NICE NG136 — Hypertension in adults",
+      "section": "NICE",
+      "url": "https://www.nice.org.uk/guidance/ng136"
+    },
+    {
+      "doc_id": "guideline_nhs_hypertension",
+      "title": "NHS — High blood pressure (hypertension)",
+      "section": "NHS",
+      "url": "https://www.nhs.uk/conditions/high-blood-pressure/"
+    },
+    {
+      "doc_id": "guideline_cdc_diabetes",
+      "title": "CDC — Diabetes basics",
+      "section": "CDC",
+      "url": "https://www.cdc.gov/diabetes/about/index.html"
+    },
+    {
+      "doc_id": "guideline_cdc_hypertension",
+      "title": "CDC — High blood pressure",
+      "section": "CDC",
+      "url": "https://www.cdc.gov/high-blood-pressure/about/index.html"
+    },
+    {
+      "doc_id": "guideline_cdc_heart_disease",
+      "title": "CDC — Heart disease",
+      "section": "CDC",
+      "url": "https://www.cdc.gov/heart-disease/about/index.html"
+    },
+    {
+      "doc_id": "guideline_cdc_stroke",
+      "title": "CDC — Stroke",
+      "section": "CDC",
+      "url": "https://www.cdc.gov/stroke/about/index.html"
+    },
+    {
+      "doc_id": "guideline_cdc_asthma",
+      "title": "CDC — Asthma",
+      "section": "CDC",
+      "url": "https://www.cdc.gov/asthma/about/index.html"
+    },
+    {
+      "doc_id": "guideline_cdc_copd",
+      "title": "CDC — COPD",
+      "section": "CDC",
+      "url": "https://www.cdc.gov/copd/about/index.html"
+    },
+    {
+      "doc_id": "guideline_cdc_flu",
+      "title": "CDC — Influenza",
+      "section": "CDC",
+      "url": "https://www.cdc.gov/flu/about/index.html"
+    },
+    {
+      "doc_id": "guideline_cdc_covid",
+      "title": "CDC — COVID-19",
+      "section": "CDC",
+      "url": "https://www.cdc.gov/covid/index.html"
+    },
+    {
+      "doc_id": "guideline_cdc_antibiotics",
+      "title": "CDC — Antibiotic use",
+      "section": "CDC",
+      "url": "https://www.cdc.gov/antibiotic-use/about/index.html"
+    },
+    {
+      "doc_id": "guideline_cdc_vaccines",
+      "title": "CDC — Vaccines and immunizations",
+      "section": "CDC",
+      "url": "https://www.cdc.gov/vaccines/index.html"
+    },
+    {
+      "doc_id": "guideline_cdc_cancer",
+      "title": "CDC — Cancer",
+      "section": "CDC",
+      "url": "https://www.cdc.gov/cancer/index.html"
+    },
+    {
+      "doc_id": "guideline_cdc_mental_health",
+      "title": "CDC — Mental health",
+      "section": "CDC",
+      "url": "https://www.cdc.gov/mentalhealth/index.htm"
+    },
+    {
+      "doc_id": "guideline_cdc_obesity",
+      "title": "CDC — Overweight and obesity",
+      "section": "CDC",
+      "url": "https://www.cdc.gov/obesity/index.html"
+    },
+    {
+      "doc_id": "guideline_cdc_kidney",
+      "title": "CDC — Chronic kidney disease",
+      "section": "CDC",
+      "url": "https://www.cdc.gov/kidney-disease/index.html"
+    },
+    {
+      "doc_id": "guideline_nhs_diabetes",
+      "title": "NHS — Type 2 diabetes",
+      "section": "NHS",
+      "url": "https://www.nhs.uk/conditions/type-2-diabetes/"
+    },
+    {
+      "doc_id": "guideline_nhs_asthma",
+      "title": "NHS — Asthma",
+      "section": "NHS",
+      "url": "https://www.nhs.uk/conditions/asthma/"
+    },
+    {
+      "doc_id": "guideline_nhs_copd",
+      "title": "NHS — Chronic obstructive pulmonary disease",
+      "section": "NHS",
+      "url": "https://www.nhs.uk/conditions/chronic-obstructive-pulmonary-disease-copd/"
+    },
+    {
+      "doc_id": "guideline_nhs_stroke",
+      "title": "NHS — Stroke",
+      "section": "NHS",
+      "url": "https://www.nhs.uk/conditions/stroke/"
+    },
+    {
+      "doc_id": "guideline_nhs_heart_attack",
+      "title": "NHS — Heart attack",
+      "section": "NHS",
+      "url": "https://www.nhs.uk/conditions/heart-attack/"
+    },
+    {
+      "doc_id": "guideline_nhs_af",
+      "title": "NHS — Atrial fibrillation",
+      "section": "NHS",
+      "url": "https://www.nhs.uk/conditions/atrial-fibrillation/"
+    },
+    {
+      "doc_id": "guideline_nhs_depression",
+      "title": "NHS — Depression",
+      "section": "NHS",
+      "url": "https://www.nhs.uk/mental-health/conditions/depression/"
+    },
+    {
+      "doc_id": "guideline_nhs_anxiety",
+      "title": "NHS — Generalised anxiety disorder",
+      "section": "NHS",
+      "url": "https://www.nhs.uk/mental-health/conditions/generalised-anxiety-disorder-gad/"
+    },
+    {
+      "doc_id": "guideline_nhs_uti",
+      "title": "NHS — Urinary tract infection",
+      "section": "NHS",
+      "url": "https://www.nhs.uk/conditions/urinary-tract-infections-utis/"
+    },
+    {
+      "doc_id": "guideline_nhs_pneumonia",
+      "title": "NHS — Pneumonia",
+      "section": "NHS",
+      "url": "https://www.nhs.uk/conditions/pneumonia/"
+    },
+    {
+      "doc_id": "guideline_nhs_sepsis",
+      "title": "NHS — Sepsis",
+      "section": "NHS",
+      "url": "https://www.nhs.uk/conditions/sepsis/"
+    },
+    {
+      "doc_id": "guideline_nhs_ckd",
+      "title": "NHS — Chronic kidney disease",
+      "section": "NHS",
+      "url": "https://www.nhs.uk/conditions/kidney-disease/"
+    },
+    {
+      "doc_id": "guideline_nhs_epilepsy",
+      "title": "NHS — Epilepsy",
+      "section": "NHS",
+      "url": "https://www.nhs.uk/conditions/epilepsy/"
+    },
+    {
+      "doc_id": "guideline_nhs_migraine",
+      "title": "NHS — Migraine",
+      "section": "NHS",
+      "url": "https://www.nhs.uk/conditions/migraine/"
+    },
+    {
+      "doc_id": "guideline_nhs_thyroid",
+      "title": "NHS — Underactive thyroid",
+      "section": "NHS",
+      "url": "https://www.nhs.uk/conditions/underactive-thyroid-hypothyroidism/"
+    },
+    {
+      "doc_id": "guideline_nice_diabetes",
+      "title": "NICE NG28 — Type 2 diabetes in adults",
+      "section": "NICE",
+      "url": "https://www.nice.org.uk/guidance/ng28"
+    },
+    {
+      "doc_id": "guideline_nice_asthma",
+      "title": "NICE NG80 — Asthma",
+      "section": "NICE",
+      "url": "https://www.nice.org.uk/guidance/ng80"
+    },
+    {
+      "doc_id": "guideline_nice_depression",
+      "title": "NICE NG222 — Depression in adults",
+      "section": "NICE",
+      "url": "https://www.nice.org.uk/guidance/ng222"
+    },
+    {
+      "doc_id": "guideline_nice_ckd",
+      "title": "NICE NG203 — Chronic kidney disease",
+      "section": "NICE",
+      "url": "https://www.nice.org.uk/guidance/ng203"
+    },
+    {
+      "doc_id": "guideline_nice_af",
+      "title": "NICE NG196 — Atrial fibrillation",
+      "section": "NICE",
+      "url": "https://www.nice.org.uk/guidance/ng196"
+    },
+    {
+      "doc_id": "guideline_who_hypertension",
+      "title": "WHO — Hypertension",
+      "section": "WHO",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/hypertension"
+    },
+    {
+      "doc_id": "guideline_who_diabetes",
+      "title": "WHO — Diabetes",
+      "section": "WHO",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/diabetes"
+    },
+    {
+      "doc_id": "guideline_who_cardiovascular",
+      "title": "WHO — Cardiovascular diseases",
+      "section": "WHO",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)"
+    },
+    {
+      "doc_id": "guideline_who_cancer",
+      "title": "WHO — Cancer",
+      "section": "WHO",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/cancer"
+    },
+    {
+      "doc_id": "guideline_who_mental",
+      "title": "WHO — Mental disorders",
+      "section": "WHO",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/mental-disorders"
+    },
+    {
+      "doc_id": "guideline_who_antibiotics",
+      "title": "WHO — Antimicrobial resistance",
+      "section": "WHO",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/antimicrobial-resistance"
+    },
+    {
+      "doc_id": "guideline_nih_heart",
+      "title": "NIH NHLBI — Heart-healthy living",
+      "section": "NIH",
+      "url": "https://www.nhlbi.nih.gov/health/heart-healthy-living"
+    },
+    {
+      "doc_id": "guideline_nih_asthma",
+      "title": "NIH NHLBI — Asthma",
+      "section": "NIH",
+      "url": "https://www.nhlbi.nih.gov/health/asthma"
+    },
+    {
+      "doc_id": "guideline_nih_copd",
+      "title": "NIH NHLBI — COPD",
+      "section": "NIH",
+      "url": "https://www.nhlbi.nih.gov/health/copd"
+    },
+    {
+      "doc_id": "guideline_medlineplus_antibiotics",
+      "title": "MedlinePlus — Antibiotics",
+      "section": "MedlinePlus",
+      "url": "https://medlineplus.gov/antibiotics.html"
+    },
+    {
+      "doc_id": "guideline_medlineplus_vaccines",
+      "title": "MedlinePlus — Vaccines",
+      "section": "MedlinePlus",
+      "url": "https://medlineplus.gov/vaccines.html"
+    }
+  ]
+}

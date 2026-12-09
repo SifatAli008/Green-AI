@@ -348,11 +348,7 @@ def generate_response(
 
     input_len = int(inputs["input_ids"].shape[1])
     response_tokens = int(outputs.shape[1]) - input_len
-    try:
-        from measurement_config import ENERGY_KWH_PER_TOKEN
-    except ImportError:
-        ENERGY_KWH_PER_TOKEN = 0.00001
-    energy_kwh = response_tokens * ENERGY_KWH_PER_TOKEN
+    energy_kwh = None  # set by run_single() from measured per-query constants (no proxy)
     response_text = tokenizer.decode(outputs[0][input_len:], skip_special_tokens=True).strip()
 
     return {
@@ -520,4 +516,12 @@ def run_single(query: str, model_key: str, use_rag: bool, models_dict: Dict) -> 
     out["model"] = model_key
     out["rag"] = use_rag
     out["query"] = query
+    try:
+        from eval_energy_carbon import kwh_per_query_for
+        out["energy_kwh"] = kwh_per_query_for(out)
+    except Exception as _e:
+        raise RuntimeError(
+            "energy_kwh requires eval_energy_carbon.kwh_per_query_for(); "
+            "refusing a silent token-proxy fallback."
+        ) from _e
     return out
