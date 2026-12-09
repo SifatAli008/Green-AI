@@ -1,0 +1,8 @@
+{
+  "n": 80,
+  "bge_top1": 80,
+  "bge_top10": 80,
+  "medcpt_top1": 80,
+  "medcpt_top10": 80,
+  "wall_sec": 163.9
+}

@@ -1,38 +1,82 @@
 {
-  "version": "20260524b",
+  "version": "20260527d",
+  "unified_gold_index": true,
+  "even_distribution": true,
+  "datasets_in_index": [
+    "pubmedqa",
+    "medqa",
+    "mmlu_med",
+    "medmcqa",
+    "medquad"
+  ],
+  "chunks_per_dataset_target": 800,
+  "chunk_type_counts_per_dataset": {
+    "corpus_holdout": 320,
+    "corpus_holdout_long_answer": 320,
+    "eval_holdout": 80,
+    "eval_holdout_long_answer": 80
+  },
+  "n_even_datasets": 5,
+  "task_rag_uses_primary_external_index": false,
+  "sections": {
+    "pubmedqa": {
+      "n_all": 400,
+      "n_eval": 80,
+      "n_corpus": 320,
+      "n_chunks": 800,
+      "eval_split_descriptor": "pqa_labeled_holdout_20pct_seed42",
+      "hf_config": "qiaojin/PubMedQA pqa_labeled (even pool)"
+    },
+    "medqa": {
+      "n_all": 400,
+      "n_eval": 80,
+      "n_corpus": 320,
+      "n_chunks": 800,
+      "holdout_seed": 42,
+      "hf_config": "nnilayy/medqa-usmle"
+    },
+    "mmlu_med": {
+      "n_all": 400,
+      "n_eval": 80,
+      "n_corpus": 320,
+      "n_chunks": 800,
+      "holdout_seed": 43,
+      "hf_config": "cais/mmlu medical"
+    },
+    "medmcqa": {
+      "n_all": 400,
+      "n_eval": 80,
+      "n_corpus": 320,
+      "n_chunks": 800,
+      "holdout_seed": 44,
+      "hf_config": "medmcqa"
+    },
+    "medquad": {
+      "n_all": 400,
+      "n_eval": 80,
+      "n_corpus": 320,
+      "n_chunks": 797,
+      "holdout_seed": 46,
+      "hf_config": "keivalya/MedQuad-MedicalQnADataset"
+    }
+  },
+  "bias_note": "Equal per-dataset gold slices so Recall@K / Retrieval is not PubMedQA-only biased; shared T1 background corpus is identical for all models.",
   "eval_split_descriptor": "pqa_labeled_holdout_20pct_seed42",
-  "hf_config": "pubmed_qa/pqa_labeled",
-  "hf_split_loaded": "train",
-  "n_all_labeled": 1000,
-  "n_eval_holdout": 200,
-  "n_corpus_for_index": 800,
+  "hf_config": "qiaojin/PubMedQA pqa_labeled (even pool)",
+  "n_all_labeled": 400,
+  "n_eval_holdout": 80,
+  "n_corpus_for_index": 320,
   "holdout_seed": 42,
   "holdout_frac": 0.2,
-  "holdout_pubids_sample": [
-    "10158597",
-    "10548670",
-    "10577397",
-    "10759659",
-    "10783841",
-    "10808977",
-    "10927144",
-    "10966337",
-    "11035130",
-    "11411430",
-    "11413427",
-    "11481172",
-    "11500608",
-    "11799314",
-    "11970923",
-    "12095973",
-    "12142826",
-    "12172698",
-    "12805495",
-    "14631523"
-  ],
-  "n_holdout_pubids": 200,
-  "retrieval_query_default": "question_only",
-  "corpus_pubids_excluded_from_eval_holdout": true,
-  "eval_pubids_in_gold_index_for_recall_eval": true,
-  "task_rag_uses_primary_external_index": true
+  "n_t1_background_chunks": 5500,
+  "mcq_corpus_source": "chunks_paper_t1.jsonl",
+  "chunk_counts": {
+    "pubmedqa": 800,
+    "medqa": 800,
+    "mmlu_med": 800,
+    "medmcqa": 800,
+    "medquad": 797,
+    "t1_background": 5500
+  },
+  "n_total_chunks": 9497
 }

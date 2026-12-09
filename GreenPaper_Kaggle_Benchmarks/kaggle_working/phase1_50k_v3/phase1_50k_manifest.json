@@ -1,0 +1,14 @@
+{
+  "total_documents": 50000,
+  "total_chunks": 55416,
+  "faiss_ntotal": 55416,
+  "dim": 384,
+  "medquad_docs": 14099,
+  "medquad_chunks": 18636,
+  "pubmed_docs": 35901,
+  "pubmed_chunks": 36780,
+  "medquad_holdout_n": 500,
+  "medquad_holdout_seed": 42,
+  "excluded_pubmedqa_pubids": 273518,
+  "leakage_hits": 0
+}

@@ -1,0 +1,553 @@
+
+Small vs. Large Language Models for Medical Question Answering
+A Benchmark Study of Accuracy, Retrieval-Augmented Generation, Faithfulness, Latency, and Energy Efficiency
+Consolidated Findings &amp; Results Report
+Benchmarks: MedQA-USMLE  •  PubMedQA  •  MMLU-Medical
+Hardware: NVIDIA Tesla T4 (Kaggle) and L4 (cross-hardware validation)
+Prepared: July 2026
+
+1. Executive Summary
+This report consolidates benchmark results comparing small language models (SLMs, roughly 3.8B–9B parameters, several fine-tuned specifically on medical text) against larger general-purpose LLMs (8–9B+ parameters) on three medical question-answering benchmarks: MedQA-USMLE, PubMedQA, and MMLU-Medical. Runs were carried out with and without retrieval-augmented generation (RAG) on Kaggle-hosted NVIDIA T4 GPUs, with a subset cross-checked on L4 GPUs.
+Five key findings emerge from the data:
+Model choice matters far more than model size alone. A medical-tuned 4B–8B SLM (MedGemma-4B, Internist-7B, MediPhi) matches or beats general-purpose 7–9B LLMs on raw accuracy, while a mis-applied or incompatible model (Gemma2-9B, Meerkat-7B) can score near zero — model–task fit outweighs parameter count.
+RAG's effect on accuracy is inconsistent and model-dependent. It substantially helped PubMedQA across nearly every model and configuration, was neutral-to-negative on MedQA-USMLE, and its net effect flips sign for several models depending on evaluation sample size.
+Evaluation sample size changes the conclusion. At small n (33–83 samples) RAG appears to help; at large n (333+) the advantage narrows or reverses for the SLM study, and No-RAG is consistently ahead for the LLM (Llama-3.1-8B) study at every sample size tested. Small-n benchmarking runs are not reliable indicators of the RAG/No-RAG conclusion.
+Faithfulness diverges sharply from accuracy. MedGemma-4B is dramatically more faithful to retrieved/source content (85.8% mean faithfulness) than Meta-Llama-3.1-8B (33.5% mean faithfulness), and the gap widens under RAG — Llama-3.1-8B's faithfulness collapses to near zero on MedQA and MMLU-Med under RAG even though its raw accuracy stays competitive.
+SLMs are cheaper to run. The clearly-labeled hardware logs show the SLM run using roughly half the peak VRAM and a fraction of the GPU utilization of the LLM run, for comparable or better accuracy on medical-specific tasks — an important consideration for on-premise or point-of-care deployment.
+2. Methodology &amp; Scope
+2.1 Models Evaluated
+Two families of models were benchmarked:
+Family
+Models
+Notes
+Medical SLM (~4–7B)
+MedGemma-4B-it, MediPhi-Instruct (~3.8B), Meerkat-7B-v1.0, BioMistral-7B-DARE, InternistAI-7B
+Fine-tuned or instruction-tuned specifically on medical/clinical corpora
+General-purpose LLM (8–9B)
+Meta-Llama-3.1-8B, Mistral-7B, Gemma2-9B
+Not medically specialized; used as a size/generality baseline
+Table 2.1 — Models included in the comparison.
+2.2 Benchmarks
+Benchmark
+Domain
+Typical n used
+MedQA-USMLE
+US Medical Licensing Exam-style multiple choice
+33 – 833 (334 in the main run)
+PubMedQA
+Biomedical research abstract yes/no/maybe QA
+33 – 833 (200 in the main run)
+MMLU-Medical
+Medical subset of the MMLU academic benchmark
+33 – 833 (333 in the main run)
+Table 2.2 — Benchmarks and sample-size ranges used across runs.
+2.3 Configurations
+No-RAG: direct model inference with no external context.
+RAG: retrieval-augmented generation using a compact ~556-chunk guideline/PubMed corpus.
+Hardware: primary runs on Kaggle Tesla T4 (15 GB VRAM); a subset of MediPhi results cross-validated on an L4 GPU.
+Metrics captured: accuracy, mean per-query latency, total wall-clock time, mean/total GPU energy (Joules and kWh), mean GPU power draw, peak VRAM and CUDA allocation, response faithfulness, and hallucination rate.
+3. Overall Model Comparison
+The most complete single dataset in the study is an eight-model, no-RAG-vs-RAG accuracy comparison across all three benchmarks. This is the primary basis for cross-model ranking in this report.
+Model
+Type
+MedQA N
+MedQA R
+PubMedQA N
+PubMedQA R
+MMLU N
+MMLU R
+Llama-3.1-8B
+LLM
+59.0
+56.3
+75.0
+77.0
+63.7
+58.0
+Internist-7B
+SLM
+55.7
+22.5
+66.5
+68.0
+66.1
+52.0
+MediPhi (~3.8B)
+SLM
+51.8
+21.0
+63.5
+73.5
+72.4
+51.4
+MedGemma-4B
+SLM
+50.0
+45.5
+72.5
+79.0
+61.9
+55.0
+Mistral-7B
+LLM
+49.4
+27.0
+48.5
+67.5
+58.6
+49.6
+BioMistral-7B
+SLM
+43.1
+23.1
+50.5
+62.0
+55.3
+43.5
+Meerkat-7B
+SLM
+15.9
+18.0
+18.5
+44.0
+11.4
+16.8
+Gemma2-9B
+LLM
+0.0
+0.3
+11.5
+11.5
+0.0
+0.0
+Table 3.1 — Accuracy (%) by model, benchmark, and configuration. N = No-RAG, R = RAG.
+
+Figure 3.1 — Mean accuracy across the three benchmarks, ranked by No-RAG performance.
+
+Figure 3.2 — No-RAG accuracy broken out by benchmark for every model.
+3.1 Reasoning
+Llama-3.1-8B (general LLM) posts the single highest mean accuracy (65.9% No-RAG), narrowly ahead of three medical SLMs (Internist-7B, MediPhi, MedGemma-4B) that all cluster between 61–63%. Raw parameter count is therefore not the deciding factor once a model reaches ~4B+ with reasonable instruction tuning.
+MMLU-Medical is the one benchmark where SLMs pull decisively ahead: MediPhi (72.4%) and Internist-7B (66.1%) beat every LLM, including Llama-3.1-8B (63.7%), suggesting medical fine-tuning transfers well to broad medical-knowledge multiple choice.
+Meerkat-7B and Gemma2-9B are clear outliers, scoring far below every other model (15.3% and 3.8% mean accuracy respectively). This pattern — nonsensical near-zero scores on some benchmarks — is a classic signature of a prompt-format or answer-parsing mismatch rather than genuine model incapacity, and should be re-validated against the raw model outputs before concluding these models are simply weak.
+4. Effect of Retrieval-Augmented Generation (RAG) on Accuracy
+
+Figure 4.1 — No-RAG vs RAG mean accuracy for all eight models. Points below the dashed line were hurt by RAG; points above were helped.
+Averaged across the three benchmarks, RAG improves mean accuracy for only 1 of the 8 models (Meerkat-7B, +11.0 pp) and leaves Gemma2-9B essentially unchanged (+0.1 pp); the other six models all lose accuracy under RAG, most severely Internist-7B (−15.3 pp) and MediPhi (−13.9 pp). There is no clean model-family rule — the direction of the RAG effect is dominated by which benchmark is being asked, not by whether the model is an SLM or LLM (see Section 4.1).
+Model
+Type
+No-RAG mean (%)
+RAG mean (%)
+Δ (pp)
+Llama-3.1-8B
+LLM
+65.90
+63.77
+−2.13
+Internist-7B
+SLM
+62.77
+47.50
+−15.27
+MediPhi (~3.8B)
+SLM
+62.57
+48.63
+−13.93
+MedGemma-4B
+SLM
+61.47
+59.83
+−1.63
+Mistral-7B
+LLM
+52.17
+48.03
+−4.13
+BioMistral-7B
+SLM
+49.63
+42.87
+−6.77
+Meerkat-7B
+SLM
+15.27
+26.27
++11.00
+Gemma2-9B
+LLM
+3.83
+3.93
++0.10
+Table 4.1 — Mean accuracy change from adding RAG, averaged across the three benchmarks, sorted by No-RAG accuracy.
+Six of eight models lose accuracy under RAG on average; only Meerkat-7B gains meaningfully. This is a benchmark-mix effect rather than a uniform RAG penalty — see the per-benchmark pattern below.
+4.1 Per-benchmark pattern (independent smaller study, n=33)
+A separate controlled comparison (33 evaluation samples per benchmark) isolates the per-benchmark RAG effect more cleanly:
+Dataset
+No-RAG Accuracy
+RAG Accuracy
+Change
+Interpretation
+MedQA
+51.52%
+48.48%
+−3.04 pp
+RAG slightly reduced performance
+PubMedQA
+57.58%
+69.70%
++12.12 pp
+RAG substantially improved performance
+MMLU-Med
+45.45%
+51.52%
++6.07 pp
+RAG moderately improved performance
+Table 4.2 — RAG impact by benchmark, controlling for sample size (n=33 each).
+PubMedQA is the one benchmark where RAG helps consistently and substantially across almost every model and study in this report — unsurprising, since PubMedQA questions are directly answerable from the abstract-style evidence the retrieval corpus contains.
+MedQA-USMLE is the one benchmark where RAG tends to hurt or stay flat — USMLE-style questions require applied clinical reasoning that a generic guideline/PubMed corpus does not directly answer, so irrelevant retrieved context can distract the model.
+MMLU-Medical sits in between, with a small positive RAG effect in the controlled study but a negative effect in the larger 8-model comparison — evidence that this benchmark's RAG effect is less stable and more sensitive to sample size and retrieval corpus overlap (see Section 9, Retrieval Quality).
+5. Accuracy vs. Evaluation Sample Size
+Both the SLM and LLM study lines were re-run at increasing sample sizes to test whether the RAG/No-RAG conclusion is stable. It is not stable for the SLM study, and it is stable for the LLM study.
+5.1 SLM study
+
+Figure 5.1 — SLM average accuracy across all three benchmarks, computed directly from four independent sample-size runs (n=33, 83, 166, 333).
+n per benchmark
+No-RAG avg (%)
+RAG avg (%)
+Leader
+33
+51.52
+56.57
+RAG (+5.05 pp)
+83
+55.82
+57.83
+RAG (+2.01 pp)
+166
+60.64
+61.04
+RAG (+0.40 pp, ~tie)
+333
+62.67
+61.87
+No-RAG (+0.80 pp)
+Table 5.1 — SLM accuracy convergence: RAG's advantage shrinks steadily and reverses by n=333.
+The RAG advantage in the SLM study shrinks monotonically as sample size grows and flips to a small No-RAG advantage by n=333. This strongly suggests that the RAG benefit observed in small pilot runs (n=33–83) was partly a small-sample artifact and would not be expected to hold at full-benchmark scale.
+5.2 LLM study (Llama-3.1-8B)
+
+Figure 5.2 — LLM (Llama-3.1-8B) average accuracy across sample sizes n=100 to n=2,500, computed directly from the per-n result tables.
+n per benchmark
+No-RAG avg (%)
+RAG avg (%)
+Gap (pp)
+100
+61.62
+57.58
++4.04
+250
+65.86
+61.45
++4.41
+500
+66.27
+60.84
++5.43
+1,000
+66.37
+60.83
++5.54
+2,500
+67.87
+62.29
++5.58
+Table 5.2 — LLM accuracy gap is stable (≈4–6 pp in favor of No-RAG) at every tested sample size.
+Unlike the SLM study, the LLM (Llama-3.1-8B) No-RAG-over-RAG advantage is stable and even widens slightly as n grows from 100 to 2,500. Combined with the faithfulness results in Section 6, this suggests Llama-3.1-8B is picking correct answers from its own parametric knowledge more reliably than from the retrieved context, and RAG is adding noise rather than useful evidence for this model.
+6. Faithfulness &amp; Hallucination
+Faithfulness measures how well a model's stated answer/explanation is supported by the source or retrieved evidence; hallucination rate is its complement. This is the sharpest divergence in the whole dataset between accuracy and answer quality.
+Model
+Config
+Benchmark
+Faithfulness (%)
+Hallucination (%)
+MedGemma-4B
+No-RAG
+MedQA
+99.67
+0.33
+MedGemma-4B
+No-RAG
+MMLU-Med
+100.00
+0.00
+MedGemma-4B
+No-RAG
+PubMedQA
+94.67
+5.33
+Llama-3.1-8B
+No-RAG
+MedQA
+52.19
+47.81
+Llama-3.1-8B
+No-RAG
+MMLU-Med
+75.38
+24.62
+Llama-3.1-8B
+No-RAG
+PubMedQA
+42.40
+57.60
+MedGemma-4B
+RAG
+MedQA
+78.48
+21.52
+MedGemma-4B
+RAG
+MMLU-Med
+52.78
+47.22
+MedGemma-4B
+RAG
+PubMedQA
+97.60
+2.40
+Llama-3.1-8B
+RAG
+MedQA
+0.30
+99.70
+Llama-3.1-8B
+RAG
+MMLU-Med
+1.50
+98.50
+Llama-3.1-8B
+RAG
+PubMedQA
+31.90
+68.10
+Table 6.1 — Faithfulness and hallucination rate, MedGemma-4B vs Meta-Llama-3.1-8B (n=333 for MedQA/MMLU-Med, n=200 for PubMedQA).
+
+Figure 6.1 — Mean faithfulness vs hallucination rate, averaged across the three benchmarks.
+Model
+Total samples
+Mean faithfulness (%)
+Mean hallucination rate (%)
+MedGemma-4B
+1,732
+85.83
+14.17
+Meta-Llama-3.1-8B
+1,732
+33.45
+66.55
+Table 6.2 — Overall faithfulness across both configurations and all benchmarks.
+6.1 Reasoning
+MedGemma-4B is consistently faithful (85.8% overall) regardless of configuration, while Llama-3.1-8B is not (33.5% overall) — despite Llama-3.1-8B posting a higher raw accuracy in Section 3. Accuracy and faithfulness are measuring different things: a model can select the statistically likely multiple-choice answer while giving an explanation poorly grounded in the source text.
+Llama-3.1-8B's faithfulness collapses almost completely under RAG on MedQA (0.30%) and MMLU-Med (1.50%) — essentially never grounding its answer in the retrieved passages on these two benchmarks, even though its accuracy on those same benchmarks only drops modestly (Table 4.1). This is a meaningful risk signal for any deployment where the explanation, not just the multiple-choice letter, matters (e.g., clinician-facing tools).
+MedGemma-4B's faithfulness is comparatively robust to RAG on PubMedQA (94.7% → 97.6%) but drops sharply on MMLU-Med under RAG (100% → 52.8%), mirroring the accuracy drop on that benchmark in Section 4 — further evidence that the retrieval corpus overlaps well with PubMedQA-style content but poorly with MMLU-Medical-style content (see Section 9).
+7. Latency
+Latency was measured per-query on Tesla T4 for several individual model runs. Two of the clearest, explicitly-labeled single-model latency profiles are reproduced below.
+Model
+Dataset
+Config
+Accuracy
+Mean latency (s/query)
+Total time (s)
+MediPhi-Instruct (~3.8B)
+MedQA-USMLE
+No-RAG
+51.8%
+2.1482
+718.05
+MediPhi-Instruct (~3.8B)
+PubMedQA
+No-RAG
+63.06%
+0.5248
+175.59
+MediPhi-Instruct (~3.8B)
+MMLU-Med
+No-RAG
+60%
+2.2508
+67.56
+Meerkat-7B-v1.0
+MedQA-USMLE
+No-RAG
+15.87%
+2.17
+725.77
+Meerkat-7B-v1.0
+MedQA-USMLE
+RAG
+17.96%
+4.98
+1676.50
+Meerkat-7B-v1.0
+PubMedQA
+No-RAG
+18.50%
+2.74
+547.64
+Meerkat-7B-v1.0
+PubMedQA
+RAG
+44.00%
+3.22
+648.05
+Meerkat-7B-v1.0
+MMLU-Medical
+No-RAG
+11.41%
+1.94
+647.13
+Meerkat-7B-v1.0
+MMLU-Medical
+RAG
+16.82%
+4.88
+1631.89
+Table 7.1 — Per-query latency, MediPhi-Instruct and Meerkat-7B-v1.0 on Tesla T4.
+RAG consistently adds latency — by 17% to 151% depending on benchmark — because the pipeline must additionally embed the query, retrieve, and process a longer context window. In the Meerkat-7B case the MMLU-Medical RAG latency more than doubles.
+All measured latencies (0.5s–5.0s per query) are within the range generally considered acceptable for interactive/point-of-care use, though RAG configurations approach the upper end of that range.
+7.1 Cross-hardware consistency (T4 vs L4)
+Aspect
+L4 results
+T4 results
+Consistency
+MediPhi – MedQA
+51.8 – 57.5%
+51.8%
+Same band (mid-50s)
+MediPhi – PubMedQA
+61%
+63.06%
+Very consistent
+MediPhi – MMLU-Med
+60%
+60%
+Perfect match
+Latency pattern
+Sub-second to ~2.5s
+0.5 – 2.3s
+Practical for interactive use
+RAG impact
+Neutral on accuracy, adds evidence
+Improves small SLMs
+Nuanced findings
+Table 7.2 — MediPhi-Instruct results are consistent across two different GPU generations (L4 and T4), supporting reproducibility of the accuracy figures.
+8. Energy &amp; Hardware Efficiency
+Energy and hardware-utilization figures were logged via NVML during the explicitly-labeled “SLM” and “LLM” runs. These are the most internally consistent efficiency figures in the source data and are used as the basis for this section (see Section 10 for a note on a duplicate/conflicting secondary energy reading that was excluded).
+
+Figure 8.1 — Mean energy consumed per query, by benchmark and configuration, SLM run vs LLM run (Tesla T4).
+Benchmark
+Config
+SLM: mean J/query
+LLM: mean J/query
+MedQA
+No-RAG
+87.08
+82.05
+MedQA
+RAG
+124.70
+116.90
+MMLU-Med
+No-RAG
+84.63
+77.14
+MMLU-Med
+RAG
+130.48
+122.05
+PubMedQA
+No-RAG
+59.13
+54.02
+PubMedQA
+RAG
+93.76
+87.18
+Table 8.1 — Mean energy per query. RAG adds roughly 40–50% more energy per query than No-RAG in both model classes.
+
+Figure 8.2 — End-of-run hardware footprint on the same Tesla T4: the SLM run used about half the peak VRAM and a small fraction of the GPU utilization of the LLM run.
+Metric
+SLM run
+LLM run
+Peak VRAM used
+5.00 / 15.0 GB (33.4%)
+9.39 / 15.0 GB (62.6%)
+Peak CUDA allocated
+4.014 GB
+7.033 GB
+GPU utilization (end of run)
+11.0%
+78.0%
+GPU power draw (end of run)
+54.04 W
+62.11 W
+System RAM used
+3.2 / 31.3 GB (11.9%)
+2.6 / 31.3 GB (10.0%)
+CPU utilization
+29.4%
+23.5%
+Table 8.2 — Hardware status snapshots at end of execution.
+8.1 Reasoning
+Per-query energy cost is very close between the SLM and LLM run in this dataset (SLM is 4–10% higher per query, not lower) — this is a genuinely counter-intuitive result given the SLM has roughly half the parameters, and is worth re-validating, since batch size, sequence length, and sampling settings were not confirmed to be identical between the two runs (see Section 10).
+Where the SLM clearly wins is peak resource footprint: roughly half the VRAM and a fraction of the GPU utilization of the LLM, which matters for concurrent/multi-tenant deployment and for running on smaller edge/on-prem GPUs, independent of the per-query energy question above.
+RAG increases energy per query by roughly 40–50% across the board — a cost that should be weighed against the accuracy/faithfulness trade-offs documented in Sections 4 and 6, which show RAG does not reliably improve either metric.
+9. Retrieval Quality
+Retrieval quality (how often the RAG pipeline actually surfaces the correct supporting passage) was only directly measurable for PubMedQA, because the MedQA and MMLU-Medical gold-answer indices in this corpus did not share matching source-ID prefixes with the retrieval index, making recall/MRR impossible to compute for those two benchmarks with the available data.
+Dataset
+Total queries
+Evaluable queries
+MRR
+Recall@1
+Recall@3
+Recall@5
+Recall@10
+Status
+MedQA
+34
+0
+N/A
+N/A
+N/A
+N/A
+N/A
+No evaluable queries
+PubMedQA
+33
+33
+1.0000
+0.6212
+0.9242
+0.9242
+0.9545
+Evaluated
+MMLU-Med
+33
+0
+N/A
+N/A
+N/A
+N/A
+N/A
+No evaluable queries
+Table 9.1 — Retrieval quality metrics (consistent for both the SLM and LLM pipelines, which shared the same retrieval index).
+This finding is important context for Section 4: PubMedQA is also the one benchmark where RAG reliably improves accuracy and faithfulness across almost every model tested. The retrieval pipeline achieves a near-perfect MRR of 1.0000 and 95.4% Recall@10 on PubMedQA, meaning the correct evidence is almost always retrieved — which plausibly explains why RAG helps there specifically, while MedQA and MMLU-Med retrieval quality could not be confirmed and both showed flat-to-negative RAG effects on accuracy.
+10. Conclusions &amp; Recommendations
+10.1 Model selection
+For medical multiple-choice accuracy alone, Llama-3.1-8B, Internist-7B, MediPhi, and MedGemma-4B are close competitors (61–66% mean accuracy); the choice among them should be driven by deployment constraints (Section 8) and faithfulness requirements (Section 6), not accuracy alone.
+If faithful, well-grounded explanations are required (e.g., any clinician-facing or auditable use case), MedGemma-4B is the stronger candidate in this dataset: comparable accuracy to Llama-3.1-8B with more than double the faithfulness score and a fraction of the hallucination rate.
+Meerkat-7B and Gemma2-9B underperformed severely enough (11–16% and ~4% mean accuracy) that this report recommends re-validating their prompt/answer-parsing setup before drawing conclusions about the underlying models' medical QA ability.
+10.2 RAG deployment
+Enable RAG selectively by benchmark/task type rather than as a blanket setting: it reliably helps PubMedQA-style evidence lookup questions and reliably adds latency and energy cost without reliable accuracy gains on MedQA/USMLE-style reasoning questions.
+Re-validate any RAG effect measured on fewer than ~200 evaluation samples — Section 5 shows the SLM RAG advantage measured at n=33 had reversed by n=333.
+If RAG is deployed with a general LLM (as opposed to a medical SLM), add a faithfulness/groundedness check — Section 6 shows Llama-3.1-8B's faithfulness under RAG can drop below 2% even while multiple-choice accuracy looks acceptable, which is a silent failure mode a simple accuracy metric would miss.
+

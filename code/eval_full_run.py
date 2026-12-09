@@ -150,7 +150,7 @@ def main(use_real_model: bool = None, max_queries: int = 50, data_dir: str = Non
     print("Step 5: Energy and carbon")
     try:
         from eval_energy_carbon import aggregate_energy_carbon
-        energy = aggregate_energy_carbon(raw, token_key="response_tokens")
+        energy = aggregate_energy_carbon(raw)
         print(f"  Total kWh: {energy['total_kwh']}; mean per query: {energy['mean_kwh_per_query']}")
     except Exception as e:
         energy = {"error": str(e)}

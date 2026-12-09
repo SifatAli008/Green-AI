@@ -1,0 +1,16 @@
+model,family,status,medqa_norag,medqa_rag,pubmedqa_norag,pubmedqa_rag,mmlu_norag,mmlu_rag,medmcqa_norag,medmcqa_rag,medquad_norag,medquad_rag,mean5_norag,mean5_rag
+Llama31_8B,llm,ok,55,42,72,72,58,59,24,26,33,7,48.4,41.2
+Mistral7B,llm,ok,40,29,49,55,58,56,33,26,23,16,40.6,36.4
+Gemma2_9B,llm,broken,0,0,17,17,0,0,0,0,0,0,,
+Qwen25_7B,llm,ok,50,46,38,45,71,73,26,23,20,8,41.0,39.0
+Llama32_3B,llm,ok,47,37,65,65,55,47,24,24,29,4,44.0,35.4
+Internist7B,slm,ok,46,24,59,63,67,60,25,34,25,19,44.4,40.0
+MediPhi,slm,ok,45,24,62,64,74,64,23,18,16,8,44.0,35.6
+MedGemma4B,slm,ok,44,41,66,70,66,60,41,27,17,4,46.8,40.4
+MedGemma15_4B,slm,failed,,,,,,,,,,
+Meerkat7B,slm,ok,9,23,17,17,16,13,35,26,22,9,19.8,17.6
+Meerkat8B,slm,ok,8,13,19,18,45,45,31,32,18,18,24.2,25.2
+BioMistral7B,slm,ok,29,26,46,50,57,48,23,24,25,15,36.0,32.6
+OpenBioLLM8B,slm,ok,37,41,46,47,58,63,36,39,6,6,36.6,39.2
+AloeBeta7B,slm,ok,11,17,38,60,23,41,48,35,32,24,30.4,35.4
+Med42v2_8B,slm,ok,63,52,66,74,62,69,22,24,26,10,47.8,45.8

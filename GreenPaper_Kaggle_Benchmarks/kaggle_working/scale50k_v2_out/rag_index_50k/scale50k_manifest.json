@@ -1,0 +1,58 @@
+{
+  "total_documents": 50000,
+  "total_chunks": 82431,
+  "faiss_ntotal": 82431,
+  "embed_model": "BAAI/bge-large-en-v1.5",
+  "dim": 1024,
+  "index_type": "IndexHNSWFlat(M=32, efSearch=64)",
+  "max_chunks_per_doc": 6,
+  "stratum_docs": {
+    "A": 25000,
+    "B": 10000,
+    "C": 7500,
+    "D": 5000,
+    "E": 2500
+  },
+  "stratum_chunks": {
+    "A": 25117,
+    "B": 40300,
+    "C": 7500,
+    "D": 6987,
+    "E": 2527
+  },
+  "source_provenance": {
+    "D:MedQuad-NIH": 5000,
+    "B:epfl-llm/guidelines:cco": 87,
+    "B:epfl-llm/guidelines:cdc": 616,
+    "B:epfl-llm/guidelines:cma": 424,
+    "B:epfl-llm/guidelines:icrc": 49,
+    "B:epfl-llm/guidelines:nice": 1655,
+    "B:epfl-llm/guidelines:pubmed": 1563,
+    "B:epfl-llm/guidelines:spor": 216,
+    "B:epfl-llm/guidelines:who": 191,
+    "B:epfl-llm/guidelines:wikidoc": 5199,
+    "C:MedRAG/textbooks": 7500,
+    "E:PubMedAbstractsSubset-Pharmacology": 2500,
+    "A:PubMedAbstractsSubset": 25000
+  },
+  "discarded_8gram_leaks": {
+    "A": 0,
+    "B": 102,
+    "C": 2,
+    "D": 1,
+    "E": 0
+  },
+  "guard_counts": {
+    "pubmedqa_pubids": 273518,
+    "medqa": 1272,
+    "medmcqa": 4183,
+    "careqa": 5621,
+    "medbullets": 308,
+    "mmlu_med": 1089,
+    "total_test_8grams": 194831
+  },
+  "embed_and_index_time_s": 1592.91,
+  "total_wall_time_s": 1725.56,
+  "cpu_search_ms_per_query": 0.128,
+  "queries_per_sec": 7819.9
+}

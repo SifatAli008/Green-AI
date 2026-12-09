@@ -1,57 +1,63 @@
 \section{Discussion}
 \label{discussion}
 
-This section interprets the results (Section~\ref{results}) in relation to the three research questions, discusses implications for deployment, and outlines study limitations.
+This section interprets the five-model benchmark results (Section~\ref{results}) in relation to the research questions, deployment implications, and study limitations.
 
 \subsection{Addressing Research Question 1: Efficiency Quality Trade off}
 
-\textbf{Open benchmarks as primary quality evidence.}
-On the open benchmarks (Table~\ref{tab:answer-quality}, $n{=}9{,}090$ per configuration), RAG effects were mixed: MMLU-Med improved for the LLM (+18.5\%; 0.421$\rightarrow$0.499), whereas PubMedQA label accuracy decreased for both models ($-$4.2\% SLM, $-$5.5\% LLM). Section~\ref{results:error-analysis} analyzes plausible causes, including corpus--benchmark mismatch and response-format effects. A supplementary three-query token F1 exemplar ($n{=}3$) is reported only in the limitations below and must not be interpreted as primary quality evidence.
+\textbf{Accuracy.}
+Among the five models, Llama-3.1-8B posts the highest mean No-Retrieval accuracy (65.9\%), with medical SLMs clustering tightly at 61--63\% (Table~\ref{tab:answer-quality}).
+Parameter count alone does not decide ranking once models reach $\sim$4B+ with competent instruction tuning.
+Medical SLMs lead on MMLU-Medical (MediPhi 72.4\%; Internist-7B 66.1\%), while Mistral-7B is weakest on mean No-Retrieval accuracy but gains the most from PubMedQA Retrieval ($+$19.0\,pp).
 
-\textbf{Infrastructure and energy.}
-Under Context~A and Context~B, the SLM required substantially less VRAM, lower single-query latency, and lower NVML-measured energy than the LLM (Tables~\ref{tab:eie-infrastructure} and~\ref{tab:energy-carbon}). RAG added less than 2\% mean GPU energy relative to NoRAG within each model class.
+\textbf{Retrieval is task-specific.}
+Retrieval reliably improves PubMedQA for every model, but is flat-to-negative on MedQA and unstable on MMLU-Med (Section~\ref{results:rag}).
+Sample-size sweeps further show that small-$n$ pilots can overstate Retrieval benefits for the SLM study line, whereas Llama-3.1-8B No-Retrieval leads at every tested scale (Section~\ref{results:sample-size}).
 
-RQ1 is therefore \textbf{partially answered}: SLM+RAG demonstrates lower measured resource use on T4 GPUs with comparable automated faithfulness scores; however, open benchmark quality gains are inconsistent, and the three query token-F1 result is illustrative only.
+\textbf{Infrastructure.}
+On Tesla T4 hardware, the SLM run uses roughly half the peak VRAM and a small fraction of GPU utilization relative to the LLM run (Table~\ref{tab:eie-infrastructure}), while mean Joules/query remain close between classes (Table~\ref{tab:energy-carbon}).
+RQ1 is therefore \textbf{partially answered}: medical SLMs achieve competitive benchmark accuracy with a substantially smaller peak footprint; Retrieval helps only on evidence-aligned tasks such as PubMedQA.
 
 \subsection{Addressing Research Question 2: Hallucination Prevention}
 
-Automated faithfulness scores (Table~\ref{tab:answer-quality}) average 47.2\% for SLM+RAG and 47.8\% for LLM+RAG, both within the partial support rubric band (40--55). Because NoRAG faithfulness scoring was not completed, a quantitative RAG-vs.-NoRAG grounding comparison is \textbf{not reported}. LLM as judge RAG vs.NoRAG deltas were negligible in effect size (Figure~\ref{fig:llm-judge-scores}).
-
-The Phase~4 claim verifier (supported/contradicted \\ /unsupported) is implemented as a design component, but end-to-end blocking rates were not measured. RQ2 is therefore \textbf{partially answered}, addressing only the absolute RAG faithfulness levels. Broader safety conclusions require NoRAG baselines, claim verifier benchmarks, and Phase~5 clinician review.
+Faithfulness diverges sharply from accuracy (Section~\ref{results:faithfulness}).
+MedGemma-4B retains high mean faithfulness (85.8\%), whereas Llama-3.1-8B averages 33.5\% and collapses under Retrieval on MedQA (0.30\%) and MMLU-Med (1.50\%) despite competitive multiple-choice accuracy.
+PubMedQA is the clearest case where Retrieval improves both accuracy and faithfulness for MedGemma-4B (94.7\%$\rightarrow$97.6\% faithfulness).
+RQ2 is \textbf{partially answered}: retrieval can improve grounding when corpus and task align, but Retrieval without a faithfulness check can silently fail for general LLMs.
+End-to-end claim-verifier blocking rates remain Phase~5 work.
 
 \subsection{Addressing Research Question 3: Privacy, Sustainability, and Compliance}
 
-The system processes queries locally without cloud APIs; audit logging and PHI-minimizing design are intended to support HIPAA/GDPR \emph{readiness}, though formal compliance is not certified and no real-world clinical safety or effectiveness results are presented. EIE reporting keeps these operational metrics separate from the clinical results tables (Section~\ref{results:eie}).
-
-\textbf{Routing.}
-The router is rule based. Perfect agreement on the 240 query definition set is reported only as an \textbf{implementation consistency check} (Appendix~\ref{app:routing-consistency}), not as routing accuracy or held-out validation. The primary behavioral evidence is provided by the Q1--Q12 split (68\% routed to the SLM, 24\% to the LLM, and $\approx$8\% to a fallback defaulting to the LLM), along with end to end latency under concurrent load.
-
-GPU memory under concurrent load remained stable, with a peak of 14.28--14.37\,GB (Table~\ref{tab:eie-infrastructure}). Scaling from 5 to 10 users increased latency by approximately 2.24$\times$.
+The architecture supports on-premise inference, local retrieval, and audit logging without cloud APIs, aligning with HIPAA/GDPR \emph{readiness} design principles without claiming certification.
+EIE reporting keeps energy and footprint metrics separate from accuracy tables (Section~\ref{results:eie}).
+Rule-based routing consistency is reported only as an implementation check (Appendix~\ref{app:routing-consistency}).
+RQ3 is \textbf{partially answered} within the technical scope of this evaluation; clinician validation and formal compliance remain planned.
 
 \subsection{Implications for Clinical AI Deployment}
 
-These results indicate that resource-constrained sites may consider SLM+RAG deployments due to their 4\,GB footprint and lower NVML measured energy use, while privacy sensitive institutions may benefit from on premise processing. For sustainability reporting, measured kWh should serve as the primary, grid independent metric, with derived carbon figures reported alongside the stated $\gamma_{\mathrm{grid}}$ value. Regulatory deployment pathways still require Phase~5 clinician validation. Automated scores alone do not constitute clinical approval, and this manuscript does not claim safety for validated bedside deployment.
+For multiple-choice accuracy alone, Llama-3.1-8B, Internist-7B, MediPhi, and MedGemma-4B are close competitors; selection should weigh faithfulness and peak VRAM.
+When grounded explanations matter, MedGemma-4B is the stronger candidate in this dataset.
+Enable Retrieval for PubMedQA-style evidence lookup; do not enable Retrieval by default for MedQA/USMLE-style reasoning or broad MMLU-Medical questions without re-validating retrieval coverage.
+Automated scores alone do not constitute clinical approval.
 
 \subsection{Comparison with Prior Work}
 
-This study contributes SLM--LLM comparisons under hybrid retrieval, NVML-based energy measurement, and an explicit EIE decomposition, alongside a mixed pattern of open-benchmark outcomes. Prior RAG work has often emphasized accuracy alone, without joint infrastructure and cost reporting~\cite{yang2025rag,ren2024reconciling}.
+This study contributes a five-model SLM--LLM comparison under shared Retrieval settings, sample-size sensitivity analysis, faithfulness--accuracy divergence reporting, and NVML-based footprint measurement.
+Prior medical Retrieval work has often emphasized accuracy alone without joint infrastructure and faithfulness reporting~\cite{yang2025rag,ren2024reconciling}.
 
-\subsection{Retrieval-Augmented Generation: Common Failure Modes and Mitigations}
+\subsection{retrieval: Common Failure Modes and Mitigations}
 
-Strong gold-subset retrieval performance (Recall@3 $=0.891$, MRR $=0.967$) did not consistently translate into improved downstream benchmark accuracy. This outcome is consistent with retrieval noise and task format effects, such as the mismatch between PubMedQA's terse label accuracy and the models' more verbose generations. Potential mitigations include curated corpora, hybrid retrieval, faithfulness scoring, and the planned claim verification pipeline.
+Strong PubMedQA retrieval (MRR\,$=$\,1.000, Recall@10\,$=$\,0.955) did not transfer to MedQA/MMLU-Med, where gold index alignment was unavailable and Retrieval accuracy deltas were negative.
+Mitigations include task-conditioned Retrieval enablement, corpus expansion for vignette-style questions, faithfulness scoring alongside accuracy, and the planned claim-verification pipeline.
 
 \subsection{Limitations and Future Work}
 
-\textbf{Two evaluation contexts for F1 and accuracy.} The distinction between the curated set ($n{=}3$) and the open benchmarks ($n{=}9{,}090$) must remain explicit throughout, as the two are not directly comparable. The three query token-F1 experiment (SLM+RAG 0.6101 vs.\ LLM+RAG 0.4548 vs.\ hybrid 0.5667 under Context~B) is illustrative only and should not support strong quality conclusions; readers should note the $n{=}3$ warning if token F1 is displayed.
+\textbf{Corpus scope.} The 115-document / 556-chunk corpus spans six domains but does not cover all of clinical medicine.
 
-\textbf{Clinical validation.} Clinical validation by practicing physicians (Phase~5) is planned as follow up work; this manuscript does not present real world clinical safety or effectiveness results.
+\textbf{Sample-size dependence.} SLM Retrieval/No-Retrieval conclusions shift with evaluation scale; small pilots are unreliable for deployment decisions.
 
-\textbf{Automated judges.} Qwen2.5-7B-Instruct is used to score faithfulness and clinical quality; these scores serve as within-run proxies and do not constitute clinician validation.
+\textbf{Clinical validation.} Phase~5 clinician review is planned; this manuscript does not present real-world clinical safety or effectiveness results.
 
-\textbf{Faithfulness and Phase~4.} NoRAG faithfulness evaluation remains pending, and claim-verifier blocking rates have not yet been quantified.
+\textbf{Routing.} Held-out routing evaluation and learned routers are out of scope for the current rule-based design.
 
-\textbf{Routing generalization.} Held out routing evaluation and learned routers fall outside the scope of the current rule-based design.
-
-\textbf{Corpus scope.} The corpus of 115 documents and 556 chunks spans six clinical domains but does not cover the full breadth of clinical medicine.
-
-Future work will include Phase~5 clinician review, completion of the NoRAG faithfulness evaluation, expanded benchmark coverage, corpus updates, and prospective deployment studies.
+Future work includes Phase~5 clinician review, claim-verifier benchmarks, expanded corpus coverage, and prospective deployment studies.

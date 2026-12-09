@@ -1,0 +1,27 @@
+{
+  "input_chunks": 76878,
+  "cleaned_chunks": 76807,
+  "excluded_chunks": 71,
+  "reason_counts": {
+    "too_short_after_clean": 22,
+    "pure_boilerplate": 5,
+    "broken_text": 25,
+    "near_duplicate": 19
+  },
+  "stratum_before": {
+    "D": 6850,
+    "B": 17921,
+    "C": 8995,
+    "A": 38821,
+    "E": 4291
+  },
+  "stratum_after": {
+    "D": 6829,
+    "B": 17900,
+    "C": 8966,
+    "A": 38821,
+    "E": 4291
+  },
+  "reduction_pct": 0.09,
+  "near_dup_candidates": 667825
+}

@@ -1,0 +1,42 @@
+{
+  "model_short": "Meerkat7B",
+  "model_id": "dmis-lab/meerkat-7b-v1.0",
+  "results": {
+    "medqa_norag": {
+      "n_items": 334,
+      "accuracy": 0.1587,
+      "mean_latency_s": 2.1715,
+      "total_time_s": 725.77
+    },
+    "medqa_rag": {
+      "n_items": 334,
+      "accuracy": 0.1796,
+      "mean_latency_s": 4.9793,
+      "total_time_s": 1676.5
+    },
+    "pubmedqa_norag": {
+      "n_items": 200,
+      "accuracy": 0.185,
+      "mean_latency_s": 2.7361,
+      "total_time_s": 547.64
+    },
+    "pubmedqa_rag": {
+      "n_items": 200,
+      "accuracy": 0.44,
+      "mean_latency_s": 3.2162,
+      "total_time_s": 648.05
+    },
+    "mmlu_med_norag": {
+      "n_items": 333,
+      "accuracy": 0.1141,
+      "mean_latency_s": 1.9423,
+      "total_time_s": 647.13
+    },
+    "mmlu_med_rag": {
+      "n_items": 333,
+      "accuracy": 0.1682,
+      "mean_latency_s": 4.8758,
+      "total_time_s": 1631.89
+    }
+  }
+}

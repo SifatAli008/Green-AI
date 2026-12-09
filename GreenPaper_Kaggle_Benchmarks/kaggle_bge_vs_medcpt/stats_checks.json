@@ -1,0 +1,417 @@
+{
+  "experiment1_holm": [
+    {
+      "region": "PubMed",
+      "metric": "recall@3",
+      "delta": 0.00573232832399983,
+      "ci_low": -0.03883359124499071,
+      "ci_high": 0.052346687525685415,
+      "p": 0.78,
+      "p_holm": 1.0,
+      "rank": 19
+    },
+    {
+      "region": "PubMed",
+      "metric": "hit@3",
+      "delta": 0.007194244604316547,
+      "ci_low": -0.050359712230215826,
+      "ci_high": 0.07194244604316546,
+      "p": 0.93,
+      "p_holm": 1.0,
+      "rank": 23
+    },
+    {
+      "region": "PubMed",
+      "metric": "mrr@3",
+      "delta": 0.07553956834532374,
+      "ci_low": 0.013189448441247012,
+      "ci_high": 0.14028776978417265,
+      "p": 0.016,
+      "p_holm": 0.304,
+      "rank": 6
+    },
+    {
+      "region": "PubMed",
+      "metric": "ndcg@3",
+      "delta": 0.05704186725828775,
+      "ci_low": 0.0021600637479741863,
+      "ci_high": 0.10985809840087994,
+      "p": 0.042,
+      "p_holm": 0.6,
+      "rank": 11
+    },
+    {
+      "region": "Clinical Guidelines",
+      "metric": "recall@3",
+      "delta": -0.07571284866605493,
+      "ci_low": -0.12591573880952836,
+      "ci_high": -0.030480982020758326,
+      "p": 0.002,
+      "p_holm": 0.046,
+      "rank": 2
+    },
+    {
+      "region": "Clinical Guidelines",
+      "metric": "hit@3",
+      "delta": -0.0872093023255814,
+      "ci_low": -0.14549418604651163,
+      "ci_high": -0.028924418604651295,
+      "p": 0.004,
+      "p_holm": 0.084,
+      "rank": 4
+    },
+    {
+      "region": "Clinical Guidelines",
+      "metric": "mrr@3",
+      "delta": -0.07655038759689924,
+      "ci_low": -0.1289001937984496,
+      "ci_high": -0.025169573643410867,
+      "p": 0.002,
+      "p_holm": 0.046,
+      "rank": 3
+    },
+    {
+      "region": "Clinical Guidelines",
+      "metric": "ndcg@3",
+      "delta": -0.0794467449619545,
+      "ci_low": -0.12737335241807307,
+      "ci_high": -0.03583229797229519,
+      "p": 0.0,
+      "p_holm": 0.0,
+      "rank": 1
+    },
+    {
+      "region": "Medical Textbooks",
+      "metric": "recall@3",
+      "delta": -0.0018937298031047435,
+      "ci_low": -0.061868173165104096,
+      "ci_high": 0.056513414017530655,
+      "p": 0.908,
+      "p_holm": 1.0,
+      "rank": 22
+    },
+    {
+      "region": "Medical Textbooks",
+      "metric": "hit@3",
+      "delta": -0.007462686567164179,
+      "ci_low": -0.08955223880597014,
+      "ci_high": 0.06716417910447761,
+      "p": 0.93,
+      "p_holm": 1.0,
+      "rank": 24
+    },
+    {
+      "region": "Medical Textbooks",
+      "metric": "mrr@3",
+      "delta": -0.007462686567164171,
+      "ci_low": -0.08336442786069652,
+      "ci_high": 0.06716417910447761,
+      "p": 0.876,
+      "p_holm": 1.0,
+      "rank": 21
+    },
+    {
+      "region": "Medical Textbooks",
+      "metric": "ndcg@3",
+      "delta": -0.008754912770918959,
+      "ci_low": -0.06987153320359796,
+      "ci_high": 0.0566783154017905,
+      "p": 0.768,
+      "p_holm": 1.0,
+      "rank": 18
+    },
+    {
+      "region": "NIH Health Information",
+      "metric": "recall@3",
+      "delta": -0.005524535857169399,
+      "ci_low": -0.03550331543636908,
+      "ci_high": 0.026056002737820168,
+      "p": 0.656,
+      "p_holm": 1.0,
+      "rank": 16
+    },
+    {
+      "region": "NIH Health Information",
+      "metric": "hit@3",
+      "delta": -0.019553072625698324,
+      "ci_low": -0.05865921787709497,
+      "ci_high": 0.01675977653631285,
+      "p": 0.298,
+      "p_holm": 1.0,
+      "rank": 14
+    },
+    {
+      "region": "NIH Health Information",
+      "metric": "mrr@3",
+      "delta": -0.046554934823091254,
+      "ci_low": -0.08242551210428306,
+      "ci_high": -0.009776536312849162,
+      "p": 0.014,
+      "p_holm": 0.28,
+      "rank": 5
+    },
+    {
+      "region": "NIH Health Information",
+      "metric": "ndcg@3",
+      "delta": -0.037115046094199584,
+      "ci_low": -0.07244851147979597,
+      "ci_high": -0.0031627425345833893,
+      "p": 0.03,
+      "p_holm": 0.51,
+      "rank": 8
+    },
+    {
+      "region": "PubMed Pharmacology",
+      "metric": "recall@3",
+      "delta": -0.010095385027625858,
+      "ci_low": -0.07550326333193445,
+      "ci_high": 0.05636951794511445,
+      "p": 0.792,
+      "p_holm": 1.0,
+      "rank": 20
+    },
+    {
+      "region": "PubMed Pharmacology",
+      "metric": "hit@3",
+      "delta": -0.04225352112676056,
+      "ci_low": -0.11267605633802817,
+      "ci_high": 0.028169014084507043,
+      "p": 0.35,
+      "p_holm": 1.0,
+      "rank": 15
+    },
+    {
+      "region": "PubMed Pharmacology",
+      "metric": "mrr@3",
+      "delta": -0.04929577464788732,
+      "ci_low": -0.11502347417840375,
+      "ci_high": 0.018779342723004695,
+      "p": 0.17,
+      "p_holm": 1.0,
+      "rank": 13
+    },
+    {
+      "region": "PubMed Pharmacology",
+      "metric": "ndcg@3",
+      "delta": -0.011438489049818057,
+      "ci_low": -0.07941724697710191,
+      "ci_high": 0.05835341554502705,
+      "p": 0.756,
+      "p_holm": 1.0,
+      "rank": 17
+    },
+    {
+      "region": "ALL(pooled)",
+      "metric": "recall@3",
+      "delta": -0.017361707438180305,
+      "ci_low": -0.03801785715790029,
+      "ci_high": 0.0021272986979333354,
+      "p": 0.086,
+      "p_holm": 1.0,
+      "rank": 12
+    },
+    {
+      "region": "ALL(pooled)",
+      "metric": "hit@3",
+      "delta": -0.028604118993135013,
+      "ci_low": -0.05377574370709382,
+      "ci_high": -0.005720823798627002,
+      "p": 0.024,
+      "p_holm": 0.432,
+      "rank": 7
+    },
+    {
+      "region": "ALL(pooled)",
+      "metric": "mrr@3",
+      "delta": -0.027269260106788713,
+      "ci_low": -0.05188310450038138,
+      "ci_high": -0.002288329519450801,
+      "p": 0.03,
+      "p_holm": 0.51,
+      "rank": 9
+    },
+    {
+      "region": "ALL(pooled)",
+      "metric": "ndcg@3",
+      "delta": -0.02403718320379617,
+      "ci_low": -0.04635205043047809,
+      "ci_high": -0.0014137334858891483,
+      "p": 0.04,
+      "p_holm": 0.6,
+      "rank": 10
+    }
+  ],
+  "cluster_bootstrap": {
+    "cfgB_minus_bm25_ndcg@3": {
+      "naive_delta": -0.018668205011107858,
+      "cluster_ci_low": -0.03525922034486287,
+      "cluster_ci_high": -0.0017852453761170541,
+      "p_cluster": 0.034,
+      "p_naive_pair_bootstrap": 0.022
+    },
+    "cfgB_minus_bm25_ndcg@10": {
+      "naive_delta": -0.017462778830792534,
+      "cluster_ci_low": -0.03181461813161267,
+      "cluster_ci_high": -0.002626382299324086,
+      "p_cluster": 0.026,
+      "p_naive_pair_bootstrap": 0.008
+    },
+    "cfgB_minus_bm25_mrr@3": {
+      "naive_delta": -0.011823035850495805,
+      "cluster_ci_low": -0.027556137153323362,
+      "cluster_ci_high": 0.003981890240886404,
+      "p_cluster": 0.145,
+      "p_naive_pair_bootstrap": 0.134
+    },
+    "cfgB_minus_bm25_mrr@10": {
+      "naive_delta": -0.011649595001997746,
+      "cluster_ci_low": -0.026865384565750525,
+      "cluster_ci_high": 0.0028969709405656193,
+      "p_cluster": 0.111,
+      "p_naive_pair_bootstrap": 0.122
+    },
+    "cfgB_minus_bm25_recall@3": {
+      "naive_delta": -0.018849705823345848,
+      "cluster_ci_low": -0.03490996317365288,
+      "cluster_ci_high": -0.0023023313482200916,
+      "p_cluster": 0.026,
+      "p_naive_pair_bootstrap": 0.018
+    },
+    "cfgB_minus_bm25_recall@10": {
+      "naive_delta": -0.012732615535582551,
+      "cluster_ci_low": -0.027500145472588066,
+      "cluster_ci_high": 0.002401503872396026,
+      "p_cluster": 0.099,
+      "p_naive_pair_bootstrap": 0.082
+    },
+    "cfgB_minus_cfgA_ndcg@3": {
+      "naive_delta": 0.047248294355743556,
+      "cluster_ci_low": 0.03073867228685994,
+      "cluster_ci_high": 0.06454981805310996,
+      "p_cluster": 0.0,
+      "p_naive_pair_bootstrap": null
+    },
+    "cfgB_minus_cfgA_ndcg@10": {
+      "naive_delta": 0.05789339756644436,
+      "cluster_ci_low": 0.042957276736172265,
+      "cluster_ci_high": 0.07301517267059257,
+      "p_cluster": 0.0,
+      "p_naive_pair_bootstrap": null
+    },
+    "cfgB_minus_cfgA_mrr@3": {
+      "naive_delta": 0.04233409610983982,
+      "cluster_ci_low": 0.02535620440074659,
+      "cluster_ci_high": 0.06000437636761491,
+      "p_cluster": 0.0,
+      "p_naive_pair_bootstrap": null
+    },
+    "cfgB_minus_cfgA_mrr@10": {
+      "naive_delta": 0.04059469325487632,
+      "cluster_ci_low": 0.024436429048830095,
+      "cluster_ci_high": 0.05760045042022623,
+      "p_cluster": 0.0,
+      "p_naive_pair_bootstrap": null
+    },
+    "cfgB_minus_cfgA_recall@3": {
+      "naive_delta": 0.04137520706231357,
+      "cluster_ci_low": 0.02483861859157087,
+      "cluster_ci_high": 0.05841856594045243,
+      "p_cluster": 0.0,
+      "p_naive_pair_bootstrap": null
+    },
+    "cfgB_minus_cfgA_recall@10": {
+      "naive_delta": 0.05477072051534127,
+      "cluster_ci_low": 0.0394828746407726,
+      "cluster_ci_high": 0.07131587999575938,
+      "p_cluster": 0.0,
+      "p_naive_pair_bootstrap": null
+    },
+    "cfgC_minus_cfgB_ndcg@3": {
+      "naive_delta": -0.03563074175783859,
+      "cluster_ci_low": -0.0484730348445097,
+      "cluster_ci_high": -0.023265024069110046,
+      "p_cluster": 0.0,
+      "p_naive_pair_bootstrap": 0.0
+    },
+    "cfgC_minus_cfgB_ndcg@10": {
+      "naive_delta": -0.037726873694015,
+      "cluster_ci_low": -0.048033784765719185,
+      "cluster_ci_high": -0.027782047604700523,
+      "p_cluster": 0.0,
+      "p_naive_pair_bootstrap": 0.0
+    },
+    "cfgC_minus_cfgB_mrr@3": {
+      "naive_delta": -0.030320366132723115,
+      "cluster_ci_low": -0.04356467219097577,
+      "cluster_ci_high": -0.017299877128362215,
+      "p_cluster": 0.0,
+      "p_naive_pair_bootstrap": 0.0
+    },
+    "cfgC_minus_cfgB_mrr@10": {
+      "naive_delta": -0.028163706367367695,
+      "cluster_ci_low": -0.040461894836199684,
+      "cluster_ci_high": -0.016211733867157792,
+      "p_cluster": 0.0,
+      "p_naive_pair_bootstrap": 0.0
+    },
+    "cfgC_minus_cfgB_recall@3": {
+      "naive_delta": -0.02948872326276167,
+      "cluster_ci_low": -0.04290033439105722,
+      "cluster_ci_high": -0.01665313590465991,
+      "p_cluster": 0.0,
+      "p_naive_pair_bootstrap": 0.0
+    },
+    "cfgC_minus_cfgB_recall@10": {
+      "naive_delta": -0.02981061289018873,
+      "cluster_ci_low": -0.04067867383122543,
+      "cluster_ci_high": -0.018815662385639195,
+      "p_cluster": 0.0,
+      "p_naive_pair_bootstrap": 0.0
+    },
+    "cfgD_minus_cfgC_ndcg@3": {
+      "naive_delta": 0.009410656792180467,
+      "cluster_ci_low": -0.0012595709755737455,
+      "cluster_ci_high": 0.01996230853477458,
+      "p_cluster": 0.087,
+      "p_naive_pair_bootstrap": 0.094
+    },
+    "cfgD_minus_cfgC_ndcg@10": {
+      "naive_delta": 0.01034640643468871,
+      "cluster_ci_low": 0.0024904412629157546,
+      "cluster_ci_high": 0.01812448848423764,
+      "p_cluster": 0.008,
+      "p_naive_pair_bootstrap": 0.028
+    },
+    "cfgD_minus_cfgC_mrr@3": {
+      "naive_delta": 0.006292906178489704,
+      "cluster_ci_low": -0.005282374470562523,
+      "cluster_ci_high": 0.017279853736726025,
+      "p_cluster": 0.269,
+      "p_naive_pair_bootstrap": 0.268
+    },
+    "cfgD_minus_cfgC_mrr@10": {
+      "naive_delta": 0.005072917801750755,
+      "cluster_ci_low": -0.005280358633472584,
+      "cluster_ci_high": 0.015128012646050614,
+      "p_cluster": 0.326,
+      "p_naive_pair_bootstrap": 0.332
+    },
+    "cfgD_minus_cfgC_recall@3": {
+      "naive_delta": 0.002400525584557546,
+      "cluster_ci_low": -0.008186081519296815,
+      "cluster_ci_high": 0.012971965120664014,
+      "p_cluster": 0.632,
+      "p_naive_pair_bootstrap": 0.642
+    },
+    "cfgD_minus_cfgC_recall@10": {
+      "naive_delta": 0.003977848072535296,
+      "cluster_ci_low": -0.0059006310760737896,
+      "cluster_ci_high": 0.013256372542888858,
+      "p_cluster": 0.434,
+      "p_naive_pair_bootstrap": 0.452
+    }
+  },
+  "n_boot": 2000,
+  "n_clusters": 377,
+  "n_pairs": 874
+}

@@ -19,7 +19,7 @@ import json
 import os
 import re
 import sys
-from typing import Any, Dict, Iterator, List, Optional, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Set, Tuple
 
 _MANIFEST_PATH = os.path.join(os.path.dirname(__file__), "paper_corpus_manifest.json")
 
@@ -190,16 +190,23 @@ def _excluded_pubmedqa_pmids() -> Set[str]:
     from datasets import load_dataset
 
     excluded: Set[str] = set()
-    for config in ("pqa_labeled", "pqa_artificial", "pqa_unlabeled"):
-        try:
-            dset = load_dataset("pubmed_qa", config)
+    # Prefer namespaced hub id (datasets>=3 / hub URI rules); fall back to legacy name.
+    repo_candidates = ("qiaojin/PubMedQA", "pubmed_qa")
+    for repo in repo_candidates:
+        loaded_any = False
+        for config in ("pqa_labeled", "pqa_artificial", "pqa_unlabeled"):
+            try:
+                dset = load_dataset(repo, config)
+            except Exception:
+                continue
+            loaded_any = True
             for split in dset.keys():
                 for row in dset[split]:
                     pid = str(row.get("pubid", row.get("id", ""))).strip()
                     if pid:
                         excluded.add(pid)
-        except Exception:
-            pass
+        if loaded_any:
+            break
     return excluded
 
 

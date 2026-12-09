@@ -1,0 +1,544 @@
+\documentclass[11pt]{article}
+
+% Change "review" to "final" for camera-ready; "preprint" for non-anonymous.
+\usepackage[review]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{longtable}
+\graphicspath{{figures/}}
+% Rectangular question box for the appendix (single-column width).
+\newcommand{\qbox}[1]{%
+\noindent\fbox{%
+\begin{minipage}{0.96\textwidth}
+\small #1
+\end{minipage}}%
+\par\medskip}
+
+\title{Retrieval vs No-Retrieval for General and Medical Models\\
+under One Biomedical Corpus}
+
+\author{
+  Anonymous Authors
+}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Clinical and biomedical question answering remains challenging because of unsupported generations, outdated parametric knowledge, and the cost of hosting models on one GPU. We compare two general-purpose models (Llama 3.1 8B and Mistral 7B) and three medically tuned models (Internist 7B, MediPhi, and MedGemma 4B). All five are 4-bit quantized and sit between about 4B and 8B parameters. Each model is run with and without retrieval on one fixed biomedical corpus. Retrieval uses one setup only: dense MiniLM plus BM25, fused to the top $k{=}3$ passages. Retrieval improves PubMedQA, whose source abstracts are in the index, and is flat or negative on MedQA and MMLU Medical, which do not share that overlap. We do not change index coverage, so this describes one index rather than a test of alignment. On the two models scored by an automatic judge, higher accuracy does not imply higher faithfulness. The medical models stay close in accuracy and use less peak memory, while retrieval adds latency and energy.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:introduction}
+
+Clinical and biomedical question answering needs evidence a model can point to. Retrieval from a document collection can supply that evidence, and it can also distract the model when the retrieved text does not answer the question~\cite{lewis-etal-2020-rag,xiong-etal-2024-mirage,yang2025rag}. General-purpose models and medically tuned models in the 4B to 8B range both remain open to unsupported answers when the evidence is missing or ignored~\cite{singhal2025toward,jin-etal-2021-medqa,ji-etal-2023-hallucination}. Matched comparisons of those two groups under retrieval on and off are still uncommon.
+
+We run five open-weight 4-bit models on one fixed biomedical corpus and three medical QA benchmarks. Each model is scored under No-Retrieval and under Retrieval with the top $k{=}3$ passages from one hybrid index. We record answer accuracy, an automatic faithfulness score, retrieval hits, latency, peak memory, and energy. The study is a diagnostic comparison, not a claim of clinical readiness. We ask whether medically tuned models stay close to general models under the same protocol, whether retrieval raises accuracy and faithfulness, and what latency and energy retrieval adds.\\
+Our contributions are:\\
+1. A controlled comparison of two general models and three medical models under matched No-Retrieval and Retrieval, on one fixed corpus and three QA benchmarks.\\
+2. A joint report of accuracy and automatic faithfulness, showing that a PubMedQA gain on this index does not imply better grounding.\\
+3. Measured peak memory, interactive latency, and energy for the same runs, including the extra cost of retrieval.
+
+\section{Related Work}
+\label{sec:related}
+
+Medical question answering is usually scored on MedQA, PubMedQA, and MMLU Medical~\cite{jin-etal-2021-medqa,jin-etal-2019-pubmedqa,hendrycks2021mmlu}. Large medical models such as Med-PaLM, PMC-LLaMA, MedAlpaca, and Meditron report strong exam accuracy~\cite{singhal2025toward,wu2023pmc,han2023medalpaca,chen2023meditron}. Smaller medical models, including Internist, MediPhi, and MedGemma, target the same tasks at about 4B to 7B~\cite{griot2024internist,corbeil2025mediphi,sellergren2025medgemma}. Llama 3.1 and Mistral are the usual general baselines~\cite{grattafiori2024llama3,jiang2023mistral}. Those papers rarely score a general model and a medical model with retrieval on and off under the same prompts.
+
+Retrieval-augmented generation conditions the answer on retrieved passages~\cite{lewis-etal-2020-rag,asai2024selfrag}. Medical RAG studies show that the corpus, the retriever, and the benchmark all change the score~\cite{xiong-etal-2024-mirage,amugongo2025retrieval,yang2025rag}. A gain on literature questions can come from abstracts that are already in the index. Matched No-Retrieval versus Retrieval on one fixed clinical store is still uncommon.
+
+Faithfulness and energy are usually reported apart from accuracy~\cite{ji-etal-2023-hallucination,dauner2025ai}. This paper uses plain-text chunks only. Appendix~\ref{app:related} lists the same themes.
+
+\section{Experiment}
+\label{sec:method}
+Figure~\ref{fig:fivephase} shows the workflow. Table~\ref{tab:corpus} summarizes the compact biomedical corpus and the hybrid retrieval setup used for all Retrieval runs.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{Tier.pdf}
+\caption{Evaluation workflow for this study: one biomedical corpus, five 4-bit models, No-Retrieval versus Retrieval at $k{=}3$, and the scores we report. The clinical-validation stage drawn on the right is future work. These runs do not show that the system is safe for patient use.}
+\label{fig:fivephase}
+\end{figure*}
+
+\subsection{Experiment Setup}
+\textbf{Corpus construction.} We build a compact biomedical document store from 112 PubMedQA-linked abstracts and three public guideline pages from FDA, NICE, and NHS. Table~\ref{tab:corpus} lists the construction settings.
+
+Chunks are indexed with dense MiniLM embeddings and BM25, then fused by reciprocal rank fusion. Retrieval uses only this hybrid index and only the top $k{=}3$ passages. We do not compare dense-only retrieval, BM25-only retrieval, or other values of $k$, so the retrieval findings apply to this configuration.
+No-Retrieval uses the same answer format without passages.
+The index contains the PubMedQA abstracts it was built from. It does not contain matched material for MedQA or MMLU Medical. We do not remove those abstracts or add exam items, so overlap with PubMedQA is a property of this index, not a separate alignment test. The passages are plain text chunks, not page layout, tables, or figures.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lp{0.62\columnwidth}@{}}
+\toprule
+\textbf{Component} & \textbf{Setting} \\
+\midrule
+Sources & 115 documents: 112 PubMedQA linked abstracts and 3 guideline pages from FDA, NICE, and NHS \\
+Chunking & 512 tokens, 100 token overlap, yielding 556 chunks \\
+Dense index & \texttt{all-MiniLM-L6-v2} embeddings + FAISS~\cite{reimers-gurevych-2019-sentence,johnson2019faiss} \\
+Sparse index & BM25~\cite{robertson1994okapi} \\
+Fusion & Reciprocal rank fusion with top $k{=}3$ passages~\cite{cormack2009rrf} \\
+Retrieval prompt & Answer only from evidence; fixed template across models \\
+No-Retrieval & Same answer format without retrieved passages \\
+\bottomrule
+\end{tabular}
+\captionsetup{font=footnotesize,labelfont=footnotesize}
+\caption{Corpus construction and retrieval settings.}
+\label{tab:corpus}
+\end{table}
+
+\textbf{Datasets.}
+We score three open medical QA datasets that stress different evidence needs.
+The \textbf{MedQA} dataset~\cite{jin-etal-2021-medqa} targets USMLE-style clinical reasoning over patient vignettes.
+The \textbf{PubMedQA} dataset~\cite{jin-etal-2019-pubmedqa} targets literature-grounded yes/no/maybe decisions tied to biomedical abstracts.
+The \textbf{MMLU Medical} subset of MMLU~\cite{hendrycks2021mmlu} targets broad medical knowledge across subject exams.
+Appendix~\ref{app:examples} lists three sample items from each dataset.
+
+Main run sizes are about 334 items for MedQA and about 333 for PubMedQA and MMLU Medical.
+Sample size sweeps from $n{=}100$ upward test whether Retrieval conclusions remain stable under the same protocol.
+Every model is evaluated under No-Retrieval as direct answering and under Retrieval with top $k{=}3$ grounded evidence, using a fixed answer format. Unparseable free text answers are counted incorrect, so accuracy reflects end-to-end behavior.
+
+\textbf{Language Models.}
+We evaluate five open-weight models under the same 4-bit quantization policy, so comparisons are not confounded by mixing full precision and quantized runs.
+Inference uses greedy decoding for multiple-choice answers.
+Table~\ref{tab:models} lists the models.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllc@{}}
+\toprule
+\textbf{Model} & \textbf{Family} & \textbf{Size} & \textbf{Role} \\
+\midrule
+Llama 3.1 8B & General & 8B & No medical fine-tuning \\
+Mistral 7B & General & 7B & No medical fine-tuning \\
+Internist 7B & Medical & 7B & Medical fine-tuning \\
+MediPhi & Medical & $\sim$3.8B & Medical fine-tuning \\
+MedGemma 4B & Medical & 4B & Medical fine-tuning \\
+\bottomrule
+\end{tabular}
+\captionsetup{font=footnotesize,labelfont=footnotesize}
+\caption{Models used under matched No-Retrieval and Retrieval.}
+\label{tab:models}
+\end{table}
+
+Internist 7B and Llama 3.1 8B are the only near size-matched pair. MediPhi and MedGemma 4B are smaller, so a gap against Llama 3.1 8B mixes medical training with model size.
+
+
+\subsection{Evaluation Metrics}
+\label{sec:metrics}
+
+\textbf{Answer quality.} Label accuracy is the percent of correct answers, following standard medical QA reporting on MedQA, PubMedQA, and MMLU style benchmarks~\cite{jin-etal-2021-medqa,jin-etal-2019-pubmedqa,hendrycks2021mmlu,singhal2025toward}.
+Retrieval delta is Retrieval accuracy minus No-Retrieval accuracy, in percentage points, as used in medical RAG evaluations that contrast with and without retrieval~\cite{xiong-etal-2024-mirage,amugongo2025retrieval,yang2025rag}.
+Faithfulness is the percent of answers marked supported by retrieved top-$k$ passages under Retrieval, or by benchmark source text under No-Retrieval when that text is available. Hallucination rate is $100$ minus faithfulness.
+The score is automatic. The judge is Qwen2.5-7B-Instruct. The score follows the grounding checks used in medical hallucination studies~\cite{ji-etal-2023-hallucination,asgari2022hallucination,nishizaki2025reducing}.
+These scores are not clinician ratings, and the evidence available under No-Retrieval is not the same kind of text as the retrieved passages.
+We report the score in depth only for MedGemma 4B and Llama 3.1 8B, on $n{=}1{,}732$ samples each. Internist 7B, MediPhi, and Mistral 7B were not scored this way.
+
+\textbf{Retrieval quality.} On the PubMedQA subset whose source abstract is in the index, we report MRR and binary Recall@$k$ for the same hybrid index~\cite{johnson2019faiss,robertson1994okapi,cormack2009rrf,xiong-etal-2024-mirage,lewis-etal-2020-rag}.
+A query counts as a hit when either chunk id of that abstract appears in the top $k$. These scores are an upper bound, because those abstracts were written into the index.
+
+\textbf{Efficiency.} Latency, energy, and peak memory are reported in Section~\ref{sec:efficiency}~\cite{strubell2019energy,dauner2025ai}. Open benchmarks are not bedside validation, and faithfulness is not a clinician rating~\cite{labkoff2024aicds}.
+
+\subsection{Performance}
+
+\textbf{Performance on Answer Quality.}
+\label{sec:answer-quality}
+Table~\ref{tab:accuracy} reports accuracy for each model.
+Under No-Retrieval, Llama 3.1 8B leads at 65.9\% mean accuracy; the medical models stay close at 61 to 63\%.
+MediPhi and Internist 7B beat both general models on MMLU Medical.
+Mistral 7B is weakest overall at 52.2\%, but gains the most on PubMedQA with Retrieval ($+19.0$ points).
+
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{1.2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llcccc@{}}
+\toprule
+Model & Type & MedQA & PQA NR & PQA R & MMLU \\
+\midrule
+Llama 3.1 8B & General & 59.0 & 75.0 & 77.0 & 63.7 \\
+Mistral 7B & General & 49.4 & 48.5 & 67.5 & 58.6 \\
+Internist 7B & Medical & 55.7 & 66.5 & 68.0 & 66.1 \\
+MediPhi 3.8B & Medical & 51.8 & 63.5 & 73.5 & 72.4 \\
+MedGemma 4B & Medical & 50.0 & 72.5 & 79.0 & 61.9 \\
+\bottomrule
+\end{tabular*}
+\captionsetup{font=footnotesize,labelfont=footnotesize}
+\caption{Accuracy (\%). PQA: PubMedQA; NR: No-Retrieval; R: Retrieval. MedQA and MMLU are No-Retrieval.}
+\label{tab:accuracy}
+\end{table}
+
+
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Quantity & Medical & General \\
+\midrule
+Mean $\Delta$ PubMedQA & $+9.2$ & $+6.7$ \\
+Mean $\Delta$ MedQA & $-5.3$ & $-7.5$ \\
+Mean $\Delta$ MMLU Medical & $+1.0$ & $-14.2$ \\
+\midrule
+Mistral 7B PubMedQA $\Delta$ & \multicolumn{2}{c}{$+19.0$} \\
+MediPhi PubMedQA $\Delta$ & \multicolumn{2}{c}{$+10.0$} \\
+MedGemma 4B PubMedQA $\Delta$ & \multicolumn{2}{c}{$+6.5$} \\
+\bottomrule
+\end{tabular}
+\caption{Mean Retrieval deltas $\Delta$ in percentage points by task and selected PubMedQA gains.}
+\label{tab:deltas}
+\end{table}
+
+Table~\ref{tab:deltas} shows that PubMedQA is the only task with a positive mean Retrieval delta for both groups. MedQA and MMLU Medical are flat or negative. That pattern matches which benchmark's source text is in the index. It is not a separate alignment experiment. Figure~\ref{fig:pqa} shows the PubMedQA accuracies, and Figure~\ref{fig:delta} shows the mean change by benchmark.
+On the main PubMedQA set ($n{=}200$), unpaired bootstrap 95\% CIs for the Retrieval delta exclude zero for Mistral 7B ($+19.0$, $[+9.5,+28.5]$) and MediPhi ($+10.0$, $[+1.0,+19.0]$), but include zero for MedGemma 4B ($+6.5$), Llama 3.1 8B ($+2.0$), and Internist 7B ($+1.5$). Appendix Table~\ref{tab:cis} lists all five. Item-level pairs were not stored, so McNemar is not reported.
+Faithfulness, scored by Qwen2.5-7B-Instruct for MedGemma 4B and Llama 3.1 8B only, is 85.8\% versus 33.5\% on the same pooled set. Under Retrieval, Llama 3.1 8B faithfulness drops to under 2\% on MedQA and MMLU Medical.
+
+
+\textbf{Performance on Retrieval Quality.}
+\label{sec:retrieval-quality}
+On the $n{=}33$ PubMedQA items whose abstract is in the index, each item has two chunk ids and a hit is either id. The first hit is rank 1, so MRR and binary Recall@$k$ are 1.000 at $k{=}1$, $3$, $10$, and $100$. A fractional Recall@1 of 0.621 divides by the number of ids. We do not use it, and it does not mean the abstract is missing 38\% of the time. The score is an upper bound because those abstracts were written into the index.
+
+\textbf{Performance on Efficiency.}
+\label{sec:efficiency}
+
+Runs use a Tesla T4 with 15\,GB. MediPhi No-Retrieval latency is 2.15\,s on MedQA, 0.52\,s on PubMedQA, and 2.25\,s on MMLU Medical. Retrieval raises end-to-end latency by about 17\% to 151\%. The retrieve step itself is about 50 to 100\,ms; most of the added cost is longer decoding.
+
+Table~\ref{tab:hw} compares MedGemma 4B with Llama 3.1 8B. MedGemma 4B uses 5.00\,GB or 33.4\% of 15\,GB versus 9.39\,GB or 62.6\% for Llama 3.1 8B, a $1.88\times$ ratio. The memory gap mixes a 4B medical model with an 8B general model.
+Peak CUDA is 4.01\,GB versus 7.03\,GB; end of run utilization is 11\% versus 78\%.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Metric & Medical & General & Ratio \\
+\midrule
+Peak VRAM & 5.00\,GB  & 9.39\,GB & $1.88\times$ \\
+Peak CUDA & 4.01\,GB & 7.03\,GB & $1.75\times$ \\
+End-run GPU util. & 11\% & 78\% & $7.1\times$ \\
+End-run GPU power & 54.0\,W & 62.1\,W & $1.15\times$ \\
+\bottomrule
+\end{tabular}
+\captionsetup{font=footnotesize,labelfont=footnotesize}
+\caption{End of run hardware footprint on a 15\,GB Tesla T4. Medical: MedGemma 4B. General: Llama 3.1 8B.}
+\label{tab:hw}
+\end{table}
+
+Joules per query stay close for MedGemma 4B and Llama 3.1 8B. Retrieval adds about 35\,J per PubMedQA query ($+34.7$ versus $+33.2$) because the longer grounded prompt increases decode work. On MedQA without retrieval, MedGemma 4B uses slightly more energy ($87.1$ versus $82.1$\,J). The clearer gain for the 4B model is peak memory, not uniformly lower energy.
+
+\section{Limitations}
+\label{sec:limitations}
+
+The index has 115 documents and 556 plain-text chunks. We did not remove the PubMedQA abstracts or add MedQA material, so there is no coverage ablation. Retrieval helps PubMedQA on this store because those abstracts are already indexed.
+Faithfulness is an automatic Qwen2.5-7B-Instruct score for two models, MedGemma 4B and Llama 3.1 8B. It is not a clinician rating. Internist 7B, MediPhi, and Mistral 7B were not scored this way.
+These runs use public exam and literature questions on one GPU. They do not show that the system is safe for patient use.
+Retrieval is only dense MiniLM plus BM25 at $k{=}3$. PubMedQA deltas use unpaired bootstrap 95\% CIs because item-level pairs were not stored. Only Internist 7B and Llama 3.1 8B are close in size, so gaps for the 4B medical models mix training with model size.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+For clinical and biomedical question answering on this one index, retrieval helps only when the source text is already stored.
+PubMedQA improves for both the general and the medical models. MedQA and MMLU Medical do not. That is a property of the 115-document store, not a separate alignment test.
+Automatic faithfulness can diverge from accuracy: MedGemma 4B scores 85.8\% and Llama 3.1 8B scores 33.5\% under the same judge, so a higher label accuracy is not a more grounded answer.
+MedGemma 4B uses less peak memory than Llama 3.1 8B on one 15\,GB GPU, with a size difference as well as a training difference. Retrieval adds latency and about 35\,J per PubMedQA query.
+Use retrieval for questions whose documents are in the index, and keep No-Retrieval for exam-style questions on this store. These runs are not evidence that the system is safe for patient use.
+
+\clearpage
+\bibliography{custom}
+
+\clearpage
+\onecolumn
+\raggedbottom
+\appendix
+
+\section{Diagrams}
+\label{app:diagrams}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{figure3.pdf}
+\caption{PubMedQA accuracy with retrieval off (No-RAG) and on (RAG). Gains are Mistral 7B $+19.0$, MediPhi $+10.0$, MedGemma 4B $+6.5$, Llama 3.1 8B $+2.0$, and Internist 7B $+1.5$.}
+\label{fig:pqa}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{fig_rag_delta_by_benchmark.pdf}
+\caption{Mean Retrieval minus No-Retrieval accuracy, in percentage points. The medical group is the left bar and the general group is the right bar in each pair. The values match Table~\ref{tab:deltas}.}
+\label{fig:delta}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Model & Family & PubMedQA $\Delta$ & 95\% CI \\
+\midrule
+Mistral 7B & General & $+19.0$ & $[+9.5,+28.5]$ \\
+MediPhi & Medical & $+10.0$ & $[+1.0,+19.0]$ \\
+MedGemma 4B & Medical & $+6.5$ & $[-2.0,+15.0]$ \\
+Llama 3.1 8B & General & $+2.0$ & $[-6.5,+10.5]$ \\
+Internist 7B & Medical & $+1.5$ & $[-8.0,+10.5]$ \\
+\bottomrule
+\end{tabular}
+\caption{PubMedQA Retrieval minus No-Retrieval accuracy in percentage points on $n{=}200$, with unpaired binomial bootstrap 95\% CIs. McNemar is unavailable without stored item-level pairs.}
+\label{tab:cis}
+\end{table}
+
+\section{Extended Comparison}
+\label{app:related}
+
+Section~\ref{sec:related} states the related work in the main text. Table~\ref{tab:overview} describes what earlier papers usually report, and what this paper reports on the same questions.
+Few studies run matched No-Retrieval and Retrieval for both general and medical models on the same corpus and prompts.
+Table~\ref{tab:related} then gives the focus, the reported outcomes, and the gap for each theme.
+
+We report a head-to-head comparison of general and medical models on one fixed index, together with answer quality, automatic faithfulness for two models, retrieval hits, and commodity GPU cost. The index overlap with PubMedQA is not an alignment ablation.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}@{}}
+\toprule
+\textbf{Question} & \textbf{What earlier papers usually report} & \textbf{What this paper reports} \\
+\midrule
+Are the same prompts run with retrieval off and on? &
+Medical models are rarely scored both ways. Retrieval papers more often change the retriever than hold the prompts fixed. &
+All five models answer the same questions with no passages and with the top three passages from one hybrid index. \\
+\midrule
+Are a general model and a medical model compared at a similar size? &
+Medical-model papers rarely include a general model of a similar size under the same retrieval setting. &
+Two general models and three medical models share one protocol. Only Internist 7B and Llama 3.1 8B are close in size. \\
+\midrule
+Does a higher score mean the corpus matches the question? &
+A gain is often reported without checking whether the source documents were already stored in the index. &
+The PubMedQA abstracts are in the index. MedQA and MMLU Medical material are not. We do not add or remove documents, so this is not an alignment test. \\
+\midrule
+Does a correct label mean the answer is grounded? &
+Accuracy is the usual reported score. Grounding is often studied separately from that accuracy. &
+An automatic Qwen2.5-7B-Instruct score is given for MedGemma 4B and Llama 3.1 8B only. It is not a clinician rating. \\
+\midrule
+What does it cost to run the model on one GPU? &
+Memory or energy is often reported apart from answer quality. &
+Latency, peak memory, and Joules per query are measured on the same runs as the answers. \\
+\midrule
+Did the retriever return the source passage? &
+Retrieval metrics are often reported without the change in answer accuracy on the same questions. &
+MRR and Recall@$k$ are scored on the 33 PubMedQA items whose abstracts are already in the index, and those hits are read next to the accuracy change. \\
+\bottomrule
+\end{tabular}
+\captionsetup{font=footnotesize,labelfont=footnotesize}
+\caption{Comparison with earlier work. The middle column describes the usual report. The right column describes this paper. Corpus overlap is not an alignment test, and faithfulness is an automatic score for two models.}
+\label{tab:overview}
+\end{table}
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{0.14\textwidth}p{0.28\textwidth}p{0.26\textwidth}p{0.26\textwidth}@{}}
+\toprule
+\textbf{Theme} & \textbf{Prior work and focus} & \textbf{Reported outcomes} & \textbf{Gap addressed in this paper} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Theme} & \textbf{Prior work and focus} & \textbf{Reported outcomes} & \textbf{Gap addressed in this paper} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\noalign{\vspace{0.75em}}
+\caption{Related work map. This paper reports general versus medical accuracy, No-Retrieval versus Retrieval deltas, automatic faithfulness for two models, retrieval hits, and GPU footprint on one 115-document corpus.}
+\label{tab:related}\\
+\endlastfoot
+Biomedical encoders &
+BioBERT and PubMedBERT pretrained on PubMed / PMC for NER, classification, and domain NLP~\cite{lee2020biobert,gu2020pubmedbert} &
+Task F1 / accuracy on encoder benchmarks; limited generative QA &
+No matched No Retrieval versus Retrieval protocol for general and medical generative models; no faithfulness or GPU footprint \\
+\midrule
+Medical large models &
+Med-PaLM class systems and open medical models such as PMC LLaMA, MedAlpaca, and Meditron~\cite{singhal2025toward,wu2023pmc,han2023medalpaca,chen2023meditron}; general baselines Llama~3.1 and Mistral~\cite{grattafiori2024llama3,jiang2023mistral} &
+Leaderboard accuracy on MedQA / PubMedQA / MMLU style tasks &
+Rare head to head comparison with medically tuned smaller models under identical retrieval on/off settings \\
+\midrule
+Medically tuned models &
+Internist, MediPhi, and MedGemma target medical specialization at about 4B to 7B~\cite{griot2024internist,corbeil2025mediphi,sellergren2025medgemma} &
+Domain fit and smaller model quality claims &
+Deployability and Retrieval benefit are rarely scored against general models on the same corpus and prompts \\
+\midrule
+RAG methods &
+RAG and Self RAG introduce evidence conditioned generation and adaptive retrieve/critique loops~\cite{lewis-etal-2020-rag,asai2024selfrag} &
+Gains on knowledge intensive NLP; method ablations &
+Prior RAG work does not separate index overlap from the QA task. This paper also does not: the PubMedQA abstracts stay in the index \\
+\midrule
+Medical RAG benchmarks &
+MIRAGE and medical RAG surveys show corpus size, retriever type, and document choice change medical QA scores~\cite{xiong-etal-2024-mirage,amugongo2025retrieval,yang2025rag} &
+Large index leaderboards and multi retriever comparisons &
+We fix one 115-document / 556-chunk corpus and report when Retrieval helps or hurts. The PubMedQA gain tracks source overlap, which we do not ablate \\
+\midrule
+Document AI &
+DocLLM and LayoutLLM model page layout and multimodal document structure beyond flattened text~\cite{wang-etal-2024-docllm,luo-etal-2024-layoutllm} &
+Layout aware document understanding metrics &
+Different target: this paper uses plain-text chunks, not page layout \\
+\midrule
+Open medical QA sets &
+MedQA, PubMedQA, and MMLU Medical cover vignette reasoning, literature QA, and broad medical knowledge~\cite{jin-etal-2021-medqa,jin-etal-2019-pubmedqa,hendrycks2021mmlu} &
+Dataset construction and baseline scores &
+Used here under No-Retrieval and Retrieval. Only PubMedQA shares source text with the index \\
+\midrule
+Faithfulness / safety &
+Hallucination surveys and medical grounding studies; QUEST and AI-CDS guidance for clinical evaluation~\cite{ji-etal-2023-hallucination,asgari2022hallucination,nishizaki2025reducing,tam2024quest,labkoff2024aicds} &
+Hallucination rates, grounding proxies, evaluation frameworks &
+Automatic Qwen2.5-7B-Instruct score for MedGemma~4B versus Llama~3.1~8B only; not a five-model or clinician rating \\
+\midrule
+Efficiency / hosting &
+Energy and infrastructure reporting for NLP; local healthcare LLM deployment guidance~\cite{strubell2019energy,ren2024reconciling,dauner2025ai,labkoff2024aicds} &
+Energy estimates, carbon or cost proxies, privacy arguments &
+Joint latency, energy, and peak memory with answer and retrieval quality \\
+\midrule
+Hybrid retrieval stack &
+Sentence embeddings, FAISS, BM25, and reciprocal rank fusion are standard dense plus sparse components~\cite{reimers-gurevych-2019-sentence,johnson2019faiss,robertson1994okapi,cormack2009rrf} &
+Retrieval IR metrics in isolation &
+We report MRR / Recall@$k$ on gold aligned PubMedQA and link them to QA deltas \\
+\midrule
+\textbf{This work} &
+Two general models and three medical models; MedQA, PubMedQA, MMLU Medical; one 115-document index &
+Answer quality, binary retrieval hits, automatic faithfulness for two models, latency, energy, peak memory &
+One protocol for No-Retrieval versus Retrieval at $k{=}3$. Overlap with PubMedQA is not ablated \\
+\end{longtable}
+}
+
+\FloatBarrier
+\section{Sample Benchmark Q/A}
+\label{app:examples}
+
+Each box shows one representative evaluation item.
+Answer keys are the dataset gold labels used for scoring.
+Wording below is lightly paraphrased for presentation; scoring used the original benchmark text.
+
+\subsection{MedQA}
+
+\qbox{%
+\textbf{Q1.}
+A sexually active 21-year-old man reports fever, painful urination, and a swollen, painful right knee. Culture of the joint fluid grows a bacterium that does not ferment maltose and lacks a polysaccharide capsule. An antibiotic that blocks cell-wall synthesis is started. Which of the following drugs was given?
+
+\textbf{A.} Gentamicin \quad
+\textbf{B.} Ciprofloxacin \quad
+\textbf{C.} Ceftriaxone \quad
+\textbf{D.} Trimethoprim
+
+\noindent\rule{\linewidth}{0.4pt}
+
+\textit{Answer:} C}
+
+\qbox{%
+\textbf{Q2.}
+A 51-year-old woman has intermittent pain in the right upper abdomen. The doctor suspects biliary colic and advises surgery. After the operation, brown stones are removed from the gallbladder. What is the most likely reason for the brown color of the stones?
+
+\textbf{A.} \textit{E.\ coli} infection; beta-glucuronidase release\\
+\textbf{B.} \textit{Shigella} infection; HMG-CoA reductase release\\
+\textbf{C.} \textit{Shigella} infection; beta-glucuronidase release\\
+\textbf{D.} Bile supersaturated with cholesterol; beta-glucuronidase release
+
+\noindent\rule{\linewidth}{0.4pt}
+
+\textit{Answer:} A}
+
+\qbox{%
+\textbf{Q3.}
+A 48-year-old patient is recovering from acute lung injury after a widespread viral infection of the lungs. The cell type that regenerates the alveolar lining also does which of the following?
+
+\textbf{A.} Protease release \quad
+\textbf{B.} Phagocytosis \quad
+\textbf{C.} Surfactant secretion \quad
+\textbf{D.} Recruitment of neutrophils
+
+\noindent\rule{\linewidth}{0.4pt}
+
+\textit{Answer:} C}
+
+\subsection{PubMedQA}
+
+\qbox{%
+\textbf{Q1.} Is imaging required to diagnose appendicitis in pediatric patients?
+
+\noindent\rule{\linewidth}{0.4pt}
+
+
+\textit{Answer:} maybe}
+
+\qbox{%
+\textbf{Q2.} Are mitochondria involved in remodeling lace-plant leaves during programmed cell death?
+
+\noindent\rule{\linewidth}{0.4pt}
+
+\textit{Answer:} yes}
+
+\qbox{%
+\textbf{Q3.} Does partial left ventriculectomy increase left-ventricular end-systolic elastance in idiopathic dilated cardiomyopathy?
+
+\noindent\rule{\linewidth}{0.4pt}
+
+\textit{Answer:} yes}
+
+\subsection{MMLU Medical}
+
+\qbox{%
+\textbf{Q1.}
+Compression of the facial nerve at the stylomastoid foramen produces ipsilateral
+
+\textbf{A.} paralysis of the facial muscles.\\
+\textbf{B.} paralysis of the facial muscles and loss of taste.\\
+\textbf{C.} paralysis of the facial muscles, loss of taste and lacrimation.\\
+\textbf{D.} paralysis of the facial muscles, loss of taste, lacrimation and decreased salivation.
+
+\noindent\rule{\linewidth}{0.4pt}
+
+
+\textit{Answer:} A}
+
+\qbox{%
+\textbf{Q2.}
+A ``dished face'' appearance is commonly linked to
+
+\textbf{A.} a protruding mandible due to reactivation of the condylar cartilage by acromegaly.\\
+\textbf{B.} a recessive maxilla due to failure of elongation of the cranial base.\\
+\textbf{C.} an enlarged frontal bone due to hydrocephaly.\\
+\textbf{D.} defective development of the maxillary air sinus.
+
+\noindent\rule{\linewidth}{0.4pt}
+
+\textit{Answer:} B}
+
+\qbox{%
+\textbf{Q3.}
+Which structure stores urine in the body?
+
+\textbf{A.} Bladder \quad
+\textbf{B.} Kidney \quad
+\textbf{C.} Ureter \quad
+\textbf{D.} Urethra
+
+\noindent\rule{\linewidth}{0.4pt}
+
+\textit{Answer:} A}
+
+\end{document}

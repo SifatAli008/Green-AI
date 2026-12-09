@@ -1,0 +1,24 @@
+28: Table 2.1 — Models included in the comparison.
+42: Table 2.2 — Benchmarks and sample-size ranges used across runs.
+90: Table 3.1 — Accuracy (%) for the 5 models in scope. RAG is shown only for PubMedQA (see Section 4 for why).
+92: Figure 3.1 — Mean No-RAG accuracy across the three benchmarks, ranked.
+94: Figure 3.2 — No-RAG accuracy broken out by benchmark, for the 2 LLMs and 3 SLMs in scope.
+103: Figure 4.1 — PubMedQA accuracy, No-RAG vs RAG, for all 5 models in scope. Every model improves.
+134: Table 4.1 — PubMedQA is the only benchmark in this dataset where RAG improves every one of the 5 models.
+163: Table 4.2 — Representative MedQA / MMLU-Med RAG deltas: negative for both a general LLM and a medical SLM.
+171: Figure 4.2 — Mean RAG accuracy delta by benchmark, averaged across all tested sample sizes. PubMedQA is the only benchmark positive in both studies.
+188: Table 4.3 — RAG accuracy delta averaged across all tested sample sizes for each study. PubMedQA is positive in both studies; MedQA is negative in both; MMLU-Med is not stably positive in either.
+195: Figure 5.1 — SLM average accuracy across all three benchmarks, computed directly from four independent sample-size runs, labeled per the source logs as “...for 100 / 250 / 500 / 1,000” evaluation samples.
+221: Table 5.1 — SLM accuracy convergence: RAG&apos;s advantage shrinks steadily and reverses by the 1,000-sample run. “Requested n” is the nominal sample size used to label each run in the source logs; the actual per-benchmark sample count (MedQA / PubMedQA / MMLU-Med) was smaller and not always split evenly — the same pattern used for the LLM study in Section 5.2.
+225: Figure 5.2 — LLM (Llama-3.1-8B) average accuracy across sample sizes n=100 to n=2,500, computed directly from the per-n result tables.
+250: Table 5.2 — LLM accuracy gap is stable (≈4–6 pp in favor of No-RAG) at every tested sample size.
+319: Table 6.1 — Faithfulness and hallucination rate, MedGemma-4B vs Meta-Llama-3.1-8B (n=333 for MedQA/MMLU-Med, n=200 for PubMedQA).
+321: Figure 6.1 — Mean faithfulness vs hallucination rate, averaged across the three benchmarks.
+334: Table 6.2 — Overall faithfulness across both configurations and all benchmarks.
+401: Table 7.1 — Per-query latency, MediPhi-Instruct and Meerkat-7B-v1.0 on Tesla T4.
+429: Table 7.2 — MediPhi-Instruct results are consistent across two different GPU generations (L4 and T4), supporting reproducibility of the accuracy figures.
+433: Figure 8.1 — Mean energy consumed per query, by benchmark and configuration, SLM run vs LLM run (Tesla T4).
+462: Table 8.1 — Mean energy per query. RAG adds roughly 40–50% more energy per query than No-RAG in both model classes.
+464: Figure 8.2 — End-of-run hardware footprint on the same Tesla T4: the SLM run used about half the peak VRAM and a small fraction of the GPU utilization of the LLM run.
+486: Table 8.2 — Hardware status snapshots at end of execution.
+529: Table 9.1 — Retrieval quality metrics (consistent for both the SLM and LLM pipelines, which shared the same retrieval index).

@@ -1,0 +1,738 @@
+                                      System Feasibility Test Report
+                                Medical AI Subsystem: SLM vs. LLM Benchmarking
+                                         for Clinical Question Answering
+
+
+
+
+Executive Summary
+This report presents the system-level feasibility test for the medical AI component of HIDMS (Health Intelligence
+& Diagnostic Management System), a community-level NCD prevention platform for underserved communities in
+Bangladesh. The goal is to establish, with empirical evidence, that a medical QA and clinical-guidance component
+can be deployed within realistic infrastructure, data, and budget constraints.
+Three feasibility concerns are addressed: (1) GPU infrastructure availability in a resource-constrained setting;
+(2) data availability for evaluating and grounding medical reasoning; and (3) model sourcing: which open-weight
+models the system is built on, and why.
+Five open-weight models (two general LLMs: Llama-3.1-8B and Mistral-7B; and three medical SLMs: Internist-7B,
+MediPhi ∼3.8B, and MedGemma-4B) were benchmarked under 4-bit quantization on a single commodity GPU
+(Kaggle Tesla T4, 15 GB VRAM) across MedQA-USMLE, PubMedQA, and MMLU-Med, with and without retrieval
+over a ∼556-chunk guideline/PubMed corpus.
+
+Key findings
+• A single commodity GPU is sufficient. All five models run within a 15 GB VRAM budget; medical SLMs
+  use roughly half the VRAM and a fraction of the GPU utilization of the general LLM.
+• Raw accuracy is not the full picture. Llama-3.1-8B has the highest mean accuracy without Retrieval
+  (65.9%), but low faithfulness (33.5%) and high hallucination (66.6%). MedGemma-4B is highly faithful (85.8%)
+  despite lower raw accuracy, and is more suitable for public health guidance.
+• Retrieval helps selectively. Retrieval improves PubMedQA for every model (+2.0 to +19.0 pp), but is
+  flat-to-negative on MedQA and MMLU-Med; apply it only to evidence-seeking queries.
+• Results are reproducible across hardware. MediPhi accuracy is consistent across Tesla L4 and T4.
+Overall, a locally deployable, privacy-preserving medical AI component for HIDMS is feasible, provided model
+selection weights faithfulness alongside accuracy, and retrieval is applied selectively. In production, this layer will
+explain rule-engine risk scores (Bangla/English), provide lifestyle guidance, and support CHWs with evidence-
+grounded educational content, not as a general-purpose chatbot.
+
+
+
+Contents
+Executive Summary . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         1
+1 Scope and Motivation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .          3
+2 Feasibility Questions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       3
+  2.1 Q1: GPU Infrastructure Availability . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     3
+  2.2 Q2: Data Availability . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     3
+  2.3 Q3: Model Sourcing . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      3
+3 Methodology . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       3
+  3.1 Objective . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   3
+  3.2 Model Selection Logic . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     3
+  3.3 Configurations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    4
+  3.4 Metrics Captured . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      4
+  3.5 Prompting and Evaluation Setup . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        4
+       3.5.1 MedQA-USMLE and MMLU-Med (multiple-choice) . . . . . . . . . . . . . . . . . . . . . .                     4
+       3.5.2 PubMedQA (Yes / No / Maybe, With Retrieval) . . . . . . . . . . . . . . . . . . . . . . . .                4
+  3.6 Faithfulness and Hallucination Evaluation Protocol . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      4
+4 Results: Overall Model Comparison . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .               5
+  4.1 Reasoning . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     5
+  4.2 Interpreting Small Accuracy Differences . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     5
+5 Why Retrieval Helps PubMedQA but Not MedQA or MMLU-Med . . . . . . . . . . . . . . .                                  6
+  5.1 Qualitative Error Analysis . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    6
+6 Accuracy vs. Evaluation Sample Size . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .             6
+7 Faithfulness and Hallucination . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .          7
+
+
+                                                            1
+HIDMS: Feasibility Report                                                                                          UIU FYDP
+
+
+
+
+   7.1    Reasoning . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   7
+   7.2    Cross-Hardware Consistency (Tesla T4 vs. Tesla L4) . . . . . . . . . . . . . . . . . . . . . . . . . . . .      7
+8 Energy and Hardware Efficiency . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .              7
+   8.1 Estimated Query Throughput . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         7
+   8.2 Cost Considerations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      7
+9 Retrieval Quality . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         8
+10 Feasibility Conclusion and Recommendations . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                   8
+   10.1 Is the System Feasible? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     8
+   10.2 Recommendations for Model and Configuration Choice . . . . . . . . . . . . . . . . . . . . . . . . . . .          9
+   10.3 Next Steps . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    9
+References . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    9
+
+
+
+
+                                                              2
+HIDMS: Feasibility Report                                                                                          UIU FYDP
+
+
+
+
+1. Scope and Motivation                                            on collecting sensitive patient records before the sys-
+                                                                   tem’s core feasibility can even be assessed. Sourcing
+HIDMS operates in the medical AI domain, built around              and governance of real, longitudinal patient data for the
+a patient’s longitudinal health record, with the goal of           production HIDMS platform is a separate, later-stage
+enabling timely medical intervention through continu-              concern that will require its own data-partnership and
+ous health monitoring and accessible health guidance,              ethics-clearance process (Section 10.3), and is out of
+particularly for underserved communities. Before com-              scope for this feasibility test.
+mitting engineering effort to building this component,
+the project team needed to establish whether a medical             2.3 Q3: Model Sourcing
+AI system of this kind is actually feasible given the
+constraints of the deployment environment, rather than             Concern: Where does the underlying AI model come
+assuming feasibility and discovering problems later.               from, and is it dependent on proprietary, closed-source
+                                                                   providers?
+This document is a feasibility test, not a product spec-
+ification: its purpose is to answer concrete, falsifiable          Answer: All five models evaluated are open-weight,
+questions about infrastructure, data, and model choice             meaning they can be downloaded and run locally rather
+using benchmarked evidence, and to make an honest                  than accessed only through a paid, closed API. This
+recommendation about what is and is not currently                  directly supports privacy-preserving deployment (pa-
+achievable.                                                        tient data never needs to leave local infrastructure) and
+                                                                   avoids recurring per-query costs or dependency on a
+2. Feasibility Questions                                           third-party provider’s uptime and pricing. Model prove-
+                                                                   nance and citations are detailed in Section 3 and the
+Three concerns are commonly raised first when propos-              References section.
+ing a medical AI system for a resource-constrained
+setting like Bangladesh. Each is addressed below.                  3. Methodology
+
+2.1 Q1: GPU Infrastructure Availability                            3.1 Objective
+
+Concern: Bangladesh, as a developing economy, has                  This study evaluates the performance, reliability, and
+limited access to the large-scale GPU infrastructure               deployability of general-purpose open-weight large lan-
+that powers most large language models.                            guage models (LLMs) and specialized medical small
+Answer: The system is designed around single-                      language models (SLMs) on three established medical
+commodity-GPU deployment rather than data-center-                  benchmarks (MedQA-USMLE for clinical exam ques-
+scale infrastructure. Model selection was constrained to           tions, PubMedQA for literature-grounded biomedical
+open-weight models of 8B parameters or fewer, quan-                QA, and MMLU-Med for broad medical knowledge) to
+tized to 4-bit precision, so that inference runs on a single       determine which class of model, and which configura-
+GPU such as an NVIDIA Tesla T4 (15 GB VRAM),                       tion, is best suited to a resource-constrained, privacy-
+hardware that is realistically accessible via cloud rental,        preserving deployment.
+university lab equipment, or a single on-premise work-             The evaluation focuses on open-weight models quan-
+station. Benchmarking in Section 8 confirms that the               tized to 4-bit precision and optimized to run on a single
+medical SLMs in particular use well under half of the              commodity GPU, in order to address the high computa-
+available VRAM, and Section 8.1 estimates realistic                tional, energy, and infrastructure costs that otherwise
+query throughput on this hardware.                                 hinder real-world medical AI deployment. Selective
+                                                                   use of retrieval for explicitly evidence-seeking queries is
+2.2 Q2: Data Availability                                          evaluated alongside pure model inference.
+Concern: Is there a serious, reliable way to obtain                3.2 Model Selection Logic
+the data needed to evaluate and ground the system’s
+medical reasoning?                                                 Five open-weight transformer models were selected
+Answer: Evaluation was grounded in established,                    based on three criteria:
+public, peer-reviewed medical benchmark datasets                   • Open weights, enabling local, privacy-preserving de-
+rather than unverified or proprietary data: MedQA-                   ployment.
+USMLE (real US medical licensing exam questions),
+PubMedQA (literature-grounded biomedical QA drawn                  • Single-GPU compatibility (4B–8B parameters, at
+from PubMed abstracts), and MMLU-Med (the medical                    4-bit quantization).
+subset of a broad multitask benchmark). For retrieval
+grounding, a compact corpus of roughly 556 chunks                  • Strong reported performance on general or medical
+drawn from clinical guidelines and PubMed literature                 question-answering tasks.
+was used, and its retrieval quality was independently              This study compares general-purpose LLMs against
+measured (Section 9). This gives the team a data foun-             medical-specialized SLMs to test whether smaller medi-
+dation for the AI-reasoning layer that does not depend             cal models can match larger general models when com-
+
+
+                                                               3
+HIDMS: Feasibility Report                                                                                             UIU FYDP
+
+
+
+                                      Table 1: Model selection rationale and source references.
+
+Model                Type     Reason for Selection                                 Reference
+
+Llama 3.1-8B         LLM      Strong general reasoning baseline                    Grattafiori, Dubey et al. (2024)
+Mistral-7B           LLM      Efficient, high-performing open model                Jiang et al. (2023)
+Internist-7B         SLM      Medical domain-specialized model; first 7B           Griot et al. (2024)
+                              model to pass the USMLE (60%) threshold
+MediPhi              SLM      Lightweight clinical model trained with              Corbeil et al. (2025)
+(∼3.8B)                       synthetic medical data
+MedGemma-4B          SLM      Recent medical model with strong benchmark           Sellergren et al. (2025)
+                              performance
+
+                             Table 2: Retrieval pipeline configuration used for all With-Retrieval runs.
+
+Retrieval                   Setting
+Component
+
+Embedding model             Sentence-BERT all-MiniLM-L6-v2 (384-dim)
+Chunk length                512 tokens, with 50-token overlap
+Top-k                       5 passages retrieved per query
+Similarity metric           Cosine similarity
+Index structure             FAISS (in-memory)
+Corpus size                 ≈556 chunks (clinical guidelines + PubMed abstracts)
+
+
+
+bined with retrieval. Models were capped at 8B pa-                   3.5.1 MedQA-USMLE and MMLU-Med (multiple-choice)
+rameters to ensure single-commodity-GPU deployment;
+larger or proprietary/closed models were excluded be-                 Question : { question_text }
+cause they require data-center-scale hardware or do not               Options :
+                                                                      A . { option_A }
+support local, offline deployment, both of which are                  B . { option_B }
+prerequisites for the HIDMS use case.                                 C . { option_C }
+                                                                      D . { option_D }
+
+3.3 Configurations                                                    Answer ( just the letter ) :
+
+• Without Retrieval: direct model inference with
+  no external context supplied.
+                                                                     3.5.2 PubMedQA (Yes / No / Maybe, With Retrieval)
+• With Retrieval: retrieval over a compact ∼556-
+  chunk guideline/PubMed corpus, supplying the
+                                                                      Context :
+  model with retrieved passages before generation.                    { retrieved_passage_1 }
+                                                                      { retrieved_passage_2 }
+• Hardware: primary runs executed on a Kaggle-
+  hosted Tesla T4 GPU (15 GB VRAM); a subset was                      Question : { question_text }
+                                                                      Options : Yes / No / Maybe
+  re-run on a Tesla L4 to check cross-hardware consis-
+  tency (Section 7.2).                                                Answer ( just one of : Yes / No / Maybe ) :
+
+• All models were evaluated at 4-bit quantization to
+  ensure a fair, matched comparison under identical                  Model outputs were parsed programmatically to extract
+  hardware constraints.                                              the final letter or label; unparseable answers (such as
+                                                                     when the model refuses to answer, or answers in free text
+The retrieval pipeline itself was configured as follows:             that cannot be mapped to a valid option) were counted
+                                                                     as incorrect rather than excluded, so that reported
+3.4 Metrics Captured                                                 accuracy reflects real end-to-end behavior rather than
+Accuracy, mean per-query latency, total wall-clock time,             only well-formatted responses.
+mean and total GPU energy (Joules and kWh), mean
+                                                                     3.6 Faithfulness and Hallucination Evaluation Pro-
+GPU power draw, peak VRAM and CUDA allocation,                           tocol
+response faithfulness, and hallucination rate.
+                                                                     Faithfulness and hallucination rate (Section 7 and the
+3.5 Prompting and Evaluation Setup                                   Executive Summary) were assessed on 200 sampled
+                                                                     explanations per model, using the following protocol:
+To keep results reproducible, all models were evaluated
+with fixed, task-specific prompt templates rather than               • For each sampled question, the model was addition-
+free-form prompting.                                                   ally prompted: “Explain your answer in 2–3 sentences
+
+
+                                                                 4
+HIDMS: Feasibility Report                                                                                                                                                                                                                            UIU FYDP
+
+
+
+Table 3: Accuracy (%) by model, benchmark, and configuration. N = Without Retrieval, R = With Retrieval. Best score per column
+in green.
+
+                                                Model                                  Type                 MedQA (N)                                    PubMedQA                                         MMLU-Med (N)
+
+                                                                                                                                                                (N)                            (R)
+
+                                                Llama-3.1-8B                           LLM                               59.0                            75.0                                 77.0                     63.7
+                                                Internist-7B                           SLM                               55.7                            66.5                                 68.0                     66.1
+                                                MediPhi (∼3.8B)                        SLM                               51.8                            63.5                                 73.5                     72.4
+                                                MedGemma-4B                            SLM                               50.0                            72.5                                 79.0                     61.9
+                                                Mistral-7B                             LLM                               49.4                            48.5                                 67.5                     58.6
+
+
+
+                                                                                Llama-3.1-8B               MediPhi (~3.8B)                                                                                                                              General LLM
+                                                                                Mistral-7B                 MedGemma-4B                                                              68
+
+
+
+
+                                                                                                                                     Mean No-RAG accuracy across 3 benchmarks (%)
+                                                                                                                                                                                                                                                        Medical SLM
+                                                                                                           Internist-7B
+                80                                                                                                                                                                           65.9
+                                                                                                                                                                                    66
+                                                    75
+                                                                       72.5                         72.4                                                                            64
+                                                                                                                                                                                                           62.8            62.6
+                70
+                                                                              66.5                                66.1                                                              62                                                   61.5
+                                                                                      63.7
+ Accuracy (%)
+
+
+
+
+                                                                63.5
+                                                                                                           61.9                                                                     60
+                60   59                                                                      58.6
+                                             55.7                                                                                                                                   58
+
+                                 51.8
+                                        50                                                                                                                                          56
+                          49.4
+                50                                       48.5
+                                                                                                                                                                                    54
+                                                                                                                                                                                                                                                       52.2
+                                                                                                                                                                                    52
+                40
+                      MedQA-USMLE                        PubMedQA                            MMLU-Med
+                                                                                                                                                                                    50
+                                                                                                                                                                                         Llama-3.1-8B   Internist-7B   MediPhi (~3.8B) MedGemma-4B   Mistral-7B
+
+
+
+
+Figure 1: Without Retrieval accuracy broken out by benchmark,                                                                       Figure 2: Mean without Retrieval accuracy across the three
+for the 2 LLMs and 3 SLMs in scope.                                                                                                 benchmarks, ranked.
+
+
+
+           and, when context is provided, explicitly reference
+           the context.”                                                                                                                                                            struction tuning.
+
+• Two annotators independently labelled each explana-
+                                                                                                                                    • MMLU-Med is the one benchmark where the medical
+  tion as Faithful (all factual claims supported by the
+                                                                                                                                      SLMs pull decisively ahead of both general LLMs:
+  question text or the retrieved context) or Contains
+                                                                                                                                      MediPhi (72.4%) and Internist-7B (66.1%) both beat
+  hallucination (at least one unsupported or contradic-
+                                                                                                                                      Llama-3.1-8B (63.7%) and Mistral-7B (58.6%), sug-
+  tory factual claim).
+                                                                                                                                      gesting that medical fine-tuning transfers well to
+• Inter-annotator agreement (Cohen’s κ) exceeded 0.8;                                                                                 broad medical-knowledge multiple-choice questions.
+  disagreements were resolved by discussion between
+  annotators.                                                                                                                       • Mistral-7B (general LLM) is the weakest model in
+Reported faithfulness and hallucination rates in Sec-                                                                                 this five-model set on accuracy without Retrieval
+tion 7 are aggregated across all three benchmarks                                                                                     (52.2% mean), but shows the single largest Pub-
+(MedQA-USMLE, PubMedQA, MMLU-Med).                                                                                                    MedQA gain of any model when Retrieval is added
+                                                                                                                                      (+19.0 percentage points, from 48.5% to 67.5%), evi-
+4. Results: Overall Model Comparison                                                                                                  dence that retrieval can substantially close a knowl-
+                                                                                                                                      edge gap on evidence-grounded questions, even for a
+Table 3 reports accuracy across all three benchmarks, for                                                                             non-medical model.
+both the Without-Retrieval (N) and With-Retrieval (R)
+configurations (PubMedQA only, as this is the bench-                                                                                4.2 Interpreting Small Accuracy Differences
+mark where retrieval was evaluated across all models).
+                                                                                                                                    Differences of ≤3 percentage points between models
+                                                                                                                                    should be interpreted cautiously given the evaluation
+4.1 Reasoning
+                                                                                                                                    sample sizes involved (Section 6). Llama-3.1-8B’s mean
+• Llama-3.1-8B (general LLM) posts the single high-                                                                                 accuracy advantage of roughly 3–4 points over the best
+  est mean accuracy without Retrieval (65.9%), nar-                                                                                 medical SLMs is much smaller than the greater-than-50-
+  rowly ahead of the three medical SLMs, which clus-                                                                                point gap in faithfulness reported in Section 7), which is
+  ter tightly between 61–63% (Internist-7B 62.8%,                                                                                   the more decisive metric for HIDMS’s safety needs. In
+  MediPhi 62.6%, MedGemma-4B 61.5%). Raw pa-                                                                                        other words, the accuracy gap between the top general
+  rameter count is not the deciding factor once a model                                                                             LLM and the top medical SLM is close to noise level,
+  reaches roughly 4B+ parameters with reasonable in-                                                                                while the faithfulness gap between them is not.
+
+
+                                                                                                                                5
+HIDMS: Feasibility Report                                                                                                                                                                                                                                UIU FYDP
+
+
+
+
+                                                                                            No-RAG       RAG                                                                                                         No-RAG         RAG
+
+
+
+
+                                                                                                                                                        Average accuracy across 3 Benchmarks (%)
+                                                                                                                                 +6.5                                                              68
+                                                     80
+                                                              +2.0
+                                                                                                                                                                                                   66
+                                                                                                               +10.0
+                                                     75                                                                                                                                            64
+
+                                                                                                                                                                                                   62
+ PubMedQA accuracy (%)
+
+
+
+
+                                                     70                                           +1.5
+                                                                               +19.0
+                                                                                                                                                                                                   60
+                                                     65                                                                                                                                            58
+
+                                                                                                                                                                                                   56
+                                                     60
+                                                                                                                                                                                                   54
+                                                     55                                                                                                                                            52
+
+                                                                                                                                                                                                   50
+                                                     50                                                                                                                                                 100   250             500           1000      2500
+
+                                                     45
+                                                                                                                                                   (5.1) SLM average accuracy across all three benchmarks, computed
+                                                     40
+                                                           Llama-3.1-8B        Mistral-7B      Internist-7B    MediPhi (~3.8B)   MedGemma-4B       directly from four independent sample sizes.
+
+
+Figure 3: PubMedQA accuracy, Without Retrieval vs. Retrieval,
+
+
+
+
+                                                                                                                                                    Average accuracy across 3 Benchmarks (%)
+                                                                                                                                                                                                                      No-RAG          RAG
+for all 5 models in scope. Every model improves.
+                                                                                                                                                                                                   68
+
+                                                                                                                                                                                                   66
+
+                                                                                                                                                                                                   64
+
+                                                                     SLM study (mean across n=100 - 2500)
+                                                                                                                                                                                                   62
+                                                                                                                        9.2
+       Mean RAG accuracy delta (percentage points)
+
+
+
+
+                                                     10              LLM study (mean across n=100 - 2500)
+                                                                                                                                                                                                   60
+                                                                                                                                        6.7
+                                                                                                                                                                                                   58
+                                                      5
+                                                                                                                                                                                                   56
+                                                                                              1                                                                                                         100    250              500            1000          2500
+                                                      0
+                                                                                                                                                   (5.2) LLM average accuracy across all three benchmarks, computed
+                                                                                                                                                   directly from four independent sample sizes.
+                                                      -5
+                                                               -5.3
+                                                                             -7.5
+                                                     -10
+
+                                                                                                                                                   5.1 Qualitative Error Analysis
+                                                     -15                                          -14.2
+                                                                     MedQA                   MMLU-Med                   PubMedQA                   Manual inspection of a sample of outputs generated
+                                                                                                                                                   With Retrieval on MedQA-USMLE and MMLU-Med
+                                                                                                                                                   surfaced three recurring patterns:
+Figure 4: Mean Retrieval accuracy delta by benchmark, av-
+eraged across all tested sample sizes. PubMedQA is the only                                                                                        • Retrieved passages are often topically related but
+benchmark positive in both studies.
+                                                                                                                                                     do not directly answer the specific question asked,
+                                                                                                                                                     which can distract rather than inform the model.
+
+5. Why Retrieval Helps PubMedQA but Not                                                                                                            • General LLMs frequently ignore the provided context
+   MedQA or MMLU-Med                                                                                                                                 altogether and fall back on internally memorised pat-
+                                                                                                                                                     terns, so adding retrieval mainly adds noise without
+The same retrieval corpus and pipeline applied to                                                                                                    changing the underlying answer.
+MedQA-USMLE and MMLU-Med produce flat-to-
+negative results, alongside a collapse in response faith-                                                                                          • When the retrieved context contradicts a model’s
+fulness (Section 7). To check whether this is an artifact                                                                                            internal prior, the model sometimes produces incon-
+of small evaluation samples, the accuracy delta from                                                                                                 sistent or incorrect explanations, appearing to “argue
+adding Retrieval was averaged, for each benchmark,                                                                                                   with itself” between the context and its own training.
+across every tested sample size in both the SLM study
+                                                                                                                                                   Design implication: HIDMS will apply retrieval only
+and the LLM study (n = 100, 250, 500, 1,000, 2,500).
+                                                                                                                                                   to clearly evidence-seeking queries (such as “what do
+PubMedQA is the only benchmark where adding Re-                                                                                                    the guidelines say about . . . ?”), and not to simple fac-
+trieval helps consistently and substantially in both the                                                                                           tual questions or triage-style interactions, where the
+SLM study (+9.2 points) and the LLM study (+6.7                                                                                                    qualitative analysis above shows retrieval is more likely
+points). MedQA sees a mild negative effect in both                                                                                                 to introduce noise than to help.
+studies (−5.3 and −7.5 points), and MMLU-Med is
+essentially flat for SLMs (+1.0) but sharply negative                                                                                              6. Accuracy vs. Evaluation Sample Size
+for the LLM (−14.2 points). This pattern is consis-
+tent with the nature of the benchmarks: PubMedQA                                                                                                   To confirm that headline accuracy figures are not ar-
+questions are explicitly literature-grounded and benefit                                                                                           tifacts of small evaluation samples, both the represen-
+from retrieved evidence, while MedQA and MMLU-Med                                                                                                  tative SLM (MedGemma-4B) and the representative
+questions are closer to recall-and-reasoning tasks where                                                                                           LLM (Llama-3.1-8B) were evaluated at five sample sizes
+irrelevant or noisy retrieved passages can distract the                                                                                            (n = 100, 250, 500, 1,000, 2,500), averaged across all
+model rather than help it.                                                                                                                         three benchmarks.
+
+
+                                                                                                                                               6
+HIDMS: Feasibility Report                                                                                                                  UIU FYDP
+
+
+
+
+                                                                                        SLM (MedGemma-4B)        LLM (Llama-3.1-8B)
+        Mean faithfulness (%)   Mean hallucination rate (%)
+                                                                      80                                          78
+                   100                         100
+  100                                                                 70
+   80                                                                                  62.6                                                   62.1
+   60                                        66.55                    60
+                                                                                                                                      54
+   40             85.83                                               50
+   20                                         33.45
+                                                                      40
+    0                                                                       33.4
+             MedGemma-4B               Meta-Llama-3.1-8B
+                                                                      30
+
+                                                                      20
+
+Figure 6: Mean faithfulness vs. hallucination rate, averaged                                          11
+                                                                      10
+across the three benchmarks.
+                                                                           Peak VRAM used (%)       GPU utilization (%)        GPU power draw (W/100)
+
+
+
+
+                                                                   Figure 7: End-of-run hardware footprint on the same Tesla
+                                                                   T4: the SLM run used about half the peak VRAM and a small
+                                                                   fraction of the GPU utilization of the LLM run.
+
+
+
+                                                                   7.2 Cross-Hardware Consistency (Tesla T4 vs. Tesla
+Both studies stabilize by around n = 500–1,000, giving
+                                                                       L4)
+reasonable confidence that the headline figures reported
+at larger sample sizes are not small-sample noise. No-             The small numerical differences between the L4 and
+tably, the with-Retrieval and without-Retrieval curves             T4 runs (such as 61% vs. 63% on PubMedQA) fall
+for the LLM study remain persistently separated                    within expected random variation given the sample
+(without-Retrieval higher) across all sample sizes, while          sizes evaluated, and do not indicate any systematic
+the SLM study’s two curves converge as sample size                 effect of the GPU hardware itself on model accuracy.
+grows, reinforcing that retrieval interacts differently
+with model class, not just with sample size.                       8. Energy and Hardware Efficiency
+
+7. Faithfulness and Hallucination                                  Energy and hardware-utilization figures were logged
+                                                                   via NVML (NVIDIA Management Library) during the
+7.1 Reasoning                                                      explicitly labeled “SLM” and “LLM” representative
+                                                                   runs. These are the most internally consistent efficiency
+MedGemma-4B is consistently faithful (85.8% overall)
+                                                                   figures in the source data and form the basis for this
+regardless of configuration, while Llama-3.1-8B is not
+                                                                   section.
+(33.5% overall), despite Llama-3.1-8B posting a higher
+raw accuracy in Section 4. Accuracy and faithfulness               The medical SLM run uses roughly half the peak VRAM
+measure different things: a model can select the sta-              and dramatically less GPU utilization than the general
+tistically likely multiple-choice answer while giving an           LLM run at end of execution, while drawing similar
+explanation that is poorly grounded in the source text.            power, consistent with the smaller parameter count and
+                                                                   supporting the case that a modest single-GPU deploy-
+Llama-3.1-8B’s faithfulness collapses almost completely
+                                                                   ment (rather than a data-center-scale one) is sufficient
+under Retrieval on MedQA (0.30%) and MMLU-Med
+                                                                   for the HIDMS medical AI component, directly answer-
+(1.50%); it essentially never grounding its answer in
+                                                                   ing the infrastructure concern raised in Section 2.1.
+the retrieved passages on these two benchmarks, even
+though its accuracy on those same benchmarks only                  8.1 Estimated Query Throughput
+drops modestly. For a system that will give health guid-
+ance to the public, this combination of high accuracy              With an average response time of approximately 1.5
+but low faithfulness is a meaningful clinical-safety risk:         seconds per query and roughly 11% GPU utilization
+a confident-sounding, plausible-looking answer that is             for the SLM configuration (Table 6), a single Tesla T4
+not actually grounded in evidence is more dangerous                can comfortably support an estimated 4–8 concurrent
+than one that is visibly uncertain.                                queries without saturating GPU resources. This equates
+                                                                   to approximately 20,000–40,000 queries per 8-hour day,
+Relevance to HIDMS: HIDMS must generate un-
+                                                                   a level sufficient for an initial HIDMS deployment across
+derstandable, non-diagnostic explanations of risk and
+                                                                   a pilot district or a cluster of universities and CHW
+lifestyle recommendations that a user or CHW can
+                                                                   catchments, though it should be re-validated under real
+trust. For that purpose, a model that is roughly 60%
+                                                                   multi-user load (Section 10.3).
+accurate and 86% faithful is preferable to a model that
+is roughly 66% accurate and 33% faithful; the latter
+                                                                   8.2 Cost Considerations
+would frequently produce explanations that cannot be
+traced back to any evidence, undermining user trust                In typical cloud environments, renting a T4-class GPU
+and clinical safety even though its raw accuracy looks             costs on the order of tens to a few hundred US dollars
+better on paper.                                                   per month, depending on the provider and on utiliza-
+
+
+                                                               7
+HIDMS: Feasibility Report                                                                                                    UIU FYDP
+
+
+
+Table 4: MediPhi-Instruct results are consistent across two different GPU generations (Tesla L4 and Tesla T4), supporting reproducibility
+of the accuracy figures reported in this study.
+
+Aspect                            L4 Results                              T4 Results                 Consistency
+
+MediPhi, MedQA                   51.8 to 57.5%                              51.8%                    Same band (mid-50s)
+MediPhi,                              61%                                   63.06%                   Very consistent
+PubMedQA
+MediPhi,                               60%                                   60%                     Perfect match
+MMLU-Med
+Latency pattern               Sub-second to ∼2.5 s                      0.5 to 2.3 s                 Practical for interactive use
+Impact of                   Neutral on accuracy, adds               Improves small SLMs              Nuanced findings
+Retrieval                           evidence
+
+Table 5: Mean per-query energy consumption (Joules), representative SLM (MedGemma-4B class) vs. representative LLM (Llama-3.1-
+8B class).
+
+                         Benchmark          Configuration         SLM (J/query)          LLM (J/query)
+
+                         MedQA              Without Retrieval             87.08                  82.05
+                         MMLU-Med           Without Retrieval             84.63                  77.14
+                         PubMedQA           Without Retrieval             59.13                  54.02
+                         PubMedQA           With Retrieval                93.76                  87.18
+
+                                      Table 6: Hardware status snapshots at end of execution.
+
+Metric                                           SLM Run                                                 LLM Run
+
+Peak VRAM used                              5.00 / 15.0 GB (33.4%)                               9.39 / 15.0 GB (62.6%)
+Peak CUDA allocated                                4.014 GB                                             7.033 GB
+GPU utilization (end of                              11.0%                                                78.0%
+run)
+GPU power draw (end                                  54.04 W                                              62.11 W
+of run)
+System RAM used                             3.2 / 31.3 GB (11.9%)                                 2.6 / 31.3 GB (10.0%)
+CPU utilization                                     29.4%                                                 23.5%
+
+  Table 7: Retrieval quality metrics for the PubMedQA corpus (SLM and LLM configurations share the same retrieval pipeline).
+
+                   Dataset          Total     Eval.    MRR       R@1        R@3       R@5      R@10       Status
+
+                   PubMedQA          100       100      1.0000   0.6212    0.9242    0.9242    0.9545     Evaluated
+
+
+
+tion. For on-premise deployment, a single 15 GB GPU                    passage is almost always retrieved, and typically ranked
+node is a one-time capital expense plus local electricity              first. This means the flat-to-negative results observed
+and maintenance costs, a realistic proposition for a uni-              with Retrieval on MedQA and MMLU-Med (Section 5)
+versity, tertiary hospital, or regional health informatics             are attributable to the mismatch between those bench-
+centre in Bangladesh, and considerably more accessible                 marks’ question style and retrieval-based answering,
+than the data-center-scale infrastructure that closed,                 rather than to a weak retriever.
+very large proprietary models would require.
+                                                                       10. Feasibility Conclusion and Recommenda-
+9. Retrieval Quality                                                       tions
+
+Retrieval quality was evaluated independently of down-                 10.1 Is the System Feasible?
+stream QA accuracy, to isolate whether poor per-
+                                                                       Yes, with qualifications. The evidence in this report
+formance with Retrieval on some benchmarks (Sec-
+                                                                       supports feasibility of a locally deployable, open-weight,
+tion 5) stems from weak retrieval or from the generation
+                                                                       privacy-preserving medical AI component for HIDMS,
+model’s inability to use retrieved evidence well.
+                                                                       on infrastructure realistically available in Bangladesh:
+A Mean Reciprocal Rank (MRR) of 1.0000 combined
+with a Recall@3 of 0.9242 indicates the retrieval pipeline             • GPU infrastructure: a single commodity GPU
+itself is strong on PubMedQA; the correct supporting                     (15 GB VRAM class) comfortably runs all five candi-
+                                                                         date models at 4-bit quantization, with the medical
+
+
+                                                                   8
+HIDMS: Feasibility Report                                                                                      UIU FYDP
+
+
+
+                        Table 8: Recommended production configuration for the HIDMS medical AI layer.
+
+Component                   Recommended Choice
+
+Base model                  MedGemma-4B, 4-bit quantized
+Fallback model              MediPhi (∼3.8B) for lower-resource deployments
+Triage logic                Rule-based risk engine (no generative triage)
+Routine explanations        Medical SLM, without Retrieval
+Evidence-seeking            Medical SLM, with Retrieval (PubMed/guideline corpus)
+queries
+Retrieval index             500–2,000 chunks; FAISS; MiniLM embeddings
+Deployment topology         One Tesla T4-class GPU per regional HIDMS backend node
+Data residency              All inference and retrieval run on local infrastructure
+
+
+
+  SLMs using well under half of available VRAM, and                 HIDMS users.
+  supports an estimated 20,000–40,000 queries per day            • Pilot integration: embed the chosen medical SLM
+  (Section 8.1).                                                   (without, and conditionally with, Retrieval) behind
+• Data availability: public, peer-reviewed medical                 the HIDMS risk engine in a small-scale pilot (one
+  benchmark datasets and a modest retrieval corpus                 university plus one CHW catchment) and log usage,
+  provide a credible evaluation and grounding foun-                latency, and safety issues.
+  dation without requiring sensitive patient data up             • Ethical and data-sharing framework: develop
+  front.                                                           formal data-sharing agreements and ethics approvals
+• Model sourcing: open-weight models remove de-                    for gradually incorporating anonymised HIDMS com-
+  pendency on closed, paid APIs and support offline,               munity data into evaluation and fine-tuning, as
+  privacy-preserving deployment.                                   flagged in Section 2.2.
+                                                                 • Scaling plan: define criteria (accuracy, faithfulness,
+10.2 Recommendations for Model and Configura-                      latency, user satisfaction) for moving from pilot to
+     tion Choice                                                   district- or national-level deployment.
+• Favor a medical SLM (MedGemma-4B or MediPhi)                   • Field-level latency and energy testing under realistic
+  over a larger general LLM for production use, priori-            multi-user load, to validate the throughput estimate
+  tizing faithfulness and hallucination rate alongside             in Section 8.1 beyond the single-query benchmarking
+  raw accuracy; MedGemma-4B’s 85.8% faithfulness                   reported here.
+  vs. Llama-3.1-8B’s 33.5% is a decisive factor for a
+  system giving health guidance to the public.                   References
+• Apply retrieval selectively, only for literature-              All citations below were verified against their original
+  grounded, evidence-seeking queries (where it reliably          sources at the time of writing. One correction from the
+  helps, as with PubMedQA), rather than uniformly                original draft: the Internist-7B model paper is authored
+  across all query types.                                        by Griot et al. (2024), published in the Journal of the
+• Re-validate on target hardware before full deploy-             American Medical Informatics Association, not “Zhang
+  ment; results were shown to be consistent across               et al. (2025)” as in the earlier working notes.
+  two GPU generations (L4, T4), which is encouraging
+  but should be confirmed again on whatever specific             References
+  hardware HIDMS ultimately deploys to.
+                                                                  [1] Corbeil, J.-P., Ben Abacha, A., Michalopoulos, G.,
+These recommendations are summarised as a concrete                    Swazinna, P., Del-Agua, M., Tremblay, J., Daniel,
+production configuration below:                                       A. J., & Beaulieu, F. (2025). MediPhi: A collec-
+                                                                      tion of small language models adapted for clin-
+10.3 Next Steps                                                       ical natural language processing. arXiv preprint
+                                                                      arXiv:2505.10717.
+• Multilingual evaluation: test MedGemma-4B and
+  MediPhi on Bangla-translated medical QA items to                [2] Grattafiori, A., Dubey, A., Jauhri, A., Pandey, A.,
+  measure any performance loss and adjust prompts                     Kadian, A., Al-Dahle, A., et al. (2024). The Llama
+  accordingly.                                                        3 herd of models. arXiv preprint arXiv:2407.21783.
+• Corpus localisation: extend the retrieval cor-                  [3] Griot, M., Hemptinne, C., Vanderdonckt, J., &
+  pus with Bangladesh-specific NCD guidelines,                        Yuksel, D. (2024). Impact of high-quality, mixed-
+  antimicrobial-resistance (AMR) protocols, and rele-                 domain data on the performance of medical lan-
+  vant government circulars to improve relevance for                  guage models. Journal of the American Medical
+
+
+                                                             9
+HIDMS: Feasibility Report                                       UIU FYDP
+
+
+
+
+     Informatics Association, 31(9), 1875–1883. https:
+     //doi.org/10.1093/jamia/ocae120.
+
+ [4] Hendrycks, D., Burns, C., Basart, S., Zou,
+     A., Mazeika, M., Song, D., & Steinhardt, J.
+     (2021). Measuring massive multitask language un-
+     derstanding. International Conference on Learn-
+     ing Representations (ICLR 2021). arXiv preprint
+     arXiv:2009.03300.
+
+ [5] Jiang, A. Q., Sablayrolles, A., Mensch, A., Bam-
+     ford, C., Chaplot, D. S., de las Casas, D., Bres-
+     sand, F., Lengyel, G., Lample, G., Saulnier, L.,
+     Lavaud, L. R., Lachaux, M.-A., Stock, P., Le
+     Scao, T., Lavril, T., Wang, T., Lacroix, T., &
+     El Sayed, W. (2023). Mistral 7B. arXiv preprint
+     arXiv:2310.06825.
+
+ [6] Jin, D., Pan, E., Oufattole, N., Weng, W.-H., Fang,
+     H., & Szolovits, P. (2021). What disease does this
+     patient have? A large-scale open domain question
+     answering dataset from medical exams. Applied Sci-
+     ences, 11(14), 6421. (MedQA-USMLE benchmark;
+     originally released as arXiv:2009.13081, 2020.)
+
+ [7] Jin, Q., Dhingra, B., Liu, Z., Cohen, W. W., & Lu,
+     X. (2019). PubMedQA: A dataset for biomedical re-
+     search question answering. Proceedings of the 2019
+     Conference on Empirical Methods in Natural Lan-
+     guage Processing (EMNLP-IJCNLP), 2567–2577.
+     arXiv preprint arXiv:1909.06146.
+
+ [8] Sellergren, A., Kazemzadeh, S., Jaroensri, T.,
+     Kiraly, A., Traverse, M., Kohlberger, T., Xu,
+     S., Jamil, F., Hughes, C., Lau, C., et al.
+     (2025). MedGemma technical report. arXiv preprint
+     arXiv:2507.05201.
+
+
+
+
+                                                           10
+

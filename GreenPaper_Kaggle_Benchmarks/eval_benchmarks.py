@@ -107,14 +107,14 @@ benchmarks (not per dataset). RAG FAISS + hybrid reranker are **prewarmed**; cro
   ``paper_source_manifest.jsonl`` (same folder). Gold: ``salmashopna/rag-index-gold`` +
   ``pubmedqa_gold_manifest.json``. Fallbacks: ``hafijur222/rag-index``, ``sifatali008/rag-index``.
 
-**Local / repo ``kaggle_working/rag_index`` (two corpora):**
+**Local / repo ``kaggle_working/rag_index`` (corpora):**
 
-- **Default (paper experiments & benchmarks):** ``chunks.jsonl`` + ``index.faiss`` — typically **~25k** non-leaking
-  chunks (``build_external_corpus.py`` + ``build_rag_index.py``).
+- **External ~25k:** ``chunks.jsonl`` + ``index.faiss`` — ``--rag_corpus external`` / ``GP_CORPUS=external``.
 - **IEEE Access 115-doc corpus:** ``chunks_paper_556.jsonl`` + ``index_paper_556.faiss`` (556 segments);
-  optional metadata ``paper_corpus_stats.json``, ``paper_source_manifest.jsonl``.
-  Use ``--rag_paper_corpus`` or ``GP_RAG_PAPER_556=1`` with ``--rag_index_dir`` pointing at that folder
-  (or rely on ``/kaggle/working/rag_index`` after you copy both file pairs there).
+  ``--rag_corpus paper_556`` / ``GP_RAG_PAPER_556=1`` / ``--rag_paper_corpus``.
+- **T1 extended corpus:** ``chunks_paper_t1.jsonl`` + ``index_paper_t1.faiss`` (~1000 docs / ~5500 chunks);
+  preferred when present for the 15×7 extension. ``--rag_corpus paper_t1`` / ``GP_CORPUS=paper_t1``.
+  Build: ``python build_all_rag_indexes.py --rebuild paper_t1``.
 
 Override with ``GP_RAG_DATASET_DIR`` or ``--rag_index_dir``. Colab staging copy (optional):
 ``/content/rag_index``. Kaggle staging: ``/kaggle/working/rag_index`` (set ``GP_RAG_FORCE_STAGE=1``).
@@ -3041,7 +3041,17 @@ def _medmcqa_answer_letter(row: Dict[str, Any]) -> str:
 def _load_medmcqa(split: str = "validation") -> List[Dict[str, Any]]:
     load_dataset = _import_load_dataset()
 
-    ds = load_dataset("medmcqa", split=split)
+    ds = None
+    last_err: Optional[Exception] = None
+    for repo in ("openlifescienceai/medmcqa", "medmcqa"):
+        try:
+            ds = load_dataset(repo, split=split)
+            break
+        except Exception as ex:
+            last_err = ex
+            continue
+    if ds is None:
+        raise RuntimeError(f"Could not load MedMCQA: {last_err}")
     items: List[Dict[str, Any]] = []
     for row in ds:
         choices = [row.get("opa"), row.get("opb"), row.get("opc"), row.get("opd")]
@@ -3053,6 +3063,29 @@ def _load_medmcqa(split: str = "validation") -> List[Dict[str, Any]]:
                 "answer": _medmcqa_answer_letter(row),
             }
         )
+    return items
+
+
+def _load_medmcqa_pool_for_gold(n_pool: int = 400) -> List[Dict[str, Any]]:
+    items: List[Dict[str, Any]] = []
+    for split in ("validation", "train"):
+        try:
+            items = _load_medmcqa(split)
+        except Exception as ex:
+            print(f"  MedMCQA {split} unavailable: {ex}", flush=True)
+            continue
+        if items:
+            break
+    if not items:
+        print("MedMCQA gold pool unavailable — skipping", flush=True)
+        return []
+    for i, it in enumerate(items):
+        if not str(it.get("id") or "").strip():
+            it["id"] = f"medmcqa_{i}"
+    seed = 44  # GOLD_MCQ_HOLDOUT_SEED_MEDMCQA
+    if len(items) > n_pool:
+        items = random.Random(seed).sample(items, n_pool)
+    print(f"MedMCQA gold pool: n={len(items)} (target {n_pool})", flush=True)
     return items
 
 
@@ -3282,12 +3315,17 @@ def _parse_pubmed_model_answer(raw: str) -> str:
     return _normalize_pubmed_label(str(raw).strip().lower())
 
 
-def _flatten_pubmed_context(context_field: str) -> str:
+def _flatten_pubmed_context(context_field: Any) -> str:
     """
-    PubMedQA stores ``context`` as a stringified dict with ``contexts`` (abstract snippets).
+    PubMedQA stores ``context`` as a dict or stringified dict with ``contexts`` (abstract snippets).
     Join those strings for real prompts; fall back to raw text if parsing fails.
     """
-    raw = (context_field or "").strip()
+    if isinstance(context_field, dict):
+        ctxs = context_field.get("contexts")
+        if isinstance(ctxs, list) and ctxs:
+            return "\n\n".join(str(c).strip() for c in ctxs if c)
+        return str(context_field.get("context") or "").strip()
+    raw = str(context_field or "").strip()
     if not raw:
         return ""
     if raw.startswith("{") and "contexts" in raw:
@@ -3295,7 +3333,7 @@ def _flatten_pubmed_context(context_field: str) -> str:
             import ast
 
             d = ast.literal_eval(raw)
-            ctxs = d.get("contexts")
+            ctxs = d.get("contexts") if isinstance(d, dict) else None
             if isinstance(ctxs, list) and ctxs:
                 return "\n\n".join(str(c).strip() for c in ctxs if c)
         except (SyntaxError, ValueError, TypeError):
@@ -3352,21 +3390,34 @@ def _pubmedqa_max_new_tokens(model_key: str = "", effective_rag: bool = False) -
 def _load_pubmedqa_labeled_rows(split: str = PUBMEDQA_LABELED_SPLIT) -> List[Dict[str, Any]]:
     load_dataset = _import_load_dataset()
 
-    ds = load_dataset("pubmed_qa", "pqa_labeled", split=split)
+    ds = None
+    for repo in ("qiaojin/PubMedQA", "pubmed_qa"):
+        try:
+            ds = load_dataset(repo, "pqa_labeled", split=split)
+            break
+        except Exception as ex:
+            print(f"  pubmedqa load {repo!r} failed: {ex}", flush=True)
+    if ds is None:
+        raise RuntimeError("Could not load PubMedQA pqa_labeled from Hub")
     items: List[Dict[str, Any]] = []
     for row in ds:
         dec = _normalize_pubmed_label(str(row.get("final_decision") or row.get("answer") or ""))
         if not dec:
             continue
         pid = row.get("pubid", row.get("id", ""))
-        ctx_raw = str(row.get("context") or "").strip()
-        ctx_flat = _flatten_pubmed_context(ctx_raw)
+        ctx_raw = row.get("context")
+        if isinstance(ctx_raw, dict):
+            ctx_flat = _flatten_pubmed_context(ctx_raw)
+            ctx_stored = json.dumps(ctx_raw, ensure_ascii=False)
+        else:
+            ctx_stored = str(ctx_raw or "").strip()
+            ctx_flat = _flatten_pubmed_context(ctx_stored)
         items.append(
             {
                 "id": str(pid),
                 "question": str(row.get("question") or "").strip(),
                 "context": ctx_flat,
-                "context_raw_stored": ctx_raw,
+                "context_raw_stored": ctx_stored,
                 "long_answer": str(row.get("long_answer") or "").strip(),
                 "answer": dec,
             }
@@ -3730,11 +3781,26 @@ def _write_pubmedqa_gold_chunk_lines(
     return n_lines
 
 
-# Unified gold index: PubMedQA + MedQA + MMLU-Med (1000 items × 2 chunks × 4 types / dataset)
+# Unified gold index: even per-dataset slices for multi-benchmark fairness (15 models × 7 QA).
+# Default pool 400 items → ~800 chunks/dataset (question + long) so 7 datasets ≈ 5600 ≈ T1 scale.
 GOLD_MCQ_POOL_SIZE = 1000
+GOLD_EVEN_POOL_SIZE = 400
 GOLD_MCQ_HOLDOUT_FRAC = 0.2
 GOLD_MCQ_HOLDOUT_SEED_MEDQA = 42
 GOLD_MCQ_HOLDOUT_SEED_MMLU = 43
+GOLD_MCQ_HOLDOUT_SEED_MEDMCQA = 44
+GOLD_MCQ_HOLDOUT_SEED_CAREQA = 45
+GOLD_MCQ_HOLDOUT_SEED_MEDQUAD = 46
+GOLD_MCQ_HOLDOUT_SEED_MEDBULLETS = 47
+GOLD_EVEN_DATASETS = (
+    "pubmedqa",
+    "medqa",
+    "mmlu_med",
+    "medmcqa",
+    "careqa",
+    "medquad",
+    "medbullets",
+)
 
 
 def _format_mcq_question_block(item: Dict[str, Any]) -> str:
@@ -3837,7 +3903,15 @@ def _load_medqa_pool_for_gold(n_pool: int = GOLD_MCQ_POOL_SIZE) -> List[Dict[str
 
 
 def _load_mmlu_med_pool_for_gold(n_pool: int = GOLD_MCQ_POOL_SIZE) -> List[Dict[str, Any]]:
-    items = _load_mmlu_med("train")
+    items: List[Dict[str, Any]] = []
+    for split in ("test", "validation", "dev", "train"):
+        try:
+            items = _load_mmlu_med(split)
+        except Exception as ex:
+            print(f"  MMLU-Med split {split!r} unavailable: {ex}", flush=True)
+            continue
+        if items:
+            break
     if len(items) > n_pool:
         items = random.Random(GOLD_MCQ_HOLDOUT_SEED_MMLU).sample(items, n_pool)
     if len(items) < int(n_pool * (1 - GOLD_MCQ_HOLDOUT_FRAC)):
@@ -3857,21 +3931,204 @@ def _split_items_corpus_eval(
     return _split_pubmedqa_corpus_eval(items, seed=seed, holdout_frac=holdout_frac)
 
 
+def _load_careqa_pool_for_gold(n_pool: int = GOLD_EVEN_POOL_SIZE) -> List[Dict[str, Any]]:
+    load_dataset = _import_load_dataset()
+    items: List[Dict[str, Any]] = []
+    errors: List[str] = []
+    for args in (
+        ("HPAI-BSC/CareQA", "CareQA_en"),
+        ("HPAI-BSC/CareQA", "CareQA_en_open"),
+        ("HPAI-BSC/CareQA", "CareQA_es"),
+    ):
+        name, config = args
+        try:
+            if config:
+                ds = load_dataset(name, config, split="test")
+            else:
+                ds = load_dataset(name, split="test")
+        except Exception:
+            try:
+                if config:
+                    ds = load_dataset(name, config, split="train")
+                else:
+                    ds = load_dataset(name, split="train")
+            except Exception as ex:
+                errors.append(f"{name}/{config}: {ex}")
+                continue
+        for i, row in enumerate(ds):
+            q = str(row.get("question") or row.get("Question") or "").strip()
+            if not q:
+                continue
+            opts = row.get("options") or row.get("choices") or []
+            if isinstance(opts, dict):
+                choices = [opts.get(k, "") for k in ("A", "B", "C", "D")]
+            elif isinstance(opts, list):
+                choices = list(opts)[:4]
+            else:
+                choices = [
+                    row.get("opa") or row.get("A") or "",
+                    row.get("opb") or row.get("B") or "",
+                    row.get("opc") or row.get("C") or "",
+                    row.get("opd") or row.get("D") or "",
+                ]
+            ans = str(row.get("answer") or row.get("correct_answer") or row.get("label") or "").strip()
+            if ans.isdigit():
+                ans = chr(ord("A") + int(ans)) if int(ans) < 4 else ans
+            ans = ans.upper()[:1] if ans else "A"
+            items.append(
+                {
+                    "id": str(row.get("id") or f"careqa_{i}"),
+                    "question": q,
+                    "choices": [str(c) for c in choices],
+                    "answer": ans,
+                    "subject": str(row.get("category") or row.get("subject") or ""),
+                }
+            )
+        if items:
+            break
+    if not items:
+        print(f"CareQA gold pool unavailable ({'; '.join(errors)[:300]})", flush=True)
+        return []
+    if len(items) > n_pool:
+        items = random.Random(GOLD_MCQ_HOLDOUT_SEED_CAREQA).sample(items, n_pool)
+    print(f"CareQA gold pool: n={len(items)} (target {n_pool})", flush=True)
+    return items
+
+
+def _load_medquad_pool_for_gold(n_pool: int = GOLD_EVEN_POOL_SIZE) -> List[Dict[str, Any]]:
+    load_dataset = _import_load_dataset()
+    try:
+        ds = load_dataset("keivalya/MedQuad-MedicalQnADataset", split="train")
+    except Exception as ex:
+        print(f"MedQuAD gold pool unavailable: {ex}", flush=True)
+        return []
+    items: List[Dict[str, Any]] = []
+    for i, row in enumerate(ds):
+        q = str(row.get("Question") or row.get("question") or "").strip()
+        a = str(row.get("Answer") or row.get("answer") or "").strip()
+        if len(q) < 8 or len(a) < 40:
+            continue
+        items.append(
+            {
+                "id": f"medquad_{i}",
+                "question": q,
+                "choices": [],
+                "answer": "",
+                "context": a,
+                "long_answer": a,
+                "subject": str(row.get("qtype") or "faq"),
+            }
+        )
+    if len(items) > n_pool:
+        items = random.Random(GOLD_MCQ_HOLDOUT_SEED_MEDQUAD).sample(items, n_pool)
+    print(f"MedQuAD gold pool: n={len(items)} (target {n_pool})", flush=True)
+    return items
+
+
+def _load_medbullets_pool_for_gold(n_pool: int = GOLD_EVEN_POOL_SIZE) -> List[Dict[str, Any]]:
+    """Best-effort Medbullets-style pool; returns [] if no public HF split is available."""
+    load_dataset = _import_load_dataset()
+    for name, config, split in (
+        ("medbullets/medbullets", None, "train"),
+        ("JesseLiu/medbullets", None, "train"),
+    ):
+        try:
+            ds = load_dataset(name, config, split=split) if config else load_dataset(name, split=split)
+        except Exception:
+            continue
+        items: List[Dict[str, Any]] = []
+        for i, row in enumerate(ds):
+            q = str(row.get("question") or row.get("Question") or "").strip()
+            if not q:
+                continue
+            choices = row.get("options") or row.get("choices") or []
+            if isinstance(choices, dict):
+                choices = [choices.get(k, "") for k in ("A", "B", "C", "D", "E")]
+            ans = str(row.get("answer") or row.get("correct_answer") or "").strip().upper()[:1]
+            items.append(
+                {
+                    "id": str(row.get("id") or f"medbullets_{i}"),
+                    "question": q,
+                    "choices": [str(c) for c in list(choices)[:5]],
+                    "answer": ans or "A",
+                }
+            )
+        if items:
+            if len(items) > n_pool:
+                items = random.Random(GOLD_MCQ_HOLDOUT_SEED_MEDBULLETS).sample(items, n_pool)
+            print(f"Medbullets gold pool: n={len(items)} (target {n_pool})", flush=True)
+            return items
+    print("Medbullets gold pool unavailable — redistributing budget across other datasets", flush=True)
+    return []
+
+
+def _write_faq_gold_chunk_lines(
+    f: Any,
+    item: Dict[str, Any],
+    *,
+    source_prefix: str,
+    chunk_type: str,
+) -> int:
+    """Short-question FAQ gold: index answer text (context / long_answer)."""
+    item_id = str(item.get("id") or "").strip()
+    context = str(item.get("context") or item.get("long_answer") or "").strip()
+    if not item_id or len(context) < 40:
+        return 0
+    q = str(item.get("question") or "").strip()
+    primary = f"FAQ: {q}\n\n{context}" if q else context
+    n_lines = 0
+    f.write(
+        json.dumps(
+            {
+                "source": f"{source_prefix}_{item_id}",
+                "text": primary[:12_000],
+                "item_id": item_id,
+                "chunk_type": chunk_type,
+                "dataset": source_prefix,
+            },
+            ensure_ascii=False,
+        )
+        + "\n"
+    )
+    n_lines += 1
+    if len(context) > 80:
+        f.write(
+            json.dumps(
+                {
+                    "source": f"{source_prefix}_{item_id}_long",
+                    "text": context[:12_000],
+                    "item_id": item_id,
+                    "chunk_type": f"{chunk_type}_long_answer",
+                    "dataset": source_prefix,
+                },
+                ensure_ascii=False,
+            )
+            + "\n"
+        )
+        n_lines += 1
+    return n_lines
+
+
 def _write_unified_gold_manifest(out_dir: str, sections: Dict[str, Any]) -> str:
     path = os.path.join(out_dir, "pubmedqa_gold_manifest.json")
+    n_sections = max(1, len(sections))
     payload: Dict[str, Any] = {
         "version": GP_BUNDLE_VERSION,
         "unified_gold_index": True,
-        "datasets_in_index": ["pubmedqa", "medqa", "mmlu_med"],
-        "chunks_per_dataset": 2000,
+        "even_distribution": True,
+        "datasets_in_index": list(sections.keys()),
+        "chunks_per_dataset_target": GOLD_EVEN_POOL_SIZE * 2,
         "chunk_type_counts_per_dataset": {
-            "corpus_holdout": 800,
-            "corpus_holdout_long_answer": 800,
-            "eval_holdout": 200,
-            "eval_holdout_long_answer": 200,
+            "corpus_holdout": int(GOLD_EVEN_POOL_SIZE * (1 - GOLD_MCQ_HOLDOUT_FRAC)),
+            "corpus_holdout_long_answer": int(GOLD_EVEN_POOL_SIZE * (1 - GOLD_MCQ_HOLDOUT_FRAC)),
+            "eval_holdout": int(GOLD_EVEN_POOL_SIZE * GOLD_MCQ_HOLDOUT_FRAC),
+            "eval_holdout_long_answer": int(GOLD_EVEN_POOL_SIZE * GOLD_MCQ_HOLDOUT_FRAC),
         },
+        "n_even_datasets": n_sections,
         "task_rag_uses_primary_external_index": False,
         "sections": sections,
+        "bias_note": "Equal per-dataset gold slices so Recall@K / Retrieval is not PubMedQA-only biased; "
+        "shared T1 background corpus is identical for all models.",
     }
     pq = sections.get("pubmedqa") or {}
     payload.update(
@@ -3911,34 +4168,44 @@ def _build_pubmedqa_only_gold_index(out_dir: str, max_items: int = 0) -> str:
 
 def build_pubmedqa_gold_index(out_dir: str, max_items: int = 0) -> str:
     """
-    Build unified ``chunks.jsonl``: PubMedQA + MedQA + MMLU-Med gold corpora.
+    Build even multi-dataset gold ``chunks.jsonl`` for unbiased Retrieval across models/tasks.
 
-    Each dataset: 1000 items → 200 eval + 800 corpus × 2 rows = 2000 chunks.
-    Total: 6000 chunks (same structure as PubMedQA for all three).
+    Default: equal ~400-item pools (≈800 chunks) for each available dataset among
+    PubMedQA, MedQA, MMLU-Med, MedMCQA, CareQA, MedQuAD, Medbullets.
+    Missing optional datasets redistribute nothing — other datasets keep equal targets.
     """
     os.makedirs(out_dir, exist_ok=True)
-    pq_state = _ensure_pubmedqa_split_loaded()
-    corpus_pq = list(pq_state["corpus_items"])
-    eval_pq = list(pq_state["eval_items"])
-    if max_items > 0 and len(corpus_pq) > max_items:
-        corpus_pq = random.Random(42).sample(corpus_pq, max_items)
+    pool = GOLD_EVEN_POOL_SIZE
+    if max_items > 0:
+        pool = min(pool, max_items)
 
-    medqa_all = _load_medqa_pool_for_gold()
-    eval_mq, corpus_mq, hold_mq, _ = _split_items_corpus_eval(
-        medqa_all, seed=GOLD_MCQ_HOLDOUT_SEED_MEDQA
+    # PubMedQA: subsample labeled set to even pool, then hold out 20%
+    pq_all = _load_pubmedqa_labeled_rows()
+    if len(pq_all) > pool:
+        pq_all = random.Random(_pubmedqa_holdout_seed()).sample(pq_all, pool)
+    eval_pq, corpus_pq, _, _ = _split_pubmedqa_corpus_eval(
+        pq_all, seed=_pubmedqa_holdout_seed(), holdout_frac=_pubmedqa_holdout_frac()
     )
 
-    mmlu_all = _load_mmlu_med_pool_for_gold()
-    eval_mm, corpus_mm, hold_mm, _ = _split_items_corpus_eval(
-        mmlu_all, seed=GOLD_MCQ_HOLDOUT_SEED_MMLU
-    )
+    specs: List[Tuple[str, List[Dict[str, Any]], int, str, str]] = []
+    # (name, items, seed, writer_mode, hf_note)
+    specs.append(("medqa", _load_medqa_pool_for_gold(pool), GOLD_MCQ_HOLDOUT_SEED_MEDQA, "mcq", "nnilayy/medqa-usmle"))
+    specs.append(("mmlu_med", _load_mmlu_med_pool_for_gold(pool), GOLD_MCQ_HOLDOUT_SEED_MMLU, "mcq", "cais/mmlu medical"))
+    specs.append(("medmcqa", _load_medmcqa_pool_for_gold(pool), GOLD_MCQ_HOLDOUT_SEED_MEDMCQA, "mcq", "medmcqa"))
+    care = _load_careqa_pool_for_gold(pool)
+    if care:
+        specs.append(("careqa", care, GOLD_MCQ_HOLDOUT_SEED_CAREQA, "mcq", "HPAI-BSC/CareQA"))
+    mq = _load_medquad_pool_for_gold(pool)
+    if mq:
+        specs.append(("medquad", mq, GOLD_MCQ_HOLDOUT_SEED_MEDQUAD, "faq", "keivalya/MedQuad-MedicalQnADataset"))
+    mb = _load_medbullets_pool_for_gold(pool)
+    if mb:
+        specs.append(("medbullets", mb, GOLD_MCQ_HOLDOUT_SEED_MEDBULLETS, "mcq", "medbullets"))
 
     chunks_path = os.path.join(out_dir, "chunks.jsonl")
-    counts: Dict[str, int] = {
-        "pubmedqa": 0,
-        "medqa": 0,
-        "mmlu_med": 0,
-    }
+    counts: Dict[str, int] = {"pubmedqa": 0}
+    sections: Dict[str, Any] = {}
+
     with open(chunks_path, "w", encoding="utf-8") as f:
         for item in corpus_pq:
             counts["pubmedqa"] += _write_pubmedqa_gold_chunk_lines(
@@ -3948,62 +4215,77 @@ def build_pubmedqa_gold_index(out_dir: str, max_items: int = 0) -> str:
             counts["pubmedqa"] += _write_pubmedqa_gold_chunk_lines(
                 f, item, chunk_type="eval_holdout"
             )
-        for item in corpus_mq:
-            counts["medqa"] += _write_mcq_gold_chunk_lines(
-                f, item, source_prefix="medqa", chunk_type="corpus_holdout"
-            )
-        for item in eval_mq:
-            counts["medqa"] += _write_mcq_gold_chunk_lines(
-                f, item, source_prefix="medqa", chunk_type="eval_holdout"
-            )
-        for item in corpus_mm:
-            counts["mmlu_med"] += _write_mcq_gold_chunk_lines(
-                f, item, source_prefix="mmlu_med", chunk_type="corpus_holdout"
-            )
-        for item in eval_mm:
-            counts["mmlu_med"] += _write_mcq_gold_chunk_lines(
-                f, item, source_prefix="mmlu_med", chunk_type="eval_holdout"
-            )
+        sections["pubmedqa"] = {
+            "n_all": len(pq_all),
+            "n_eval": len(eval_pq),
+            "n_corpus": len(corpus_pq),
+            "n_chunks": counts["pubmedqa"],
+            "eval_split_descriptor": _pubmedqa_eval_split_descriptor(),
+            "hf_config": "qiaojin/PubMedQA pqa_labeled (even pool)",
+        }
 
-    n_lines = sum(counts.values())
-    manifest_path = _write_unified_gold_manifest(
-        out_dir,
-        {
-            "pubmedqa": {
-                "n_all": pq_state.get("n_all"),
-                "n_eval": len(eval_pq),
-                "n_corpus": len(corpus_pq),
-                "n_chunks": counts["pubmedqa"],
-                "eval_split_descriptor": pq_state.get("eval_split_descriptor"),
-                "hf_config": pq_state.get("hf_config"),
-            },
-            "medqa": {
-                "n_all": len(medqa_all),
-                "n_eval": len(eval_mq),
-                "n_corpus": len(corpus_mq),
-                "n_chunks": counts["medqa"],
-                "holdout_seed": GOLD_MCQ_HOLDOUT_SEED_MEDQA,
-                "hf_config": "nnilayy/medqa-usmle/train+validation",
-            },
-            "mmlu_med": {
-                "n_all": len(mmlu_all),
-                "n_eval": len(eval_mm),
-                "n_corpus": len(corpus_mm),
-                "n_chunks": counts["mmlu_med"],
-                "holdout_seed": GOLD_MCQ_HOLDOUT_SEED_MMLU,
-                "hf_config": "cais/mmlu (6 medical subjects, train)",
-            },
-        },
-    )
-    missing = _gold_index_missing_eval_pubids(out_dir, _pubmedqa_eval_pubids())
+        for name, items, seed, mode, hf_note in specs:
+            if not items:
+                continue
+            eval_i, corpus_i, _, _ = _split_items_corpus_eval(items, seed=seed)
+            counts[name] = 0
+            for item in corpus_i:
+                if mode == "faq":
+                    counts[name] += _write_faq_gold_chunk_lines(
+                        f, item, source_prefix=name, chunk_type="corpus_holdout"
+                    )
+                else:
+                    counts[name] += _write_mcq_gold_chunk_lines(
+                        f, item, source_prefix=name, chunk_type="corpus_holdout"
+                    )
+            for item in eval_i:
+                if mode == "faq":
+                    counts[name] += _write_faq_gold_chunk_lines(
+                        f, item, source_prefix=name, chunk_type="eval_holdout"
+                    )
+                else:
+                    counts[name] += _write_mcq_gold_chunk_lines(
+                        f, item, source_prefix=name, chunk_type="eval_holdout"
+                    )
+            sections[name] = {
+                "n_all": len(items),
+                "n_eval": len(eval_i),
+                "n_corpus": len(corpus_i),
+                "n_chunks": counts[name],
+                "holdout_seed": seed,
+                "hf_config": hf_note,
+            }
+
+    # Append shared T1 background (identical for every model — no model-specific bias)
+    t1_added = append_t1_corpus_to_gold(out_dir)
+    counts["t1_background"] = t1_added
+
+    n_lines = sum(v for k, v in counts.items() if k != "t1_background") + t1_added
+    # recount file lines for accuracy
+    with open(chunks_path, encoding="utf-8") as cf:
+        n_lines = sum(1 for line in cf if line.strip())
+
+    manifest_path = _write_unified_gold_manifest(out_dir, sections)
+    if os.path.isfile(manifest_path):
+        meta = json.loads(open(manifest_path, encoding="utf-8").read())
+        meta["n_t1_background_chunks"] = t1_added
+        meta["mcq_corpus_source"] = "chunks_paper_t1.jsonl"
+        meta["chunk_counts"] = counts
+        meta["n_total_chunks"] = n_lines
+        with open(manifest_path, "w", encoding="utf-8") as mf:
+            json.dump(meta, mf, ensure_ascii=False, indent=2)
+
+    missing = _gold_index_missing_eval_pubids(out_dir, {str(x.get("id")) for x in eval_pq})
     if missing:
         raise RuntimeError(
             f"Gold index at {out_dir!r} is missing {len(missing)} eval-holdout PMIDs "
             f"(e.g. {missing[:5]}). recall@k cannot be computed."
         )
+    even_counts = {k: v for k, v in counts.items() if k not in ("t1_background",)}
     print(
-        f"build_unified_gold_index: {n_lines} chunks -> {chunks_path!r}\n"
-        f"  pubmedqa={counts['pubmedqa']} medqa={counts['medqa']} mmlu_med={counts['mmlu_med']}\n"
+        f"build_even_gold_index: {n_lines} chunks -> {chunks_path!r}\n"
+        f"  per-dataset: {even_counts}\n"
+        f"  t1_background={t1_added}\n"
         f"  manifest: {manifest_path!r}",
         flush=True,
     )
@@ -4024,12 +4306,80 @@ def _default_paper_556_chunks_path() -> str:
     return ""
 
 
-def append_paper_556_to_gold(out_dir: str, *, paper_chunks_path: str = "") -> int:
-    """
-    Append IEEE paper-556 corpus (MedQA + MMLU-Med RAG) to gold ``chunks.jsonl``.
+def _default_paper_t1_chunks_path() -> str:
+    here = os.path.dirname(os.path.abspath(__file__))
+    env = (os.environ.get("PAPER_T1_CHUNKS") or os.environ.get("GP_T1_CHUNKS") or "").strip()
+    if env and os.path.isfile(env):
+        return env
+    for cand in (
+        os.path.join(here, "kaggle_working", "rag_index", "chunks_paper_t1.jsonl"),
+        os.path.join("/kaggle/working/rag_index", "chunks_paper_t1.jsonl"),
+    ):
+        if os.path.isfile(cand):
+            return cand
+    return ""
 
-    Skips if ``mcq_corpus`` rows are already present. Returns number of lines appended.
+
+def append_t1_corpus_to_gold(out_dir: str, *, paper_chunks_path: str = "") -> int:
     """
+    Append T1 (~5500) shared background corpus to gold index.
+
+    Tagged for all extended QA datasets so every model sees the same Retrieval background.
+    """
+    chunks_path = os.path.join(os.path.abspath(out_dir), "chunks.jsonl")
+    if not os.path.isfile(chunks_path):
+        raise FileNotFoundError(f"Gold chunks missing: {chunks_path!r}")
+
+    existing_t1 = 0
+    with open(chunks_path, encoding="utf-8") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            obj = json.loads(line)
+            if obj.get("chunk_type") == "t1_background" or (
+                obj.get("chunk_type") == "mcq_corpus" and "t1" in str(obj.get("datasets") or "")
+            ):
+                existing_t1 += 1
+    if existing_t1 >= 1000:
+        print(f"append_t1_corpus_to_gold: skip — {existing_t1} t1 rows already present", flush=True)
+        return 0
+
+    paper_path = paper_chunks_path.strip() or _default_paper_t1_chunks_path() or _default_paper_556_chunks_path()
+    if not paper_path or not os.path.isfile(paper_path):
+        print(
+            "append_t1_corpus_to_gold: WARNING — no chunks_paper_t1.jsonl (or 556 fallback); "
+            "gold will be task slices only.",
+            flush=True,
+        )
+        return 0
+
+    datasets_tag = list(GOLD_EVEN_DATASETS)
+    added = 0
+    with open(chunks_path, "a", encoding="utf-8") as out_f:
+        with open(paper_path, encoding="utf-8") as in_f:
+            for line in in_f:
+                line = line.strip()
+                if not line:
+                    continue
+                obj = json.loads(line)
+                obj["chunk_type"] = "t1_background"
+                obj["datasets"] = datasets_tag
+                out_f.write(json.dumps(obj, ensure_ascii=False) + "\n")
+                added += 1
+
+    print(
+        f"append_t1_corpus_to_gold: +{added} background chunks from {paper_path!r} -> {chunks_path!r}",
+        flush=True,
+    )
+    return added
+
+
+def append_paper_556_to_gold(out_dir: str, *, paper_chunks_path: str = "") -> int:
+    """Backward-compatible alias: prefer T1 background when available."""
+    t1 = _default_paper_t1_chunks_path()
+    if t1 and not paper_chunks_path.strip():
+        return append_t1_corpus_to_gold(out_dir, paper_chunks_path=t1)
+    # Legacy paper-556 path
     chunks_path = os.path.join(os.path.abspath(out_dir), "chunks.jsonl")
     if not os.path.isfile(chunks_path):
         raise FileNotFoundError(f"Gold chunks missing: {chunks_path!r}")
@@ -4040,13 +4390,13 @@ def append_paper_556_to_gold(out_dir: str, *, paper_chunks_path: str = "") -> in
             if not line.strip():
                 continue
             obj = json.loads(line)
-            if obj.get("chunk_type") == "mcq_corpus" or str(obj.get("source", "")).startswith(
-                ("guideline_", "pubmed_")
+            if obj.get("chunk_type") in ("mcq_corpus", "t1_background") or str(obj.get("source", "")).startswith(
+                ("guideline_", "pubmed_", "medquad_")
             ):
                 existing_mcq += 1
     if existing_mcq >= 100:
         print(
-            f"append_paper_556_to_gold: skip — {existing_mcq} mcq_corpus rows already in {chunks_path!r}",
+            f"append_paper_556_to_gold: skip — {existing_mcq} background rows already in {chunks_path!r}",
             flush=True,
         )
         return 0
@@ -4054,7 +4404,7 @@ def append_paper_556_to_gold(out_dir: str, *, paper_chunks_path: str = "") -> in
     paper_path = paper_chunks_path.strip() or _default_paper_556_chunks_path()
     if not paper_path or not os.path.isfile(paper_path):
         raise FileNotFoundError(
-            "Paper-556 chunks not found. Run build_paper_corpus.py or set PAPER_556_CHUNKS."
+            "Paper corpus chunks not found. Run build_t1_extended_corpus.py or build_paper_corpus.py."
         )
 
     added = 0
@@ -4074,10 +4424,7 @@ def append_paper_556_to_gold(out_dir: str, *, paper_chunks_path: str = "") -> in
     if os.path.isfile(manifest_path):
         meta = json.loads(open(manifest_path, encoding="utf-8").read())
         meta["n_medqa_mmlu_chunks"] = added
-        meta["datasets_in_index"] = ["pubmedqa", "medqa", "mmlu_med"]
         meta["mcq_corpus_source"] = os.path.basename(paper_path)
-        meta["task_rag_uses_primary_external_index"] = False
-        meta["unified_gold_index"] = True
         with open(manifest_path, "w", encoding="utf-8") as mf:
             json.dump(meta, mf, ensure_ascii=False, indent=2)
 
@@ -5217,8 +5564,14 @@ KAGGLE_RAG_CHUNKS_JSONL = os.path.join(KAGGLE_RAG_DATASET_DIR, "chunks.jsonl")
 KAGGLE_RAG_FAISS_INDEX = os.path.join(KAGGLE_RAG_DATASET_DIR, "index.faiss")
 KAGGLE_RAG_CHUNKS_PAPER_556_JSONL = os.path.join(KAGGLE_RAG_DATASET_DIR, "chunks_paper_556.jsonl")
 KAGGLE_RAG_FAISS_PAPER_556 = os.path.join(KAGGLE_RAG_DATASET_DIR, "index_paper_556.faiss")
+KAGGLE_RAG_CHUNKS_PAPER_T1_JSONL = os.path.join(KAGGLE_RAG_DATASET_DIR, "chunks_paper_t1.jsonl")
+KAGGLE_RAG_FAISS_PAPER_T1 = os.path.join(KAGGLE_RAG_DATASET_DIR, "index_paper_t1.faiss")
 KAGGLE_RAG_PAPER_CORPUS_STATS_JSON = os.path.join(KAGGLE_RAG_DATASET_DIR, "paper_corpus_stats.json")
 KAGGLE_RAG_PAPER_SOURCE_MANIFEST_JSONL = os.path.join(KAGGLE_RAG_DATASET_DIR, "paper_source_manifest.jsonl")
+KAGGLE_RAG_PAPER_T1_STATS_JSON = os.path.join(KAGGLE_RAG_DATASET_DIR, "paper_t1_corpus_stats.json")
+KAGGLE_RAG_PAPER_T1_SOURCE_MANIFEST_JSONL = os.path.join(
+    KAGGLE_RAG_DATASET_DIR, "paper_t1_source_manifest.jsonl"
+)
 # Alternate / legacy Kaggle layouts.
 KAGGLE_RAG_DATASET_DIR_HAFIJUR = "/kaggle/input/datasets/hafijur222/rag-index"
 KAGGLE_RAG_CHUNKS_JSONL_HAFIJUR = os.path.join(KAGGLE_RAG_DATASET_DIR_HAFIJUR, "chunks.jsonl")
@@ -5240,15 +5593,23 @@ KAGGLE_RAG_STAGE_SIDECAR_FILENAMES = (
     "index_paper_556.faiss",
     "paper_corpus_stats.json",
     "paper_source_manifest.jsonl",
+    "chunks_paper_t1.jsonl",
+    "index_paper_t1.faiss",
+    "paper_t1_corpus_stats.json",
+    "paper_t1_source_manifest.jsonl",
 )
 # All standard files under ``KAGGLE_RAG_DATASET_DIR`` when the full Kaggle dataset is attached.
 KAGGLE_RAG_DATASET_ALL_KNOWN_PATHS: Tuple[str, ...] = (
     KAGGLE_RAG_CHUNKS_JSONL,
     KAGGLE_RAG_CHUNKS_PAPER_556_JSONL,
+    KAGGLE_RAG_CHUNKS_PAPER_T1_JSONL,
     KAGGLE_RAG_FAISS_INDEX,
     KAGGLE_RAG_FAISS_PAPER_556,
+    KAGGLE_RAG_FAISS_PAPER_T1,
     KAGGLE_RAG_PAPER_CORPUS_STATS_JSON,
     KAGGLE_RAG_PAPER_SOURCE_MANIFEST_JSONL,
+    KAGGLE_RAG_PAPER_T1_STATS_JSON,
+    KAGGLE_RAG_PAPER_T1_SOURCE_MANIFEST_JSONL,
 )
 
 
@@ -5404,11 +5765,17 @@ def _paper_rag_file_pair(dirpath: str) -> Optional[Tuple[str, str]]:
     return None
 
 
-def _apply_paper_corpus_pins(ns: Any) -> bool:
-    """Pin env to ``chunks_paper_556.jsonl`` + ``index_paper_556.faiss`` if requested and found."""
-    want = bool(getattr(ns, "rag_paper_corpus", False)) or _env_truthy("GP_RAG_PAPER_556")
-    if not want:
-        return False
+def _paper_t1_rag_file_pair(dirpath: str) -> Optional[Tuple[str, str]]:
+    """T1 extended ~1000-doc / ~5500-chunk sidecar files."""
+    d = os.path.abspath(dirpath)
+    cp = os.path.join(d, "chunks_paper_t1.jsonl")
+    ip = os.path.join(d, "index_paper_t1.faiss")
+    if os.path.isfile(cp) and os.path.isfile(ip) and os.path.getsize(ip) > 64:
+        return ip, cp
+    return None
+
+
+def _corpus_search_roots(ns: Any) -> List[str]:
     roots: List[str] = []
     if getattr(ns, "rag_index_dir", "").strip():
         roots.append(ns.rag_index_dir.strip())
@@ -5419,30 +5786,67 @@ def _apply_paper_corpus_pins(ns: Any) -> bool:
                 KAGGLE_RAG_DATASET_DIR_SIFATALI,
                 KAGGLE_RAG_DATASET_DIR_SIDDARTH,
                 KAGGLE_RAG_DATASET_DIR_LEGACY,
+                "/kaggle/working/rag_index",
             ]
         )
     roots.append(_default_rag_working_dir())
     rk = _repo_kaggle_working_rag_index()
     if rk:
         roots.append(rk)
-    # Kaggle working / input often same tree as sidecars
-    if os.path.isdir("/kaggle/working"):
-        roots.append("/kaggle/working/rag_index")
+    out: List[str] = []
     seen: Set[str] = set()
     for d in roots:
-        ad = os.path.abspath(d)
-        if ad in seen or not ad:
+        ad = os.path.abspath(d) if d else ""
+        if not ad or ad in seen:
             continue
         seen.add(ad)
-        pair = _paper_rag_file_pair(ad)
+        out.append(ad)
+    return out
+
+
+def _resolve_gp_corpus(ns: Any) -> str:
+    """
+    Return corpus profile: paper_t1 | paper_556 | external | \"\" (auto).
+
+    Precedence: --rag_corpus / GP_CORPUS > --rag_paper_corpus / GP_RAG_PAPER_556
+    > prefer paper_t1 when sidecar exists > else leave empty for default discovery.
+    """
+    explicit = (getattr(ns, "rag_corpus", "") or "").strip().lower()
+    if not explicit:
+        explicit = (os.environ.get("GP_CORPUS") or "").strip().lower()
+    if explicit in ("paper_t1", "t1", "paper-t1"):
+        return "paper_t1"
+    if explicit in ("paper_556", "paper", "556", "paper-556"):
+        return "paper_556"
+    if explicit in ("external", "primary", "25k"):
+        return "external"
+    if bool(getattr(ns, "rag_paper_corpus", False)) or _env_truthy("GP_RAG_PAPER_556"):
+        return "paper_556"
+    # Prefer T1 when present (extended 15x7 study default)
+    for d in _corpus_search_roots(ns):
+        if _paper_t1_rag_file_pair(d):
+            return "paper_t1"
+    return ""
+
+
+def _apply_paper_corpus_pins(ns: Any) -> bool:
+    """Pin env to paper_556 / paper_t1 sidecars when requested or preferred."""
+    profile = _resolve_gp_corpus(ns)
+    if profile not in ("paper_556", "paper_t1"):
+        return False
+    roots = _corpus_search_roots(ns)
+    for d in roots:
+        pair = _paper_t1_rag_file_pair(d) if profile == "paper_t1" else _paper_rag_file_pair(d)
         if pair:
             ip, cp = pair
-            _pin_rag_files(ad, ip, cp)
-            print(f"RAG: paper corpus (556) -> {cp!r}\n    index -> {ip!r}", flush=True)
+            _pin_rag_files(d, ip, cp)
+            label = "paper_t1 (~5500)" if profile == "paper_t1" else "paper corpus (556)"
+            print(f"RAG: {label} -> {cp!r}\n    index -> {ip!r}", flush=True)
+            os.environ["GP_CORPUS"] = profile
             return True
     print(
-        "RAG WARNING: --rag_paper_corpus / GP_RAG_PAPER_556 set but "
-        "chunks_paper_556.jsonl + index_paper_556.faiss not found in search paths.",
+        f"RAG WARNING: corpus profile {profile!r} requested but sidecar files not found "
+        f"(chunks_paper_{'t1' if profile == 'paper_t1' else '556'}.jsonl + matching FAISS).",
         flush=True,
     )
     return False
@@ -5495,8 +5899,10 @@ def _rag_corpus_profile_line(chunks_path: str, n_lines: int, pubmed_hits: int) -
                     gdl += 1
     except OSError:
         pass
+    if 4500 <= n_lines <= 6500 and (gdl or pub_abs or medq):
+        return "profile=paper_t1 (~5500 segments; GP_CORPUS=paper_t1)"
     if 400 <= n_lines <= 650 and (gdl or pub_abs or medq):
-        return "profile=paper/small (~556 segments expected for IEEE corpus sidecar use --rag_paper_corpus)"
+        return "profile=paper/small (~556 segments; use --rag_corpus paper_556)"
     if n_lines >= 8000 and medq + pub_abs > 10 and pubmed_hits < 50:
         return (
             "profile=external_non_leaking (~25k MedQuad+PubMed abs typical). "
@@ -5655,22 +6061,36 @@ def _print_rag_status() -> None:
     if not d:
         print("RAG: no RAG_INDEX_DIR set.", flush=True)
         return
-    cp = os.path.join(d, "chunks.jsonl")
+    cp = os.environ.get("RAG_CHUNKS_JSONL", "").strip() or os.path.join(d, "chunks.jsonl")
     if not os.path.isfile(cp):
-        print(f"RAG: RAG_INDEX_DIR={d!r} but chunks.jsonl missing.", flush=True)
+        print(f"RAG: RAG_INDEX_DIR={d!r} but chunks file missing ({cp!r}).", flush=True)
         return
     n_lines, is_seed, pubmed_hits = _rag_chunks_metadata(cp)
     kind = "builtin seed (diabetes snippets)" if is_seed else "corpus"
     prof = _rag_corpus_profile_line(cp, n_lines, pubmed_hits)
+    corpus = os.environ.get("GP_CORPUS", "").strip() or "auto"
     print(
-        f"RAG: using {d!r} — {n_lines} chunks, {pubmed_hits} pubmedqa_* rows ({kind}). {prof}",
+        f"RAG: using {d!r} — {n_lines} chunks, {pubmed_hits} pubmedqa_* rows ({kind}); "
+        f"GP_CORPUS={corpus}. {prof}",
         flush=True,
     )
 
 
 def _apply_rag_env_from_args(ns: Any) -> Dict[str, str]:
     """Apply --rag_* CLI flags to the environment; return a snapshot for results JSON."""
-    used_paper = _apply_paper_corpus_pins(ns)
+    profile = _resolve_gp_corpus(ns)
+    used_paper = False
+    if profile in ("paper_556", "paper_t1"):
+        used_paper = _apply_paper_corpus_pins(ns)
+    elif profile == "external":
+        # Force default chunks.jsonl + index.faiss in search roots
+        for d in _corpus_search_roots(ns):
+            if _has_rag_pair(d):
+                _pin_rag_environment(d)
+                os.environ["GP_CORPUS"] = "external"
+                print(f"RAG: external/primary corpus -> {d!r}", flush=True)
+                used_paper = True  # treat as handled pin
+                break
     if not used_paper and ns.rag_index_dir.strip():
         _pin_rag_environment(ns.rag_index_dir.strip())
     if ns.rag_faiss.strip():
@@ -5707,7 +6127,9 @@ def _configure_rag_for_run(ns: Any) -> Dict[str, str]:
 
     user_set = bool(
         ns.rag_index_dir.strip() or ns.rag_faiss.strip() or ns.rag_chunks.strip()
-    ) or bool(getattr(ns, "rag_paper_corpus", False)) or _env_truthy("GP_RAG_PAPER_556")
+    ) or bool(getattr(ns, "rag_paper_corpus", False)) or _env_truthy("GP_RAG_PAPER_556") or bool(
+        (getattr(ns, "rag_corpus", "") or os.environ.get("GP_CORPUS") or "").strip()
+    ) or bool(os.environ.get("RAG_CHUNKS_JSONL", "").strip())
     if user_set:
         _print_rag_status()
         if not ns.rag_use_mock:
@@ -5877,9 +6299,15 @@ def main() -> None:
     p.add_argument(
         "--rag_paper_corpus",
         action="store_true",
-        help="Use chunks_paper_556.jsonl + index_paper_556.faiss in --rag_index_dir, "
-        "repo kaggle_working/rag_index, or /kaggle/working/rag_index (IEEE Access 556 segments). "
-        "Env: GP_RAG_PAPER_556=1.",
+        help="Use chunks_paper_556.jsonl + index_paper_556.faiss (IEEE Access 556 segments). "
+        "Env: GP_RAG_PAPER_556=1. Prefer --rag_corpus paper_556 for the same effect.",
+    )
+    p.add_argument(
+        "--rag_corpus",
+        default="",
+        choices=["", "paper_t1", "paper_556", "external"],
+        help="Retrieval corpus profile: paper_t1 (~5500 chunks, default when present), "
+        "paper_556 (compact ablation), or external (~25k). Env: GP_CORPUS.",
     )
     p.add_argument(
         "--no_rag_stage",
@@ -6085,18 +6513,27 @@ def main() -> None:
     if getattr(args, "build_gold_index", "").strip():
         out_dir = args.build_gold_index.strip()
         embed = (args.rag_embed_model.strip() if hasattr(args, "rag_embed_model") else "") or ""
+        # Gold build ignores the eval --max_items default (100); use 0 = full even pools
+        # unless user explicitly passes a positive cap for smoke tests.
+        gold_max = int(args.max_items or 0)
+        if gold_max == 100 and not os.environ.get("GP_GOLD_MAX_ITEMS"):
+            # Heuristic: argparse default for eval runs; treat as "unset" for gold.
+            gold_max = 0
+        env_cap = (os.environ.get("GP_GOLD_MAX_ITEMS") or "").strip()
+        if env_cap.isdigit():
+            gold_max = int(env_cap)
         build_pubmedqa_gold_rag_index(
             out_dir,
-            max_items=int(args.max_items or 0),
+            max_items=gold_max,
             build_faiss=not getattr(args, "no_build_gold_faiss", False),
             embed_model=embed,
             include_mcq_gold=not getattr(args, "no_mcq_corpus", False),
         )
         print(
             f"\nGold RAG index ready at {os.path.abspath(out_dir)!r} "
-            f"(PubMedQA + MedQA + MMLU-Med, 6000 chunks unless --no_mcq_corpus).\n"
-            f"Dual corpus (external 25k + gold PubMedQA recall@k):\n"
-            f"  python eval_benchmarks.py --benchmark all --auto_gold_pubmedqa --seed 42\n"
+            f"(even multi-dataset gold + T1 background; unbiased across models).\n"
+            f"Dual corpus (T1 primary + gold recall@k):\n"
+            f"  python eval_benchmarks.py --benchmark all --auto_gold_pubmedqa --rag_corpus paper_t1 --seed 42\n"
             f"Or full gold index for all benchmarks:\n"
             f"  python eval_benchmarks.py --benchmark all --rag_index_dir {out_dir!r} "
             f"--max_items 100 --seed 42\n",

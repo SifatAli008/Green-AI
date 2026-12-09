@@ -1,0 +1,71 @@
+{
+  "total_documents": 50000,
+  "total_chunks": 81263,
+  "faiss_ntotal": 81263,
+  "max_chunk_tokens": 420,
+  "embed_model": "BAAI/bge-large-en-v1.5",
+  "dim": 1024,
+  "index_type": "IndexHNSWFlat(M=32, efSearch=64) + BM25Okapi",
+  "max_chunks_no_truncate": 12,
+  "truncated_docs": 0,
+  "dup_chunks_skipped": 573,
+  "has_pub_date_docs": 0,
+  "skipped_too_long": {
+    "A": 0,
+    "B": 3200,
+    "C": 0,
+    "D": 3,
+    "E": 0
+  },
+  "stratum_docs": {
+    "A": 25000,
+    "B": 10000,
+    "C": 7500,
+    "D": 5000,
+    "E": 2500
+  },
+  "stratum_chunks": {
+    "A": 26155,
+    "B": 37478,
+    "C": 7558,
+    "D": 7319,
+    "E": 2753
+  },
+  "source_provenance": {
+    "D:MedQuad-NIH": 5000,
+    "B:epfl-llm/guidelines:cco": 68,
+    "B:epfl-llm/guidelines:cdc": 214,
+    "B:epfl-llm/guidelines:cma": 252,
+    "B:epfl-llm/guidelines:icrc": 15,
+    "B:epfl-llm/guidelines:nice": 715,
+    "B:epfl-llm/guidelines:pubmed": 381,
+    "B:epfl-llm/guidelines:spor": 107,
+    "B:epfl-llm/guidelines:who": 35,
+    "B:epfl-llm/guidelines:wikidoc": 8213,
+    "C:MedRAG/textbooks": 4500,
+    "E:PubMedAbstractsSubset-Pharmacology": 2500,
+    "A:PubMedAbstractsSubset": 25000,
+    "C:PubMedAbstractsSubset-ClinicalReview": 3000
+  },
+  "discarded_8gram_leaks": {
+    "A": 0,
+    "B": 105,
+    "C": 1,
+    "D": 1,
+    "E": 0
+  },
+  "guard_counts": {
+    "pubmedqa_pubids": 273518,
+    "medqa": 1272,
+    "medmcqa": 4183,
+    "careqa": 5621,
+    "medbullets": 308,
+    "mmlu_med": 1089,
+    "total_test_8grams": 194831
+  },
+  "bm25_build_time_s": 12.94,
+  "embed_and_index_time_s": 1405.6,
+  "total_wall_time_s": 2158.63,
+  "cpu_search_ms_per_query": 0.144,
+  "queries_per_sec": 6931.8
+}

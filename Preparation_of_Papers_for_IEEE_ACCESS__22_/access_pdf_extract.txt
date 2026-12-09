@@ -1,0 +1,989 @@
+Retrieval Augmented SLMs versus LLMs for
+Medical Question Answering: An Energy
+Infrastructure Economy Evaluation
+SIFAT ALI, SIDDARTHO SARKER BIPRO, TASMIM RHAMAN MEDHA, UMME SALMA HABIBA,
+FAHIM MONTASIR
+Department of Computer Science & Engineering, United International University, Dhaka, Bangladesh
+Corresponding author: Dr. Md. Motaharul Islam
+
+
+
+
+   ABSTRACT This study evaluates retrieval augmented generation (RAG) for medical question answering
+   (MQA) by comparing a small language model (SLM), a large language model (LLM), and a rule based hybrid
+   routing strategy using a 115 document biomedical corpus and open MQA benchmarks 9,090 predictions
+   per configuration. Primary answer quality evidence comes from these open benchmarks MedQA, MMLU-
+   Med, and PubMedQA, where RAG effects were task-dependent: MMLU Med performance improved for
+   the LLM, while MedQA and PubMedQA label accuracy did not consistently increase with RAG. To assess
+   deployment feasibility, we introduce an Energy Infrastructure Economy (EIE) framework that reports model
+   quality alongside energy, carbon, and infrastructure costs. NVIDIA Management Library (NVML) based
+   measurements on NVIDIA T4 GPUs indicate that SLM+RAG consumed approximately 2.15× less energy
+   and produced 2.14× lower CO2 e emissions per million queries compared to LLM+RAG 19.82 vs. 42.47 kg
+   CO2 e. Automated faithfulness scores ≈47–48% indicated only partial evidence support, highlighting the
+   need for retrieval refinement and claim verifier benchmarking. Within the evaluated corpus, models, and
+   benchmark scope, these findings suggest that retrieval augmented SLMs can deliver comparable automated
+   faithfulness under the tested configuration, with substantially lower deployment cost and environmental
+   impact than LLM+RAG. Clinical validation by practicing physicians is planned as follow up work; this
+   manuscript does not present real world clinical safety or effectiveness results.
+
+
+   INDEX TERMS Green AI, Retrieval Augmented Generation, Small Language Models, Medical Question
+   Answering, Energy Efficiency, Sustainability Metrics
+
+
+I. INTRODUCTION                                                                              augmented SLMs narrow the efficiency quality gap relative
+LLMs have demonstrated strong capabilities in medical ques-                                  to LLMs for benchmark medical question answering, without
+tion answering (MQA) and related clinical NLP tasks, achiev-                                 claiming validation for clinical deployment?
+ing competitive performance across a variety of benchmark                                       Sustainability considerations further motivate this investi-
+settings [?]. Realizing this potential in practice, however,                                 gation [?], [?]. The energy consumption and carbon emis-
+requires balancing answer quality with computational effi-                                   sions associated with model inference generally increase with
+ciency [?]. Although LLMs can generate high quality re-                                      model size and query volume, making operational efficiency
+sponses, they typically demand substantial computational re-                                 an increasingly important dimension of healthcare AI eval-
+sources, including high-capacity GPUs, memory footprints                                     uation. Recent work has accordingly called for reporting
+exceeding 14 GB, and considerable energy consumption.                                        resource utilization, energy consumption, and environmental
+These requirements restrict deployment in healthcare envi-                                   impact alongside traditional clinical performance metrics [?].
+ronments with limited computational infrastructure, such as                                     Despite these advances, several important challenges re-
+rural clinics, edge devices, and resource constrained hospi-                                 main. First, RAG does not consistently improve answer qual-
+tals.                                                                                        ity across medical domains, datasets, and evaluation bench-
+  SLMs offer an alternative by operating with fewer pa-                                      marks [?]. Second, complexity based routing strategies must
+rameters and lower computational demands [?], [?]. Their                                     balance classification accuracy against latency and computa-
+reduced resource requirements enable local deployment and                                    tional overhead. Third, ensuring safety and clinical validity
+improved accessibility, but they often produce shorter or less                               requires rigorous clinician evaluation and regulatory assess-
+comprehensive responses, which may limit clinical useful-                                    ment prior to real world deployment [?], [?]. Finally, evidence
+ness. This raises an important research question: can retrieval                              grounding and faithfulness mitigation remain open challenges
+
+VOLUME 14, 2026                                                                                                                                           1
+                                                              Sifat Ali et al.: Retrieval-Augmented SLMs versus LLMs for Medical Question Answering
+
+
+
+that call for explicit baselines and systematic evaluation [?],      set (n=3) is used only to demonstrate the token-F1 scoring
+[?].                                                                 protocol and is not treated as primary quality evidence.
+
+A. RESEARCH QUESTIONS                                                 C. METHODOLOGY OVERVIEW
+Motivated by these challenges, this study addresses the fol-         We adopt a structured five-phase methodology [?]: corpus
+lowing research questions:                                           construction and model selection (Phase 1), factorial and
+   RQ1: Can retrieval augmented small language models                routing evaluation (Phase 2), hybrid RAG implementation
+achieve benchmark answer quality comparable to larger                (Phase 3), safety verification design (Phase 4), and planned
+LLMs on open MQA tasks while reducing GPU energy con-                clinician validation (Phase 5). Full details appear in Sec-
+sumption and infrastructure requirements?                            tion III.
+   RQ2: To what extent do evidence-based retrieval and ver-
+                                                                      D. PAPER ORGANIZATION
+ification mechanisms reduce unsupported claims in medical
+question answering?                                                  The remainder of this paper is organized as follows. Section II
+   RQ3: Can a locally deployable RAG based architecture              reviews related work. Section III presents the methodology.
+support patient safety oriented design principles, sustainabil-      Section IV describes the implementation and reproducibility
+ity reporting, and regulatory readiness planning within the          framework. Section V reports experimental results, including
+technical scope of this evaluation (without claiming com-            the proposed EIE assessment. Section VI discusses implica-
+pleted clinical or regulatory validation)?                           tions and limitations. Finally, Section VII concludes the paper
+                                                                     and outlines future directions.
+B. CONTRIBUTIONS
+                                                                      II. RELATED WORK
+The primary contributions of this study are summarized be-           Lee et al. [?] introduced BioBERT, a BERT-base architec-
+low.                                                                 ture pre-trained on biomedical corpora that achieved no-
+   First, we implement and evaluate a hybrid RAG frame-              table improvements in biomedical tasks such as entity recog-
+work using an SLM and an LLM under three configura-                  nition and relation extraction. However, the study did not
+tions: NoRAG, RAG, and rule-based hybrid routing. Primary            evaluate privacy risks associated with potential PHI data
+answer-quality evidence is drawn from open MQA bench-                leakage, carbon emissions, or the feasibility of deployment
+marks (n=9,090 predictions per configuration; Table 4),              across multiple institutions. Similarly, Gu et al. [?] proposed
+where RAG effects were dataset-dependent. NVML-based                 PubMedBERT, which was trained exclusively on biomed-
+measurements showed that SLM+RAG consumed approxi-                   ical corpora and demonstrated consistent performance im-
+mately 2.15× less energy per query than LLM+RAG (Sec-                provements over general-domain models. Nevertheless, this
+tion V-I).                                                           work did not examine the efficiency of fine-tuning, com-
+   Second, we introduce an EIE framework that reports GPU            putational complexity, or the feasibility of federated learn-
+energy consumption, estimated carbon emissions, latency,             ing. Alsentzer et al. [?] released publicly available BERT
+VRAM utilization, and deployment cost proxies indepen-               embeddings pre-trained on MIMIC-III clinical notes and
+dently of answer-quality metrics (Section III-F; Figure 4) [?],      discharge summaries, demonstrating performance improve-
+[?], [?], [?]. This separation enables transparent evaluation of     ments on clinical NLP tasks over general-domain embed-
+performance–efficiency trade-offs in medical QA systems.             dings. However, the study did not evaluate the privacy–utility
+   Third, we report automated faithfulness and LLM-as-judge          trade-off or the environmental impact of model deployment.
+evaluations using Qwen2.5-7B-Instruct as an inde-                    Luo et al. [?] proposed BioGPT, a domain-specific generative
+pendent evaluator. RAG configurations achieved faithfulness          pre-trained transformer for biomedical text generation and
+scores of approximately 47–48%, corresponding to a partial-          mining, demonstrating strong performance across multiple
+support range, whereas NoRAG faithfulness and quantitative           biomedical NLP tasks. The work did not assess hallucination
+claim-verifier blocking rates remain subjects of ongoing in-         behavior or provide comparisons of carbon impact, both of
+vestigation.                                                         which are considered in the present study.
+   Fourth, we present an on-premise architecture designed for           Tam et al. [?] proposed the QUEST framework to improve
+HIPAA/GDPR-aligned design, incorporating local process-              the reliability of evaluation procedures. However, the frame-
+ing, audit logging, and PHI-minimizing design principles. No         work does not provide metrics for evaluating small language
+clinical effectiveness, deployment-safety, or formal regula-         models, environmental impact, or regulatory compliance. As-
+tory certification is claimed; Phase 5 clinician assessment and      gari et al. [?] introduced a clinician-in-the-loop framework
+compliance verification are planned future work.                     including an error taxonomy, an experimental comparison
+   Finally, we provide a reproducible evaluation framework           structure, a clinical safety assessment, and the CREOLA in-
+comprising 115 biomedical sources, 556 semantic chunks,              terface for measuring hallucination and omission rates in clin-
+hybrid FAISS+BM25 retrieval, routing and load-testing                ical language model outputs, demonstrating that such errors
+on a 12-query workload set, and frozen NVML energy-                  can pose substantial patient risks. The study did not compare
+measurement trials. A separate three-query factorial exemplar        SLM and LLM performance or analyze the environmental
+2                                                                                                                                  VOLUME 14, 2026
+Sifat Ali et al.: Retrieval-Augmented SLMs versus LLMs for Medical Question Answering
+
+
+
+cost of model deployment. Toal et al. [?] evaluated AI-based                       and focus instead on a transparent, reproducible rule-based
+decision making in nephrology, comparing LLM responses to                          baseline with an explicit implementation consistency check
+those of over 1000 nephrologists on kidney biopsy decisions                        (Appendix A). Medical-domain embedding alternatives to
+and identified risks related to model miscalibration. This                         all-MiniLM-L6-v2 (MedCPT and PubMedBERT-based
+work focused on a single clinical domain and did not analyze                       retrievers) are likewise left for future ablation.
+privacy risks associated with model usage.                                            Labkoff et al. [?] outlined best practices for AI-driven
+   Carlini et al. [?] demonstrated that large language models                      clinical decision support that emphasize transparency and
+may memorize sensitive personal information. Although this                         clinician involvement. However, the study did not include
+work established a foundational understanding of memoriza-                         quantitative transparency metrics or federated governance
+tion risks, it did not quantify such risks in clinical SLMs or                     mechanisms. Zamzmi et al. [?] introduced the SMD Score-
+evaluate differential privacy techniques in healthcare settings.                   card for evaluating synthetic data quality, but the work did
+Jonnagaddala et al. [?] outlined privacy-preserving strategies                     not consider environmental benchmarks or multi-center vali-
+for EHR use with LLMs, including deidentification, synthetic                       dation. Pezoulas et al. [?] reviewed generative techniques for
+data generation, differential privacy, and locally deployed                        medical data synthesis, yet the study did not examine SLM
+models to support compliance with regulations such as GDPR                         validation or clinical risk assessment.
+and HIPAA. However, the work did not quantify the privacy–                            A systematic review of studies published between 2019
+utility trade-off or examine the feasibility of large-scale feder-                 and 2025 indicates that biomedical AI research has focused
+ated learning. Fares et al. [?] applied federated learning with                    primarily on clinical performance, with limited head-to-head
+local differential privacy and secure aggregation to medical                       SLM–LLM evaluation of carbon footprint, scalability, and
+image classification using a modified ResNet architecture                          regulatory compliance. Table 1 summarizes representative
+(DPResNet), achieving accuracy close to non-private base-                          work by theme and the gaps addressed in this study.
+lines while preserving data confidentiality. The work was
+limited to imaging tasks and did not compare carbon cost                           A. RESEARCH GAPS IDENTIFIED
+across training and deployment settings. The present study                         Table 1 summarizes themes, representative studies, and the
+extends privacy and efficiency considerations to clinical nat-                     main gaps addressed by this work. The following numbered
+ural language processing, evaluating SLM–LLM deployment                            gaps elaborate the same limitations at a high level without
+trade-offs under multi-user query loads alongside lifecycle                        repeating the table row by row.
+carbon accounting.                                                                    Gap 1: Comparative evaluations remain limited across
+   Yang et al. [?] discussed the potential contributions of                        clinical accuracy, privacy protection, environmental sustain-
+retrieval-augmented generation to healthcare in terms of eq-                       ability, and regulatory compliance. Only a small number of
+uity, reliability, and personalization, while highlighting cur-                    recent Q1 studies have directly compared SLM and LLM
+rent limitations and challenges of RAG implementation in                           systems across these dimensions.
+medical scenarios. However, the work did not compare the                              Gap 2: Most studies rely on benchmark evaluations rather
+performance of SLM and LLM architectures or examine                                than real-world deployment scenarios. Methods for integrat-
+privacy risks within retrieval databases. Xiong et al. [?] in-                     ing SLMs and LLMs into clinical workflows or privacy-
+troduced MIRAGE, a benchmark for systematically evaluat-                           preserving federated evaluations using synthetic data across
+ing retrieval-augmented generation systems across multiple                         multiple institutions remain insufficiently explored.
+medical question-answering datasets, examining factors such                           Gap 3: Scalable federated learning across multiple institu-
+as retrieval corpus choice, retriever type, and document count.                    tions has not been extensively validated in clinical NLP set-
+The benchmark did not assess energy or carbon impact, nor                          tings, particularly with mechanisms that preserve differential
+did it compare SLM and LLM architectures under a hybrid                            privacy during collaborative training.
+routing strategy. Amugongo et al. [?] conducted a systematic                          Gap 4: Environmental sustainability assessments for clin-
+review of RAG for LLMs in healthcare, identifying retrieval                        ical AI systems remain limited. Few studies provide lifecycle
+grounding and hallucination reduction as key benefits, but                         carbon footprint analysis that includes training, inference, and
+the review did not compare SLM and LLM architectures                               deployment phases.
+under a hybrid routing strategy or report energy efficiency                           Gap 5: Integrated frameworks combining differential pri-
+metrics. The present work addresses these limitations through                      vacy, SLM-based federated learning, and evaluation of syn-
+a comparative evaluation of SLM–LLM trade-offs, retrieval                          thetic medical datasets remain underdeveloped. Existing
+grounding, and deployment efficiency.                                              SMD evaluation approaches have not been combined with
+   Learned routing strategies—including classifier-based                           DP-SLM architectures.
+query routers and reinforcement-learning approaches that op-
+timize latency–quality trade-offs—offer an alternative to the                      III. METHODOLOGY
+rule-based heuristic used here. Such methods can adapt to                          The proposed methodology consists of five sequential imple-
+shifting query distributions but require labeled routing data,                     mentation phases that collectively support the development
+held-out evaluation, and additional training overhead. We                          of a retrieval-augmented small language model system for
+treat learned routing as out of scope for the current study                        medical AI applications [?], [?]. These phases progress from
+VOLUME 14, 2026                                                                                                                                  3
+                                                                                   Sifat Ali et al.: Retrieval-Augmented SLMs versus LLMs for Medical Question Answering
+
+
+
+TABLE 1. Grouped summary of related work (selected papers, 2024–2025) by thematic similarity
+
+
+Theme                       Representative studies           What they contribute                                      What remains missing (gap)
+Evaluation,    governance, Tam [?], Labkoff [?], Toal [?], Evaluation frameworks and governance guidance; evi- Limited SLM–LLM head-to-head comparisons; minimal
+and real-world risk        Singhal [?]                     dence of real-world clinical risk and decision-support lim- energy and carbon reporting; incomplete privacy quantifi-
+                                                           itations.                                                   cation and regulatory readiness evidence.
+Privacy, federated learning, Jonnagaddala [?], Fares [?], Za- Privacy-preserving NLP methods, federated learning ap- Limited end-to-end RAG integration; limited clinical QA
+and synthetic data           mzmi [?]                         proaches, and standardized evaluation of synthetic medical benchmarking; weak reporting of carbon and latency over-
+                                                              data.                                                      head and scalable multi-center NLP validation.
+RAG and SLMs for medical Yang [?], Xiong [?], Xu [?], RAG improves factuality and reduces hallucinations; ini- Limited joint evaluation of latency and carbon cost to-
+QA reliability           Nishizaki [?], Amugongo [?]  tial evidence that RAG with SLMs can approach LLM gether with retrieval privacy risks; limited workflow cover-
+                                                      performance for targeted QA tasks.                       age beyond QA and limited regulatory readiness evidence.
+Sustainability and carbon Ren [?], Dauner [?]                Evidence that computational design choices influence Few clinical RAG studies jointly report carbon impact with
+impact of LLMs                                               emissions and highlight measurement uncertainty in re- clinical quality and safety metrics; limited standardized
+                                                             porting.                                               carbon accounting for healthcare AI pipelines.
+Proposed work (this pa- Unified              SLM/LLM Addresses gaps by joint reporting of curated and open-
+per)                    benchmarking with hybrid benchmark outcomes, GPU-level sustainability metrics,
+                        retrieval,     NVML-measured and a phased safety/compliance roadmap (Phase 5 pend-
+                        EIE (energy, infrastructure, ing).
+                        economy) reporting separate
+                        from       clinical   accuracy,
+                        automated faithfulness/judge
+                        scores, and rule-based routing
+                        with     explicit   design-time
+                        validation scope.
+
+
+
+
+corpus construction and model selection, through experimen-                                   Each segment was embedded using the Sentence Trans-
+tal evaluation and retrieval system implementation, to safety                              formers model all-MiniLM-L6-v2 from Hugging Face
+verification and clinical validation planning [?], [?].                                    [?]. This model produces 384-dimensional semantic vectors
+                                                                                           and was selected for its computational efficiency and suit-
+A. PHASE 1: CORPUS CONSTRUCTION AND MODEL                                                  ability for resource-constrained deployment; a comparative
+SELECTION                                                                                  evaluation against biomedical-specific embedding models is
+                                                                                           planned for future work. Vector indexing was implemented
+A domain-specific knowledge base was constructed by com-
+                                                                                           using FAISS IndexFlatIP, with L2 normalization applied to
+piling 115 authoritative medical documents: 112 PubMed
+                                                                                           vectors so that inner-product search corresponds to cosine
+articles covering major clinical domains [?] and three clinical
+                                                                                           similarity [?], yielding an index size of less than 100 MB.
+guidelines issued by the FDA, NICE, and NHS [?]. Scope
+                                                                                           Overall, this corpus construction approach balances clinical
+and limitation: the corpus comprises 115 documents and
+                                                                                           coverage with computational efficiency to support deploy-
+556 semantic segments. This size supports focused evalua-
+                                                                                           ment in environments with limited computational resources
+tion and deployment in resource-constrained environments,
+                                                                                           [?], [?].
+but it does not represent the entirety of clinical medicine,
+and results should be interpreted within this defined scope.
+Coverage: the corpus spans six clinical domains cardiology,                                1) Model Selection and Justification
+endocrinology, neurology, oncology, immunology, and gen-                                   Two language models representing different positions on the
+eral medicine. Scaling and updates: future work will extend                                efficiency– quality spectrum were selected for evaluation:
+the corpus through periodic incorporation of updated clinical                              Gemma-2-2B-it as the representative small language model
+guidelines and integration of additional publicly available                                (SLM), and Llama-2-7B-chat as the representative large lan-
+medical knowledge resources [?].                                                           guage model (LLM).
+   The documents were processed using a semantic chunking                                     Justification for the small model (Gemma-2-2B-it).
+strategy that groups related content into logically coherent                               Gemma-2-2B-it offers a favorable balance between param-
+segments rather than relying on fixed-length partitioning [?],                             eter count and inference efficiency, making it suitable for
+thereby preserving the contextual relationships among clini-                               deployment in resource-limited settings such as rural clinics
+cal concepts within each document. Text was extracted from                                 or mobile diagnostic platforms [?]. Prior studies indicate that
+PDF files and web pages and then normalized, after which                                   retrieval-augmented smaller models can approach the perfor-
+natural language processing techniques were applied to seg-                                mance of larger models on targeted question-answering tasks
+ment the text into semantically coherent units. This process                               when supported by domain-specific knowledge sources [?],
+produced 556 segments of 512 tokens each, with a 100-token                                 [?]. Gemma-2-2B-it requires approximately 4 GB of memory
+overlap between adjacent segments to preserve contextual                                   and achieves sub-three-second latency, enabling deployment
+continuity; this overlap also enables cross-referencing of re-                             on modest hardware while remaining compatible with stan-
+lated clinical concepts by maintaining contextual associations                             dard biomedical retrieval pipelines [?]. It therefore represents
+between neighboring sections.                                                              systems designed for efficiency-constrained healthcare envi-
+4                                                                                                                                                               VOLUME 14, 2026
+Sifat Ali et al.: Retrieval-Augmented SLMs versus LLMs for Medical Question Answering
+
+
+
+
+                       Cross-Cutting System layer
+                       Security & Compliance    Infrastructure
+                          HIPAA
+                                                                         Phase 1: Corpus Construction & Model Selection
+                                                    GPU/CPU
+                          GDPR                      Colab
+                          Audit logs                Monitoring           Collect sources                Preprocess text               Semantic chunking
+                                                                            112 PubMed articles            PDF/web extraction           512 tokens/chunk
+                       Application              Data                        FDA/NICE/NHS                   Normalization                100-token overlap
+                         Clinical QA API           115 docs                 guidelines (115 total)                                      (556 chunks)
+                         On-premise deploy         556 chunks
+                                                   FAISS <IOOMB          Select models                      Index vectors            Embed chunks
+                                                                            Gemma-2-2B-it (SLM)                FAISS IndexFlatIP       all-MiniLM-L6-v2
+                       Algorithm                                            Llama-2-7b-chat-hf(LLM)            (~&lt; 100MB)           384-d vectors
+                       • Hybrid RAG • SLM/LLM • Routing • safety
+
+
+
+
+                                            Phase 2: Experimental Framework & Evaluation (2x2)
+                                            Define clinical query set            Factorial conditions         Run inference                 Measure metrics
+                                               Diabetes management                  Gemma ±RAG                   FP16, no_grad,               Token count
+                                               Al in diagnosis                      Llama ±RAG                   KV cache, greedy             Latency , F1
+                                               Hypertension guidelines                                           decoding                     RAG gain %
+
+
+
+
+                              Phase 3: Hybrid RAG + Evidence Grounding
+
+                               Retrieval Pipeline                                                    Routing & Generation
+
+                                 Sparse retrieval                                                     RandomForest Router          Simple      Gemma-2B SLM
+                                    Exact terms / codes              Rerank + select                     Word length                           Simple queries
+                                    (BM25 / lexical)                    Top 10-15 candidates             Query complexity
+                                                                        Keep top-k evidence                                        Complex     Llama-2-7B LLM
+                                 Dense retrieval                                                                                               Complex queries
+                                    Semantic concept
+                                    match
+                                    FAISS vectors
+
+
+
+
+                               Phase 4: Safety Verification & Hallucination Prevention
+
+                              Generate draft answer                Claim-level verification             US-CERT style checks            Audit logging
+                                LLM/SLM with evidence                 Supported / contradicted /           Retrieval authenticity         Detected + blocked
+                                                                      unsupported                          Clinical plausibility          hallucinations
+                                                                                                           Confidence calibration
+
+
+
+
+                               Phase 5: Clinical Validation & Regulatory Compliance (Planned)
+
+                               Clinician evaluation (QUEST)                                           Sustainability accounting
+                                                                    Regulatory audits                                                 Deployment readiness report
+                                   Multi-rater review                                                    kWh/query
+                                                                       HIPAA / GDPR / NHS-DTAC                                           Evidence + compliance
+                                   Cohen's K                                                             kg CO2e
+                                                                                                         Cost comparison                 artifacts
+
+
+
+
+                                                          FIGURE 1. Methodological Implementation Architecture
+
+
+
+
+ronments.                                                                                            B. PHASE 2: EXPERIMENTAL FRAMEWORK AND
+   Justification for the large model (Llama-2-7B-chat).                                              EVALUATION
+Llama-2-7B- chat was selected as the larger comparison                                               A factorial 2×2 experimental design was used to evaluate the
+model because it has been widely used in clinical and gen-                                           effect of retrieval augmentation across model configurations
+eral natural language processing benchmarks [?]. Its 7B                                              [?]. The core factorial analysis used three clinical queries:
+parameters and approximately 14 GB memory requirement                                                ‘‘What is the treatment for diabetes and its associated man-
+represent a computationally well-resourced configuration in                                          agement?’’, ‘‘How can AI assist in the diagnosis of disease?’’,
+which response completeness is prioritized over efficiency.                                          and ‘‘What are the current guidelines for the management
+The model has also been evaluated on medical question-                                               of hypertension?’’. Scope note: this three-query set is an
+answering tasks, supporting direct comparison with retrieval-                                        illustrative exemplar workload for demonstrating the token-
+augmented smaller models [?]. Together, the comparison                                               F1 scoring protocol; it is not treated as a statistically powered
+between Gemma-2-2B-it and Llama-2-7B-chat captures the                                               quality benchmark. An extended evaluation set of 12 curated
+trade-off between computational efficiency and response                                              clinical questions spanning the six clinical domains which in-
+completeness in clinical AI systems.                                                                 cludes the three core queries was used for routing evaluation,
+                                                                                                     load testing, and stability analysis. Each query was evaluated
+VOLUME 14, 2026                                                                                                                                                     5
+                                                                                    Sifat Ali et al.: Retrieval-Augmented SLMs versus LLMs for Medical Question Answering
+
+
+
+
+          1.User / Clinical            2.Preprocess Query                3. Hybrid Retrieval Orchestrator                       4. Rerank                        5. Candidite Evidence
+          Query                                                                                                                Relevance scorning
+                                  • Normalize intent /Complexity                                                                                                Top-N relevant chunks
+    Natural Language medical                                        Dense Retrieval              Sparse Retrieval              (hybrid signals)                 Source metadata (title.
+                                  • De-identification(optional)                                                                Diversity control
+       question or request                                          (FAISS)                      (BM25)                                                         PMID, guide@ section. etc.)
+                                  • Extract keywords /entities                                                                 Select top-N
+                                                                   all-MiniLM-L6.v2             Lexical matcing
+                                                                   embeddings (384-d)           Extact trem recall
+                                                                   Cosine similarity            Top-k cand
+                                                                   Top-K candidates
+
+
+                                                                    Candidate Pool (Union Of Dense + Sparse)
+                                                                               Remove duplicates
+
+
+
+
+          10. final Answer           9. Verification / Safety         8. Generate Answer                      7. Generate Answer                    6. Prompt Assembly
+                                                                      (SLM or LLM)                            (SLM or LLM)
+     • Answer + citations            Claim check vs evidence
+                                                                   SLM: Genvna-2-2B-it (fast.               SLM: Genvna-2-2B-it (fast.          Instructions constraints
+     • Confidence / uncertainty      Supported/ contradicted /
+                                                                   efficient)                               efficient)                          Retrieved evidence
+     • Safety flags (if any)         Unsupported
+                                                                   LLM: Llama-2-7B-chat(                    LLM: Llama-2-7B-chat(               (evidence first)
+     • Audit Jog entry               Uncertainty Calibration
+                                                                   compre Y.wve)                            compre Y.wve)                       Citations metadata
+                                     Safety filtering
+                                                                   Deco&g: greedy. FP16.KV                  Deco&g: greedy. FP16.KV             Original user query
+                                                                   cache                                    cache
+
+
+
+FIGURE 2. RAG workflow, safety verification, and routing decision used in the proposed system.
+
+
+
+                                                                                                condition. Table 2 in the Results section maps queries to their
+                                                                                                corresponding reported results.
+                                                                                                   The factorial design produced four experimental configura-
+                                                                                                tions SLM±RAG and LLM±RAG evaluated using the three
+                                                                                                core queries, for a total of 12 experimental trials. This design
+                                                                                                separates model effects from retrieval effects and supports
+                                                                                                identification of suitable deployment configurations.
+
+
+                                                                                                1) Evaluation metrics and protocol
+
+                                                                                                The following evaluation measures were used. (1) Response
+                                                                                                length (tokens): an indicator of response size only, not a
+                                                                                                clinical quality metric. (2) Latency: inference time mea-
+                                                                                                sured in seconds. (3) RAG improvement (%): computed as
+                                                                                                (NRAG − NNoRAG )/NNoRAG × 100 using token counts. (4)
+                                                                                                Answer quality (F1): the primary quality metric, computed
+                                                                                                as the harmonic mean of precision and recall based on token-
+                                                                                                level overlap between generated responses and reference an-
+                                                                                                swers. Reference answers were constructed for the evaluation
+                                                                                                dataset, and the scoring protocol is included in the repro-
+                                                                                                ducibility package. This approach follows common practice
+                                                                                                in generative question answering, where exact-match metrics
+                                                                                                are overly restrictive [?]. Statistical comparisons reported in
+                                                                                                this paper are based on F1 scores, while token-count improve-
+                                                                                                ments are reported separately as indicators of response length.
+                                                                                                   Model inference was implemented with FP16 precision,
+                                                                                                the torch.no_ grad() execution context, key–value
+                                                                                                caching for token generation, and greedy decoding to mini-
+                                                                                                mize computational overhead. The combined active memory
+                                                                                                requirement for both models was approximately 9 GB. Infer-
+FIGURE 3. Routing decision for assigning simple queries to the SLM and
+complex queries to the LLM, with optional retrieval augmentation and                            ence parameters were configured with a maximum of 64–128
+safety verification.                                                                            new tokens, a minimum output length of 20 tokens, Greedy
+                                                                                                decoding was used for deterministic output; temperature and
+                                                                                                top-p parameters were set but inactive under this decoding
+                                                                                                strategy of at least 0.9.
+under two conditions: retrieval augmentation using the three
+most relevant chunks by cosine similarity, and a no-retrieval
+6                                                                                                                                                                               VOLUME 14, 2026
+Sifat Ali et al.: Retrieval-Augmented SLMs versus LLMs for Medical Question Answering
+
+
+
+C. PHASE 3: RETRIEVAL-AUGMENTED GENERATION WITH                                    model weights, thereby reducing the exposure of generated
+EVIDENCE GROUNDING                                                                 outputs to factual drift or domain mismatch.
+Throughout the factorial evaluation in this phase, SLMand
+LLM; these identifiers are used consistently throughout re-                        3) Evidence Grounding and Prompt Construction
+trieval and generation. Post-hoc clinical-quality and faithful-                    Retrieved segments are injected into a structured prompt tem-
+ness scoring (Table 4, Figure 9) uses Qwen2.5-7B-Instruct                          plate prior to generation. The template positions the retrieved
+as a separate, locally executed Hugging Face judge model;                          evidence before the query, instructing the model to confine
+this judge operates independently of both the SLM and LLM                          its response to the provided context and to explicitly signal
+inference pipelines and is applied only after response gener-                      uncertainty when the retrieved material does not contain suf-
+ation is complete.                                                                 ficient information to support a claim. This prompt structure
+                                                                                   enforces a soft grounding constraint at inference time and
+1) Query Routing                                                                   complements the claim-level verification mechanism applied
+                                                                                   in Phase 4 (Section III-D). Source segment identifiers are
+Query routing is implemented as a rule-based heuristic ,
+                                                                                   retained throughout the generation pipeline to support audit
+not a learned classifier. The routing logic assigns each in-
+                                                                                   logging and traceability requirements described in Phase 5
+coming query to either the SLM or the LLM based on a
+                                                                                   (Section III-E).
+set of deterministic criteria: queries are classified as simple
+when they request a single clinical fact, definition, or direct
+                                                                                   D. PHASE 4: SAFETY VERIFICATION AND HALLUCINATION
+guideline reference, and as complex when they involve multi-
+                                                                                   PREVENTION
+step reasoning, differential diagnosis, treatment comparison,
+                                                                                   A multi-stage verification process was implemented to im-
+or requests for synthesized evidence across multiple domains.
+                                                                                   prove the reliability of generated clinical responses [?], [?].
+Queries classified as complex are additionally flagged for
+                                                                                   The verification system includes an automated reviewer that
+retrieval augmentation prior to generation.
+                                                                                   analyzes each generated response and compares individual
+   To verify implementation consistency, the heuristic was
+                                                                                   claims against the retrieved evidence, classifying each state-
+applied to a 240-query definition set (Appendix A); held-
+                                                                                   ment as supported, contradicted, or unsupported.
+out routing evaluation is planned for Phase 5 (Section III-E).
+                                                                                      An audit logging mechanism records instances in which
+Routing behavior on the Q1–Q12 workload is reported in
+                                                                                   hallucinated statements are detected and blocked. These logs
+Section V-F.
+                                                                                   provide traceability for system outputs and support future
+                                                                                   improvements in model behavior, as well as compliance with
+2) Hybrid Retrieval Architecture                                                   regulatory and clinical validation requirements.
+This phase implements a hybrid retrieval architecture de-                             The safety framework operates through three verification
+signed to improve response reliability through complemen-                          levels aligned with clinical decision-support practice. The
+tary retrieval mechanisms [?], [?]. Dense retrieval captures                       first level verifies the authenticity and provenance of retrieved
+semantic similarity between queries and knowledge base                             evidence. The second level evaluates clinical plausibility by
+content using the sentence- transformers/all-MiniLM-L6-v2                          checking whether generated claims are consistent with the
+embedding model, which produces 384- dimensional vectors                           retrieved evidence and established medical reasoning. The
+indexed with FAISS IndexFlatIP. L2 normalization is applied                        third level performs confidence calibration, signaling uncer-
+to all vectors so that inner-product similarity is equivalent                      tainty when the available evidence is insufficient to sup-
+to cosine similarity, yielding an index of 556 vectors corre-                      port a claim. As noted above, the system classifies each
+sponding to the corpus segments described in Phase 1. Sparse                       claim as supported, contradicted, or unsupported relative to
+retrieval complements the dense component by identifying                           the retrieved evidence, and claims classified as contradicted
+exact clinical terminology and coding references that may                          or unsupported are blocked or flagged before presentation
+not be well-represented in the embedding space. Results                            to the user. Automated faithfulness scoring (Table 4) re-
+from both retrieval pathways are merged and re-ranked by                           ports evidence-alignment rates for the RAG configurations;
+a relevance scoring model that selects the top ten to fifteen                      NoRAG comparability requires the extended faithfulness pass
+documents per query. For the factorial evaluation, the three                       (rag_only=False). The Phase 4 claim verifier is imple-
+highest-ranked segments by cosine similarity are selected for                      mented as a design component, but end-to-end before/after
+context augmentation.                                                              blocking rates have not yet been quantitatively evaluated;
+   Retrieval latency was measured between 50 and 100 ms per                        these benchmarks will be reported together with the Phase 5
+query under the experimental hardware configuration. This                          clinical validation results.
+range supports near-real-time augmentation and is consistent
+with the sub-three-second end-to-end latency target estab-                         E. PHASE 5: CLINICAL VALIDATION AND REGULATORY
+lished for the SLM deployment configuration (Section III-A).                       COMPLIANCE
+The hybrid strategy grounds generated responses in evidence                        Status: Phase 5 is planned and has not yet been completed.
+retrieved from the biomedical corpus rather than relying                           The following describes the intended workflow for clinical
+solely on the parametric knowledge encoded in the language                         validation and regulatory readiness.
+VOLUME 14, 2026                                                                                                                                   7
+                                                                 Sifat Ali et al.: Retrieval-Augmented SLMs versus LLMs for Medical Question Answering
+
+
+
+   This final phase is designed to evaluate the system within
+a clinical validation framework aligned with medical gover-
+nance requirements [?]. A four-component evaluation frame-
+work similar to QUEST- style assessment [?] is planned, in
+which licensed clinicians will evaluate generated responses
+for accuracy, clarity, and safety. Inter- rater reliability will be
+measured, and the results will be documented in a compre-
+hensive validation report.
+   Concrete steps toward HIPAA, GDPR, and NHS-DTAC
+readiness [?] include: (1) a Data Protection Impact Assess-
+ment (DPIA); (2) role-based access control mechanisms; (3)
+audit logging that records queries, retrieved segment identi-
+fiers, and system outputs without storing PHI; (4) PHI redac-
+tion or de-identification where applicable; (5) model risk
+management procedures, including validation and monitor-
+ing; and (6) refusal or uncertainty policies for unsupported or
+low-confidence claims. The current implementation already
+supports on-premise deployment, local processing, evidence-
+based claim verification, and audit logging; full regulatory
+validation and clinician-based evaluation will be conducted
+in the planned Phase 5 study.
+
+F. EIE EVALUATION FRAMEWORK
+Operational resource use was assessed using the EIE Frame-
+work (Figure 4); measured outcomes are reported in Sec-
+tion V-I. The framework reports NVML GPU energy and
+derived carbon emissions (Pillar E), latency and VRAM ob-
+servables under Context A/B (Pillar I), and reference electric-
+ity/hardware cost proxies (Pillar Ec), each reported separately
+from clinical accuracy [?], [?], [?], [?], [?].
+
+IV. IMPLEMENTATION AND REPRODUCIBILITY                                     FIGURE 4. EIE framework overview for clinical MQA under RAG-CDS.
+A. SOFTWARE INFRASTRUCTURE AND ENVIRONMENT
+The system was implemented and evaluated using Kaggle
+Notebooks, a cloud-based Jupyter environment with access                Future work will compare performance with biomedical-
+to NVIDIA T4 GPUs. The primary runtime environment                      specific embedding models, including MedCPT, PubMed-
+used Python 3.9 together with established machine learning              BERT, and BGE-med [?], [?].
+libraries. PyTorch 2.0 or later was utilized for deep learning            Vector search infrastructure was implemented using FAISS
+model development, training, and inference [?]. Transformers            (Facebook AI Similarity Search). The index utilized the In-
+4.30 or later facilitated model loading and inference. FAISS            dexFlatIp configuration with inner product similarity to en-
+1.7.4 or later enabled vector similarity search [?]. Sentence-          able efficient similarity search and clustering [?], [?].
+Transformers 2.2 or later generated semantic embeddings [?].
+Draft GPU sessions on Kaggle provided up to two T4 GPUs                  C. CORPUS CONSTRUCTION PIPELINE
+with 15 GB of memory each, 30 GB of RAM, and 57.6 GB                    Corpus construction followed established practices for
+of local disk for the energy and carbon experiments described           biomedical knowledge base development [?], [?]. Seman-
+below.                                                                  tic chunking was applied to preserve clinical context and
+                                                                        maintain logical relationships between medical concepts [?].
+B. MODEL AND LIBRARY SOURCES                                            The final corpus contained 556 semantic chunks indexed
+Language models were sourced from the Hugging Face                      using FAISS IndexFlatIP, with embeddings and queries L2-
+Model Hub. The experiments used Gemma-2-2B-it (available                normalized so that inner product search corresponds to co-
+at as the SLM, and Llama-2-7B-chat served as the LLM                    sine similarity. Retrieval latency ranged between 50 and 100
+[?]. Sentence-Transformers, specifically all-MiniLM-L6-v2,              milliseconds per query [?].
+was employed as the embedding model. This model gen-
+erates 384-dimensional semantic vectors and was selected                 D. CODE, DATA, AND REPRODUCIBILITY
+for computational efficiency, modest memory requirements,               All resources used in this study are publicly available, includ-
+and broad availability in resource-constrained environments.            ing PubMed articles [?], clinical guidelines from FDA, NICE,
+8                                                                                                                                     VOLUME 14, 2026
+Sifat Ali et al.: Retrieval-Augmented SLMs versus LLMs for Medical Question Answering
+
+
+
+and NHS [?], and Hugging Face models (Gemma-2-2B-                                  G. PRIVACY AND COMPLIANCE
+it, Llama-2-7B-chat, and all-MiniLM-L6-v2) [?], [?]. Code,                         The system architecture processes all queries locally and
+corpus-construction scripts, evaluation scripts, prompt tem-                       avoids transmission of data to external cloud services. This
+plates, and aggregated evaluation logs are maintained in the                       design supports alignment with HIPAA and GDPR require-
+project repository. The requirements.txt file specifies                            ments through on-premises deployment [?], [?]. Queries and
+core dependencies (Python 3.9, PyTorch ≥2.0, Transformers                          responses are processed locally. The audit log records system
+≥4.30, FAISS ≥1.7.4, Sentence-Transformers ≥2.2). Ran-                             interactions, including query hashes, retrieved chunk identi-
+dom seed 42 was used for numpy, torch, and CUDA where                              fiers, and verification outcomes, while avoiding storage of
+applicable. A frozen commit hash, dataset manifest, and re-                        protected health information [?], [?].
+production instructions are available upon reasonable request.                        Concrete steps toward full HIPAA, GDPR, and NHS-
+    Pipeline scripts cover chunking, embedding generation,                         DTAC readiness are described in Methodology Phase 5 (Sec-
+index construction, inference, routing, and F1 scoring. The                        tion III-E). The current system provides on-premises deploy-
+routing module is rule-based (not learned), using lexical fea-                     ment, local processing, claim verification, and audit logging;
+tures (word length, complexity, word count, entity count);                         formal compliance verification remains planned.
+implementation consistency on the 240-query definition set is
+reported in Appendix A. Generation used max_new_tokens
+                                                                                   V. RESULTS
+64–128, temperature 0.7, top_p ≥ 0.9, retrieval top-k = 3,
+FP16 precision, and greedy decoding as described in Sec-                           This section presents quantitative results for the SLM and
+tion III.                                                                          LLM under RAG, NoRAG, and a hybrid routing strategy.
+                                                                                   Two latency contexts are used throughout and must not be
+E. EXPERIMENTAL TRIAL IMPLEMENTATION                                               conflated: (i) Context A (single-query baseline), measured
+Experimental trials followed the 2×2 factorial design de-                          without concurrent load and used for hardware footprint and
+scribed in [?]. The design required 12 experimental runs                           derived throughput, and (ii) Context B (concurrent load),
+covering four conditions corresponding to two models and                           used for routing, load-testing, and scalability analyses.
+two retrieval configurations. Each condition was evaluated                            Answer quality is evaluated primarily on open benchmarks
+using three medical queries.                                                       (label accuracy on MedQA, MMLU-Med, and PubMedQA;
+   For each trial the system recorded token count, inference                       n=9,090 per configuration). A supplementary three-query
+latency in seconds, and percentage improvement due to re-                          factorial exemplar set (n=3, Context B) is used only to
+trieval augmentation [?]. Answer quality F1 was computed                           demonstrate the token-F1 scoring protocol and is not treated
+as the harmonic mean of precision and recall based on to-                          as primary quality evidence.
+ken level overlap between generated responses and reference
+answers prepared for the evaluation set. The scoring script                        A. BASELINE COMPARISON (CONTEXT A)
+and example annotations are included in the reproducibility                        Figure 5 summarizes the SLM–LLM trade-off across six
+package.                                                                           deployment dimensions. Under Context A, the SLM achieved
+   Latency and token counts were averaged across the three                         an inference latency of 2.3 s, a 4 GB model footprint, and a
+queries for each condition. Retrieval improvement percent-                         derived throughput of 119 tok/s (273-token mean response
+ages were then calculated and performance tables were gen-                         length ÷ 2.3 s), whereas the LLM required 7.0 s, 14 GB, and
+erated to support comparative analysis [?].                                        60 tok/s (419 tokens ÷ 7.0 s). Because throughput is derived
+   Hallucination detection was incorporated using evidence                         rather than independently benchmarked, it should be inter-
+grounded claim verification [?], [?]. Generated claims were                        preted with care: under Context B concurrent load (22.18 s
+classified as supported, contradicted, or unsupported relative                     for the SLM and 49.55 s for the LLM), effective per-request
+to retrieved evidence [?]. Energy consumption metrics were                         throughput is substantially lower.
+also recorded using established carbon accounting practices
+for AI systems [?], [?].                                                           B. QUERY SET AND MAPPING TO TABLES
+
+F. ENERGY AND CARBON ACCOUNTING                                                    Table 2 lists the curated evaluation queries and their corre-
+                                                                                   sponding analyses. Queries Q1–Q3 form the core 2×2 facto-
+Energy and carbon measurements were obtained using
+                                                                                   rial exemplar set used for curated-set token-F1 comparisons,
+hardware-level telemetry rather than a token-based proxy. For
+                                                                                   while Q4–Q12 support the routing and load-testing experi-
+each strategy, batches of 20 clinical queries were executed and
+                                                                                   ments.
+repeated across ten independent trials on NVIDIA T4 GPUs;
+total GPU energy was read from NVML and normalized to
+kWh per query. Scope: reported figures are GPU-scoped only                         C. CORPUS STATISTICS AND INDEX PROPERTIES
+and exclude data-center overhead. Carbon emissions were de-                        The indexed corpus comprised 115 sources yielding 556 se-
+rived as Equery × γgrid with γgrid = 0.385 kg CO2 e/kWh [?],                       mantic chunks (Section III-A). The FAISS index was approxi-
+[?], [?]. Results are reported in Section V-I; kWh/query is                        mately 100 MB, and retrieval latency ranged from 50–100 ms
+the primary grid-independent metric [?].                                           per query.
+VOLUME 14, 2026                                                                                                                                9
+                                                                         Sifat Ali et al.: Retrieval-Augmented SLMs versus LLMs for Medical Question Answering
+
+
+
+
+                              SLM       LLM
+
+                        Latency Performance
+
+                                100
+        Average Score           80              Response Completeness
+                                60
+                                40
+                                20
+           Cost-                    0
+        Effectivene                                Energy Efficiency
+             ss
+
+
+
+
+ Safety (Evidence-Grounded)               Memory Usage
+                                                                                FIGURE 6. Effect of RAG on response length (tokens) across three clinical
+FIGURE 5. Multidimensional comparison of SLM and LLM across six                 scenarios for SLM and LLM.
+performance dimensions under Context A baseline conditions.
+
+
+TABLE 2. Query set and mapping to results (Q1–Q3 exemplars; Q4–Q12                 avg_word_len                                                     0.51
+extended set).
+                                                                                      Complexity                                     0.38
+ID     Query (abbreviated)                    Used in
+Q1–Q3  Diabetes / AI diagnosis / hyperten-    Fig. 6; Sec. V-F                       Word_Count                 0.08
+       sion (factorial exemplars)
+Q4–Q12 ACS/NSCLC/stroke/COVID-                Routing, load test, scalabil-         Entity_Count         0.02
+       19/insulin/sepsis/HFpEF/CAR-           ity
+                                                                                                   0.0          0.1    0.2   0.3     0.4      0.5          0.6
+       T/anticoagulation
+
+                                                                                FIGURE 7. Feature importance for query routing; average word length and
+                                                                                query complexity dominate.
+D. RETRIEVAL PERFORMANCE
+Retrieval quality was assessed using the hybrid dense–sparse
+index employed at inference (FAISS dense search with lexical                    not be conflated with open-benchmark macro-F1 or treated as
+BM25 re-ranking). For benchmark items with a known gold                         a main quality conclusion.
+source chunk, Recall@k denotes the fraction of gold-relevant
+chunks found among the top-k retrieved results, and MRR                         F. ROUTING, LATENCY, AND EFFICIENCY
+denotes the mean reciprocal rank of the first gold hit. Table 3                 1) Intelligent query routing
+reports these metrics on the gold-label evaluable subset                        The routing component is a rule-based heuristic classifier
+n=3,300 per RAG configuration rows. For reference, pooling                      (not a learned model) that combines four lexical features—
+across 34 merged evaluation runs over all retrieval-attempted                   average word length (weight 0.5141), query complexity
+rows yields Recall@3 = 0.919 and MRR = 0.997; these                             (0.3824), word count (0.0852), and entity count (0.0183)—
+supplementary figures are not used as the headline retrieval                    implemented in eval_routing.py. Implementation con-
+result.                                                                         sistency on the 240-query definition set is reported in Ap-
+   Strong gold-subset retrieval performance, however, did not                   pendix A and is not interpreted as held-out routing accuracy.
+translate uniformly into downstream accuracy gains on the                       The primary routing evidence is behavioral: across the 12-
+open benchmarks (Table 4).                                                      query extended set (Q1–Q12), 68% of queries were routed to
+                                                                                the SLM, 24% to the LLM, and the remaining ≈8% fell into
+E. RETRIEVAL-AUGMENTED GENERATION EFFECTIVENESS                                 an intermediate region handled by a deterministic fallback
+RAG increased the amount of evidence-conditioned text gen-                      that defaults to the LLM.
+erated by both models. Response length is reported only as                         ROUGE-L drop under LLM+RAG (PubMedQA). The
+a proxy for content quantity and should not be interpreted as                   opposing ROUGE-L and token-F1 trends observed for
+a measure of correctness. Figure 6 shows per-scenario token                     LLM+RAG on PubMedQA warrant explanation. PubMedQA
+counts for Q1–Q3; answer quality was evaluated separately                       reference answers are short classification labels (‘‘yes,’’
+via benchmark accuracy (Table 4) and curated-set token-F1                       ‘‘no,’’ or ‘‘maybe’’), which makes ROUGE-L highly sensitive
+(Section V-F).                                                                  to response verbosity: because RAG increases the LLM’s
+   With RAG enabled, mean response length increased from                        mean response length toward 484 tokens, ROUGE-L falls
+273 to 454 tokens (+66.3%) for the SLM and from 419 to 484                      (0.328→0.142) relative to these terse references, even as
+tokens (+15.5%) for the LLM (Figure 6). Open-benchmark                          token-F1 computed against the retrieved-chunk vocabulary
+accuracy is reported in Table 4; curated token-F1 on three                      rises (0.049→0.172). SLM ROUGE-L, by contrast, remains
+exemplar queries (n=3, Context B) is reported in Section V-F                    stable (0.556→0.562). Label accuracy in Table 4 remains
+as an illustrative methodology demonstration only and should                    the primary PubMedQA metric; ROUGE-L is reported for
+10                                                                                                                                            VOLUME 14, 2026
+Sifat Ali et al.: Retrieval-Augmented SLMs versus LLMs for Medical Question Answering
+
+
+
+TABLE 3. Retrieval performance on the shared hybrid index (n=3,300 gold-evaluable rows per RAG configuration). Both SLM+RAG and LLM+RAG use the
+identical FAISS+BM25 index.
+
+
+                                      Configuration           Recall@1     Recall@3           Recall@5              Recall@10                    MRR
+                                      RAG (both models)         0.667        0.891              0.914                    0.936                   0.967
+
+
+TABLE 4. Answer quality (mean accuracy) and faithfulness (0–100, RAG rows only) by configuration (n=9,090 per row).
+
+
+                                Configuration      MedQA      MMLU-Med         PubMedQA                     ROUGE-L                Faithfulness (%)
+                                SLM (No RAG)         0.404         0.510             0.622                      0.556                             N/A
+                                SLM + RAG            0.403         0.518             0.596                      0.562                             47.2
+                                LLM (No RAG)         0.365         0.421             0.523                      0.328                             N/A
+                                LLM + RAG            0.348         0.499             0.494                      0.142                             47.8
+
+
+
+completeness only.
+                                                                                                                                          routing_f1            confidence
+
+                                                                                        1.2
+2) Benchmark error analysis                                                             1.0          0.99
+                                                                                                            0.93 0.97
+                                                                                                                               1          0.97           0.97          0.97
+                                                                                                                                                                                                       0.92
+                                                                                                                                                                                                              0.97
+
+                                                                                                                                                                                            0.8 0.79
+Table 4 shows that RAG did not uniformly improve label                                  0.8   0.71                                                                                   0.73
+
+                                                                                        0.6                                        0.55                         0.53
+accuracy. Three factors help explain these mixed outcomes.                              0.4                             0.38                                                  0.38                                          0.38
+                                                                                                                                                  0.29
+   Corpus–benchmark mismatch (MedQA). MedQA items                                       0.2                                                                                                                          0.19
+
+
+                                                                                                Q1            Q2          Q3         Q4             Q5            Q6            Q7           Q8          Q9           Q10
+often require reasoning over USMLE-style clinical vignettes
+whose topical coverage is broader than our 115-document
+                                                                                   FIGURE 8. Routing confidence vs. latency per query on the Q1–Q12
+corpus (112 PubMed articles and three guidelines). When                            workload set.
+retrieved segments are only weakly related to the vi-
+gnette, RAG can inject off-topic context that competes with
+parametric knowledge. This plausibly explains the small                            3) Static and routing comparison under load
+MedQA decreases under RAG (SLM: 0.404→0.403; LLM:
+0.365→0.348) despite strong gold-subset retrieval metrics                          Under Context B concurrent load on Q1–Q12, the SLM-only,
+(Recall@3 = 0.891).                                                                LLM-only, and hybrid-routing strategies occupy distinct po-
+   Response-format mismatch (PubMedQA). PubMedQA                                   sitions on the latency frontier. A supplementary three-query
+is scored by short yes/no/maybe labels, whereas RAG                                token-F1 exemplar (n=3) is reported only in the limitations
+prompts encourage longer evidence-grounded explanations.                           (Section VI) to demonstrate the scoring protocol and is not
+The LLM+RAG configuration therefore shows lower Pub-                               used as primary quality evidence.
+MedQA label accuracy (0.523→0.494) alongside increased
+verbosity, consistent with format mismatch rather than uni-                          G. CLINICAL ANSWER QUALITY (LLM-AS-JUDGE)
+formly worse medical content.                                                      Model-based clinical scoring complements the overlap-based
+   Model–task interaction (LLM vs. SLM). On the open                               metrics. Qwen/Qwen2.5-7B-Instruct rated each response on
+benchmarks, Gemma-2-2B-it (SLM) outperformed Llama-2-                              a 0–5 rubric for correctness, completeness, and clinical rel-
+7B-chat (LLM) on MedQA and PubMedQA in both NoRAG                                  evance. Figure 9 reports mean scores on the judged subset
+and RAG settings. This may reflect instruction-tuning differ-                      (n=8,950 for SLM+RAG and n=8,965 for all other configu-
+ences, decoding behavior, or benchmark-format sensitivity                          rations). Coverage was 35,845 of 36,360 predictions (98.6%),
+rather than a general claim that smaller models are clini-                         with 515 rows left unjudged (140 for SLM_RAG and 125 for
+cally superior. The primary conclusion supported by n=9,090                        each remaining configuration).
+predictions per configuration is that RAG effects are task                            RAG-versus-NoRAG judge-score differences were small
+dependent, not uniformly beneficial.                                               (|∆| ≤ 0.13; Cohen’s d < 0.15). These scores reflect within-
+   Partial faithfulness (≈47–48%). Automated faithfulness                          run rankings rather than evidence of clinical approval.
+scores near 50% indicate that roughly half of judged an-
+swer content received only partial or indirect support from
+                                                                                     H. SCALABILITY AND SYSTEM STABILITY
+retrieved passages under the Qwen2.5-7B-Instruct rubric (40–
+55 partial-support band). This is consistent with retrieval                        Latency increased non-linearly with user load: scaling from
+noise, multi-claim answers in which only some sentences                            5 to 10 concurrent users increased latency by approximately
+are grounded, and strict judge criteria. It motivates corpus                       2.24×. All configurations maintained stable token generation
+expansion, reranking refinement, and quantitative Phase 4                          without truncation. Peak GPU memory under concurrent load
+claim-verifier blocking rates in future work.                                      is reported in Table 6.
+
+
+VOLUME 14, 2026                                                                                                                                                                                                                    11
+                                                                                               Sifat Ali et al.: Retrieval-Augmented SLMs versus LLMs for Medical Question Answering
+
+
+
+
+            Correctness              Completeness                  Clinical relevance
+     3.4
+
+     3.2                                                                3.17 3.15
+                                                                                        3.05
+                                                                                    3
+     3.0                                       2.92
+           2.84 2.86                    2.85                2.83
+     2.8                                              2.7
+                              2.69
+                       2.58
+     2.6
+
+             Correctness                 Completeness                  Clinical relevance
+
+
+
+FIGURE 9. LLM-as-judge clinical scores (Qwen2.5-7B-Instruct; 0–5 scale).                              FIGURE 10. Pillar E: per-query energy intensity (kWh/query) and derived
+RAG vs. NoRAG differences are negligible in effect size.                                              CO2 e per million queries across deployment strategies. SLM_RAG
+                                                                                                      consumed approximately 2.15× less energy per query than LLM_RAG.
+
+
+I. EIE FRAMEWORK ASSESSMENT                                                                           TABLE 6. Pillar I: infrastructure observables (SLM+RAG vs. LLM+RAG).
+
+Deployability was assessed using the EIE (Energy–
+Infrastructure–Economy) Framework defined in Sec-                                                             Metric                   SLM+RAG          LLM+RAG       Ratio
+tion III-F (Figure 4). GPU energy was measured via NVML                                                       VRAM footprint (GB)            4            14          3.50×
+telemetry across 10 trials × 20 clinical queries per strat-                                                   Latency Context A (s)         2.3           7.0         3.04×
+                                                                                                              Latency Context B (s)        22.18         49.55        2.23×
+egy [?], [?]. Scope: all Pillar E measurements are GPU-
+                                                                                                              Throughput (tok/s)            119           60          1.98×
+scoped only and exclude data-center overhead. Carbon emis-                                                    Peak GPU load (GB)               14.28–14.37             N/A
+sions were derived from measured kWh using γgrid =                                                                           ‡ Derived from Context A only.
+0.385 kg CO2 e/kWh [?]; kWh/query remains the primary,
+grid-independent metric. Pillar observables are reported sep-
+arately from clinical accuracy and faithfulness (Table 4).                                             VI. DISCUSSION
+                                                                                                      This section interprets the results (Section V) in relation
+1) Pillar E: Energy and carbon emissions                                                              to the three research questions, discusses implications for
+Table 5 reports per-query GPU energy (mean ± std) and de-                                             deployment, and outlines study limitations.
+rived CO2 e for all five strategies. Figure 10 visualizes the
+same Pillar E observables: per-query energy intensity (bars)                                          A. ADDRESSING RESEARCH QUESTION 1: EFFICIENCY
+and derived CO2 e per million queries (line). RAG added                                               QUALITY TRADE OFF
+negligible mean energy (<2%) relative to NoRAG within                                                 Open benchmarks as primary quality evidence. On the
+each model class, and pairwise kWh ratios are invariant to                                            open benchmarks (Table 4, n=9,090 per configuration), RAG
+grid carbon intensity [?].                                                                            effects were mixed: MMLU-Med improved for the LLM
+                                                                                                      (+18.5%; 0.421→0.499), whereas PubMedQA label accuracy
+TABLE 5. Pillar E: per-query GPU energy and derived carbon (NVML;                                     decreased for both models (−4.2% SLM, −5.5% LLM).
+γgrid = 0.385 kg/kWh; GPU-scoped, excludes data-center overhead).∗
+                                                                                                      Section V-F2 analyzes plausible causes, including corpus–
+                                                                                                      benchmark mismatch and response-format effects. A supple-
+            Strategy                     kWh/query                   CO2 e/M (kg)                     mentary three-query token F1 exemplar (n=3) is reported
+            SLM_NoRAG                0.000052 ± 0.000011                 19.83                        only in the limitations below and must not be interpreted as
+            SLM_RAG                  0.000052 ± 0.000013                 19.82                        primary quality evidence.
+            LLM_NoRAG                0.000111 ± 0.000024                 42.35                           Infrastructure and energy. Under Context A and Con-
+            LLM_RAG                  0.000112 ± 0.000023                 42.47
+            Routing_Hybrid           0.000101 ± 0.000021                 38.19
+                                                                                                      text B, the SLM required substantially less VRAM, lower
+∗ CO e/M from full-precision kWh means; displayed kWh rounded (≤1.8%                                  single-query latency, and lower NVML-measured energy
+    2
+                                mismatch). GPU scope only.                                            than the LLM (Tables 6 and 5). RAG added less than 2% mean
+                                                                                                      GPU energy relative to NoRAG within each model class.
+
+2) Pillar I: Infrastructure
+                                                                                                      TABLE 7. Pillar Ec: annual electricity and amortized hardware cost (USD
+Table 6 summarizes the Pillar I observables.                                                          reference tariffs).
+
+
+3) Pillar Ec: Economy (electricity and hardware cost)                                                         Strategy           Elec./yr GPU amort./yr Combined/yr
+Electricity operating expense was computed from measured                                                      SLM_RAG            $2,278          $117            $2,395
+kWh using a reference U.S. tariff of $0.12/kWh, and hardware                                                  LLM_RAG            $4,901          $400            $5,301
+amortization assumes reference GPU capex tiers depreciated                                                    Routing_Hybrid     $4,422          $400            $4,822
+over three years. Table 7 summarizes the annual electricity                                            Elec./yr = measured kWh × $0.12; hardware amort. = reference capex ÷ 3
+and amortized hardware costs by strategy.                                                                                               yr.
+
+12                                                                                                                                                                  VOLUME 14, 2026
+Sifat Ali et al.: Retrieval-Augmented SLMs versus LLMs for Medical Question Answering
+
+
+
+   RQ1 is therefore partially answered: SLM+RAG demon-                             E. COMPARISON WITH PRIOR WORK
+strates lower measured resource use on T4 GPUs with com-                           This study contributes SLM–LLM comparisons under hy-
+parable automated faithfulness scores; however, open bench-                        brid retrieval, NVML-based energy measurement, and an ex-
+mark quality gains are inconsistent, and the three query token-                    plicit EIE decomposition, alongside a mixed pattern of open-
+F1 result is illustrative only.                                                    benchmark outcomes. Prior RAG work has often emphasized
+                                                                                   accuracy alone, without joint infrastructure and cost report-
+B. ADDRESSING RESEARCH QUESTION 2:                                                 ing [?], [?].
+HALLUCINATION PREVENTION
+Automated faithfulness scores (Table 4) average 47.2% for                          F. RETRIEVAL-AUGMENTED GENERATION: COMMON
+SLM+RAG and 47.8% for LLM+RAG, both within the par-                                FAILURE MODES AND MITIGATIONS
+tial support rubric band (40–55). Because NoRAG faithful-                          Strong gold-subset retrieval performance (Recall@3 =
+ness scoring was not completed, a quantitative RAG-vs.-                            0.891, MRR = 0.967) did not consistently translate into
+NoRAG grounding comparison is not reported. LLM as                                 improved downstream benchmark accuracy. This outcome is
+judge RAG vs.NoRAG deltas were negligible in effect size                           consistent with retrieval noise and task format effects, such as
+(Figure 9).                                                                        the mismatch between PubMedQA’s terse label accuracy and
+   The Phase 4 claim verifier (supported/contradicted                              the models’ more verbose generations. Potential mitigations
+/unsupported) is implemented as a design component, but                            include curated corpora, hybrid retrieval, faithfulness scoring,
+end-to-end blocking rates were not measured. RQ2 is                                and the planned claim verification pipeline.
+therefore partially answered, addressing only the absolute
+RAG faithfulness levels. Broader safety conclusions require                        G. LIMITATIONS AND FUTURE WORK
+NoRAG baselines, claim verifier benchmarks, and Phase 5                            Two evaluation contexts for F1 and accuracy. The distinc-
+clinician review.                                                                  tion between the curated set (n=3) and the open benchmarks
+                                                                                   (n=9,090) must remain explicit throughout, as the two are
+C. ADDRESSING RESEARCH QUESTION 3: PRIVACY,                                        not directly comparable. The three query token-F1 experi-
+SUSTAINABILITY, AND COMPLIANCE                                                     ment (SLM+RAG 0.6101 vs. LLM+RAG 0.4548 vs. hybrid
+The system processes queries locally without cloud APIs;                           0.5667 under Context B) is illustrative only and should not
+audit logging and PHI-minimizing design are intended to sup-                       support strong quality conclusions; readers should note the
+port HIPAA/GDPR readiness, though formal compliance is                             n=3 warning if token F1 is displayed.
+not certified and no real-world clinical safety or effectiveness                      Clinical validation. Clinical validation by practicing
+results are presented. EIE reporting keeps these operational                       physicians (Phase 5) is planned as follow up work; this
+metrics separate from the clinical results tables (Section V-I).                   manuscript does not present real world clinical safety or
+   Routing. The router is rule based. Perfect agreement on the                     effectiveness results.
+240 query definition set is reported only as an implementa-                           Automated judges. Qwen2.5-7B-Instruct is used to score
+tion consistency check (Appendix A), not as routing accu-                          faithfulness and clinical quality; these scores serve as within-
+racy or held-out validation. The primary behavioral evidence                       run proxies and do not constitute clinician validation.
+                                                                                      Faithfulness and Phase 4. NoRAG faithfulness evaluation
+is provided by the Q1–Q12 split (68% routed to the SLM,
+                                                                                   remains pending, and claim-verifier blocking rates have not
+24% to the LLM, and ≈8% to a fallback defaulting to the
+                                                                                   yet been quantified.
+LLM), along with end to end latency under concurrent load.
+                                                                                      Routing generalization. Held out routing evaluation and
+   GPU memory under concurrent load remained stable, with
+                                                                                   learned routers fall outside the scope of the current rule-based
+a peak of 14.28–14.37 GB (Table 6). Scaling from 5 to 10
+                                                                                   design.
+users increased latency by approximately 2.24×.
+                                                                                      Corpus scope. The corpus of 115 documents and 556
+                                                                                   chunks spans six clinical domains but does not cover the full
+D. IMPLICATIONS FOR CLINICAL AI DEPLOYMENT
+                                                                                   breadth of clinical medicine.
+These results indicate that resource-constrained sites may                            Future work will include Phase 5 clinician review, comple-
+consider SLM+RAG deployments due to their 4 GB footprint                           tion of the NoRAG faithfulness evaluation, expanded bench-
+and lower NVML measured energy use, while privacy sensi-                           mark coverage, corpus updates, and prospective deployment
+tive institutions may benefit from on premise processing. For                      studies.
+sustainability reporting, measured kWh should serve as the
+primary, grid independent metric, with derived carbon figures                      VII. CONCLUSION
+reported alongside the stated γgrid value. Regulatory deploy-                      We evaluated SLM and LLM configurations under NoRAG,
+ment pathways still require Phase 5 clinician validation. Au-                      RAG, and rule based hybrid routing for medical question
+tomated scores alone do not constitute clinical approval, and                      answering on a 115 document biomedical corpus and open
+this manuscript does not claim safety for validated bedside                        MQA benchmarks (n=9,090 predictions per configuration).
+deployment.                                                                        Within this evaluated corpus, model, and benchmark scope,
+                                                                                   on NVIDIA T4 GPUs, SLM_RAG consumed approximately
+VOLUME 14, 2026                                                                                                                                 13
+                                                              Sifat Ali et al.: Retrieval-Augmented SLMs versus LLMs for Medical Question Answering
+
+
+
+2.15× less energy per query and produced approximately
+2.14× lower CO2 e/M than LLM_RAG, with comparable au-
+tomated faithfulness scores (≈47–48%) and strong retrieval
+metrics on the gold evaluable subset (Recall@3 = 0.891,
+MRR = 0.967). Open-benchmark RAG effects were mixed
+(Table 4), indicating that retrieval gains do not uniformly
+transfer to downstream label accuracy; Section V-F2 dis-
+cusses plausible failure modes. Routing implementation con-
+sistency on a rule-constructed definition set is reported in
+Appendix A and is not interpreted as held out predictive ac-
+curacy. NoRAG faithfulness baselines and quantitative claim
+verifier blocking rates remain directions for future work, as
+does expanded curated evaluation (50–100+ questions with
+formal statistics). Clinical validation by practicing physicians
+(Phase 5) and formal regulatory assessment are planned as
+next steps; this manuscript does not present real world clinical
+safety or effectiveness results.
+
+APPENDIX A ROUTING IMPLEMENTATION CONSISTENCY
+CHECK
+Query routing is implemented using a rule-based heuristic
+instead of a learned classifier. To verify alignment between
+implementation and specification, the heuristic was applied
+to a definition set of 240 queries. This set was constructed
+by expanding 12 core evaluation queries into 20 lexical and
+syntactic paraphrases each. Labels for this set were generated
+using the same rule criteria as the heuristic, ensuring that the
+label generation process and the classifier remain definition-
+ally aligned.
+   On this definition set, classifier outputs matched the rule-
+generated labels on all 240 queries. We report this as an
+implementation consistency check, not as routing accuracy
+or held-out predictive performance. The primary routing ev-
+idence in the main text is behavioral: the Q1–Q12 workload
+split (68% routed to the SLM, 24% to the LLM, and ≈8% to
+a fallback defaulting to the LLM) together with end-to-end
+latency under concurrent load (Section V-F).
+   Evaluation of routing on held-out queries from sources
+external to the definition set is scheduled for Phase 5 clinical
+validation (Section III-E).
+
+  Disclosure: The authors used AI tools, including Perplexity
+Pro, Cursor Pro, Hugginface Pro, and other AI-assisted tools
+during the preparation of this manuscript.
+
+
+
+
+14                                                                                                                                 VOLUME 14, 2026
+

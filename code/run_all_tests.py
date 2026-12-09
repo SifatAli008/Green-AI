@@ -69,15 +69,17 @@ def test_routing():
     print("  Confusion matrix:", out["confusion_matrix"])
 
 def test_energy_carbon():
-    from eval_energy_carbon import energy_kwh_from_tokens, carbon_kg_from_energy, aggregate_energy_carbon
-    kwh = energy_kwh_from_tokens(128)
-    assert kwh > 0
-    kg = carbon_kg_from_energy(kwh)
-    assert kg > 0
-    print("  128 tokens -> kWh:", kwh, "-> kg CO2e:", kg)
-    agg = aggregate_energy_carbon([{"response_tokens": 80}, {"response_tokens": 120}])
-    assert agg["n_queries"] == 2
-    print("  Aggregate:", agg["mean_kwh_per_query"], "kWh/query")
+    from eval_energy_carbon import aggregate_energy_carbon, carbon_kg_from_energy
+    results = [
+        {"model": "slm", "rag": False},
+        {"model": "slm", "rag": True},
+        {"model": "llm", "rag": False},
+        {"model": "llm", "rag": True},
+    ]
+    agg = aggregate_energy_carbon(results)
+    assert agg["n_queries"] == 4 and agg["mean_kwh_per_query"] > 0
+    assert carbon_kg_from_energy(agg["mean_kwh_per_query"]) > 0
+    print("  Aggregate:", agg["mean_kwh_per_query"], "kWh/query ->", agg["mean_j_per_query"], "J/query")
 
 def test_full_eval():
     from eval_full_run import main

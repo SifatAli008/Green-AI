@@ -1,0 +1,11 @@
+{
+  "embed_model": "ncbi/MedCPT-Article-Encoder",
+  "query_encoder": "ncbi/MedCPT-Query-Encoder",
+  "pooling": "cls_l2_normalized",
+  "dim": 768,
+  "faiss_ntotal": 76878,
+  "index_type": "IndexHNSWFlat(M=32, efSearch=64)",
+  "embed_and_index_time_s": 417.53,
+  "cpu_search_ms_per_query": 0.111,
+  "queries_per_sec": 8993.3
+}

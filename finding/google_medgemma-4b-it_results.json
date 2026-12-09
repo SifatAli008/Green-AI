@@ -1,0 +1,38 @@
+{
+  "medqa_norag": {
+    "n_items": 334,
+    "accuracy": 0.5,
+    "mean_latency_s": 2.4101,
+    "total_time_s": 806.27
+  },
+  "medqa_rag": {
+    "n_items": 334,
+    "accuracy": 0.4551,
+    "mean_latency_s": 3.4258,
+    "total_time_s": 1158.79
+  },
+  "pubmedqa_norag": {
+    "n_items": 200,
+    "accuracy": 0.725,
+    "mean_latency_s": 1.357,
+    "total_time_s": 272.29
+  },
+  "pubmedqa_rag": {
+    "n_items": 200,
+    "accuracy": 0.79,
+    "mean_latency_s": 1.5048,
+    "total_time_s": 306.13
+  },
+  "mmlu_med_norag": {
+    "n_items": 333,
+    "accuracy": 0.6186,
+    "mean_latency_s": 1.6498,
+    "total_time_s": 550.52
+  },
+  "mmlu_med_rag": {
+    "n_items": 333,
+    "accuracy": 0.5495,
+    "mean_latency_s": 3.0161,
+    "total_time_s": 1013.38
+  }
+}

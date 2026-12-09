@@ -14,8 +14,9 @@ Usage (on Vast.ai instance after cloning repo + setting HF_TOKEN):
   pip install unsloth xformers accelerate   # recommended on L4 (~1.5-2x vs bitsandbytes)
   export USE_UNSLOTH=1                      # default; set USE_UNSLOTH=0 to force bnb fallback
   python run_vast_l4_benchmarks.py --output_dir ./vast_results --seed 42 --max_items 1000
-  # Default: 1000 questions TOTAL per model per config, split across datasets (~334+333+333).
-  # Legacy 1000 per dataset (3000 total): add --max_items_per_dataset
+  # Default: 1000 questions TOTAL per model (NoRAG+RAG, all datasets) → ~167×6 jobs.
+  # Per-config ~1000 (NoRAG ~1000 + RAG ~1000 ≈ 2000/model): --max_items_per_config
+  # Legacy 1000 per dataset per config (6000/model): --max_items_per_config --max_items_per_dataset
 
 Resume: re-run the same command; completed CSVs are skipped unless --force.
 
@@ -24,6 +25,13 @@ Smoke test (cheap preflight before full 1000-q campaign):
 
 Skip MedGemma if HF approval pending:
   python run_vast_l4_benchmarks.py --exclude_models MedGemma4B
+
+Minimum Vast container disk: MediPhi ~40GB; 7B models ~80GB (24GB disk CANNOT fit Meerkat).
+One model at a time: ./vast_one_model.sh Meerkat7B
+
+Disk on Vast: each 7B download needs ~30GB free (full safetensors before 4-bit).
+Default --prune_hf_cache removes completed models; HF cache auto-uses /workspace/hf_cache
+when that volume has more free space than /.
 """
 from __future__ import annotations
 
@@ -34,6 +42,7 @@ import logging
 import os
 import random
 import re
+import shutil
 import sys
 import time
 import traceback
@@ -44,9 +53,95 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 # ---------------------------------------------------------------------------
 # Paths & imports from existing codebase
 # ---------------------------------------------------------------------------
-SCRIPT_DIR = Path(__file__).resolve().parent
+def _resolve_script_dir() -> Path:
+    """Notebook-safe: ``__file__`` is undefined when pasted into a Kaggle cell."""
+    try:
+        here = Path(__file__).resolve().parent
+        if (here / "eval_benchmarks.py").is_file():
+            return here
+    except NameError:
+        pass
+    # Prefer folders that actually contain eval_benchmarks.py
+    candidates = [
+        Path("/kaggle/working/Green-AI/GreenPaper_Kaggle_Benchmarks"),
+        Path("/kaggle/working/GreenPaper_Kaggle_Benchmarks"),
+        Path("/kaggle/working"),
+        Path.cwd(),
+    ]
+    kin = Path("/kaggle/input")
+    if kin.is_dir():
+        for p in kin.rglob("eval_benchmarks.py"):
+            candidates.insert(0, p.parent)
+    for cand in candidates:
+        try:
+            p = cand.resolve()
+        except OSError:
+            continue
+        if (p / "eval_benchmarks.py").is_file():
+            return p
+    for cand in candidates:
+        try:
+            p = cand.resolve()
+        except OSError:
+            continue
+        if (p / "run_vast_l4_benchmarks.py").is_file() or (p / "real_model_runner.py").is_file():
+            return p
+    return Path.cwd().resolve()
+
+
+SCRIPT_DIR = _resolve_script_dir()
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
+
+
+def ensure_eval_benchmarks_on_path() -> Path:
+    """
+    Make ``import eval_benchmarks`` work on Kaggle.
+
+    Pasting only ``run_vast_l4_benchmarks.py`` is not enough — you also need
+    ``eval_benchmarks.py`` (+ helpers it unpacks) on disk.
+    """
+    global SCRIPT_DIR
+    # Refresh discovery (notebook may upload files after first import)
+    found = _resolve_script_dir()
+    SCRIPT_DIR = found
+    if str(SCRIPT_DIR) not in sys.path:
+        sys.path.insert(0, str(SCRIPT_DIR))
+    # Also always search /kaggle/working
+    for extra in (Path("/kaggle/working"), Path.cwd()):
+        try:
+            ep = str(extra.resolve())
+        except OSError:
+            continue
+        if ep not in sys.path:
+            sys.path.insert(0, ep)
+
+    try:
+        import eval_benchmarks  # noqa: F401
+
+        root = Path(getattr(eval_benchmarks, "__file__", str(SCRIPT_DIR))).resolve().parent
+        return root
+    except ModuleNotFoundError as exc:
+        raise ModuleNotFoundError(
+            "Missing eval_benchmarks.py — run_vast_l4_benchmarks alone is not enough.\n\n"
+            "Fix on Kaggle (pick ONE):\n"
+            "  A) Clone the repo:\n"
+            "       !git clone https://github.com/SifatAli008/Green-AI.git /kaggle/working/Green-AI\n"
+            "       import sys\n"
+            "       sys.path.insert(0, '/kaggle/working/Green-AI/GreenPaper_Kaggle_Benchmarks')\n"
+            "       from run_vast_l4_benchmarks import kaggle_go\n"
+            "       kaggle_go(models='MediPhi', smoke=True)\n\n"
+            "  B) Upload these files into /kaggle/working/ (or Add Dataset with the folder):\n"
+            "       eval_benchmarks.py\n"
+            "       run_vast_l4_benchmarks.py\n"
+            "       (optional) real_model_runner.py — or let eval_benchmarks unpack helpers)\n"
+            "     Then:\n"
+            "       import sys\n"
+            "       sys.path.insert(0, '/kaggle/working')\n"
+            "       from run_vast_l4_benchmarks import kaggle_go\n"
+            "       kaggle_go(models='MediPhi', smoke=True)\n"
+        ) from exc
+
 
 os.environ.setdefault("GP_BENCH_TQDM", "1")
 os.environ.setdefault("RAG_REPAIR_PROMPT", "1")
@@ -72,7 +167,30 @@ GENERAL_LLMS: List[Dict[str, str]] = [
     {"id": "google/gemma-2-9b-it", "short": "Gemma2_9B", "family": "llm"},
 ]
 
+# Paper / legacy 8-model campaign (default --model_set paper8)
 ALL_MODELS = MEDICAL_SLMS + GENERAL_LLMS
+
+# Extended 15-model research shortlist: 5 general LLMs + 10 medical SLMs
+# (see research_shortlist_15_models.md)
+RESEARCH_15_MODELS: List[Dict[str, str]] = [
+    # --- 5 general LLMs ---
+    {"id": "meta-llama/Llama-3.1-8B-Instruct", "short": "Llama31_8B", "family": "llm"},
+    {"id": "mistralai/Mistral-7B-Instruct-v0.3", "short": "Mistral7B", "family": "llm"},
+    {"id": "google/gemma-2-9b-it", "short": "Gemma2_9B", "family": "llm"},
+    {"id": "Qwen/Qwen2.5-7B-Instruct", "short": "Qwen25_7B", "family": "llm"},
+    {"id": "meta-llama/Llama-3.2-3B-Instruct", "short": "Llama32_3B", "family": "llm"},
+    # --- 10 medical SLMs ---
+    {"id": "internistai/base-7b-v0.2", "short": "Internist7B", "family": "slm"},
+    {"id": "microsoft/MediPhi-Instruct", "short": "MediPhi", "family": "slm"},
+    {"id": "google/medgemma-4b-it", "short": "MedGemma4B", "family": "slm"},
+    {"id": "google/medgemma-1.5-4b-it", "short": "MedGemma15_4B", "family": "slm"},
+    {"id": "dmis-lab/meerkat-7b-v1.0", "short": "Meerkat7B", "family": "slm"},
+    {"id": "dmis-lab/llama-3-meerkat-8b-v1.0", "short": "Meerkat8B", "family": "slm"},
+    {"id": "BioMistral/BioMistral-7B-DARE", "short": "BioMistral7B", "family": "slm"},
+    {"id": "aaditya/Llama3-OpenBioLLM-8B", "short": "OpenBioLLM8B", "family": "slm"},
+    {"id": "HPAI-BSC/Qwen2.5-Aloe-Beta-7B", "short": "AloeBeta7B", "family": "slm"},
+    {"id": "m42-health/Llama3.1-Med42-v2-8B", "short": "Med42v2_8B", "family": "slm"},
+]
 
 # Hub models that require HF_TOKEN + access approval (401 without it).
 GATED_MODEL_MARKERS: Tuple[str, ...] = (
@@ -85,6 +203,14 @@ DATASETS: List[Dict[str, str]] = [
     {"name": "medqa", "label": "MedQA-USMLE"},
     {"name": "pubmedqa", "label": "PubMedQA"},
     {"name": "mmlu_med", "label": "MMLU-Medical"},
+]
+
+# Runnable eval benchmarks today (CareQA / Medbullets / MedQuAD not wired yet)
+DATASETS_N100: List[Dict[str, str]] = [
+    {"name": "medqa", "label": "MedQA-USMLE"},
+    {"name": "pubmedqa", "label": "PubMedQA"},
+    {"name": "mmlu_med", "label": "MMLU-Medical"},
+    {"name": "medmcqa", "label": "MedMCQA"},
 ]
 
 CONFIGS: List[Dict[str, Any]] = [
@@ -134,22 +260,370 @@ def split_item_budget(total: int, n: int) -> List[int]:
     return [base + (1 if i < rem else 0) for i in range(n)]
 
 
-def dataset_item_caps(
-    dataset_names: List[str],
+def job_item_caps(
+    datasets: List[Dict[str, str]],
+    configs: List[Dict[str, Any]],
     max_items: int,
     *,
     per_dataset: bool,
-) -> Dict[str, int]:
+    per_config: bool,
+) -> Dict[Tuple[str, str], int]:
     """
-    Default: ``max_items`` is the total per model per config, split across datasets.
-    With ``per_dataset=True``: ``max_items`` applies to each dataset separately.
+    Compute question cap per (dataset, config) job.
+
+    Default (per_config=False): ``max_items`` is split across all jobs for one model
+    (e.g. 3 datasets × 2 configs = 6 jobs → 1000 total ≈ 167 each).
+
+    per_config=True: ``max_items`` per NoRAG and per RAG, each split across datasets
+    (≈ 334+333+333 per config → ~2000/model).
+
+    per_dataset=True (with per_config): ``max_items`` on every dataset×config cell.
     """
-    if not dataset_names:
+    pairs: List[Tuple[str, str]] = []
+    for ds in datasets:
+        for cfg in configs:
+            pairs.append((ds["name"], cfg["name"]))
+
+    if not pairs:
         return {}
-    if per_dataset or len(dataset_names) <= 1:
-        return {name: max_items for name in dataset_names}
-    shares = split_item_budget(max_items, len(dataset_names))
-    return {name: cap for name, cap in zip(dataset_names, shares)}
+
+    if per_dataset and per_config:
+        return {pair: int(max_items) for pair in pairs}
+
+    if per_config:
+        ds_names = [d["name"] for d in datasets]
+        ds_shares = split_item_budget(max_items, len(ds_names))
+        ds_cap = {name: cap for name, cap in zip(ds_names, ds_shares)}
+        return {(ds, cfg): ds_cap[ds] for ds, cfg in pairs}
+
+    shares = split_item_budget(max_items, len(pairs))
+    return {pairs[i]: shares[i] for i in range(len(pairs))}
+
+
+# Approximate HF hub download size (full safetensors, before 4-bit load).
+MODEL_DOWNLOAD_GB: Dict[str, float] = {
+    "microsoft/MediPhi-Instruct": 8.0,
+    "google/medgemma-4b-it": 10.0,
+    "google/medgemma-1.5-4b-it": 10.0,
+    "dmis-lab/meerkat-7b-v1.0": 30.0,
+    "dmis-lab/llama-3-meerkat-8b-v1.0": 32.0,
+    "BioMistral/BioMistral-7B-DARE": 30.0,
+    "internistai/base-7b-v0.2": 30.0,
+    "aaditya/Llama3-OpenBioLLM-8B": 32.0,
+    "HPAI-BSC/Qwen2.5-Aloe-Beta-7B": 30.0,
+    "m42-health/Llama3.1-Med42-v2-8B": 32.0,
+    "mistralai/Mistral-7B-Instruct-v0.3": 30.0,
+    "meta-llama/Llama-3.1-8B-Instruct": 32.0,
+    "meta-llama/Llama-3.2-3B-Instruct": 8.0,
+    "Qwen/Qwen2.5-7B-Instruct": 30.0,
+    "google/gemma-2-9b-it": 38.0,
+}
+
+
+def estimate_model_download_gb(model_id: str) -> float:
+    if model_id in MODEL_DOWNLOAD_GB:
+        return MODEL_DOWNLOAD_GB[model_id]
+    low = model_id.lower()
+    if "9b" in low or "gemma-2-9" in low:
+        return 38.0
+    if "8b" in low or "7b" in low:
+        return 30.0
+    if "4b" in low or "3b" in low or "phi" in low:
+        return 10.0
+    return 30.0
+
+
+def is_disk_full_error(exc: BaseException) -> bool:
+    msg = str(exc).lower()
+    return "no space left on device" in msg or "os error 28" in msg
+
+
+def hf_cache_home() -> Path:
+    raw = os.environ.get("HF_HOME", "").strip()
+    if raw:
+        return Path(raw).expanduser().resolve()
+    return (Path.home() / ".cache" / "huggingface").resolve()
+
+
+def hf_hub_cache_dir() -> Path:
+    raw = os.environ.get("HUGGINGFACE_HUB_CACHE", "").strip()
+    if raw:
+        return Path(raw).expanduser().resolve()
+    return hf_cache_home() / "hub"
+
+
+def hf_repo_cache_dir(model_id: str) -> Path:
+    return hf_hub_cache_dir() / ("models--" + model_id.replace("/", "--"))
+
+
+def disk_check_path() -> str:
+    """Filesystem path used for free-space checks (HF cache mount)."""
+    for candidate in (hf_cache_home(), Path("/workspace"), Path("/")):
+        try:
+            if candidate.exists():
+                return str(candidate)
+        except OSError:
+            continue
+    return "/"
+
+
+def configure_hf_cache(explicit_dir: Optional[str] = None) -> str:
+    """
+    Pin HF hub cache. Auto-picks ``/workspace/hf_cache`` when /workspace has more
+    free space than ``/`` (common on Vast.ai).
+    """
+    if explicit_dir:
+        root = Path(explicit_dir).expanduser().resolve()
+    else:
+        default_root = Path.home() / ".cache" / "huggingface"
+        workspace_root = Path("/workspace/hf_cache")
+        root = default_root
+        try:
+            if Path("/workspace").is_dir():
+                ws_free = shutil.disk_usage("/workspace").free
+                root_free = shutil.disk_usage("/").free
+                if ws_free > root_free + (2 * 1024**3):
+                    root = workspace_root
+                    LOGGER.info(
+                        "HF cache: using /workspace/hf_cache (%.1f GB free vs %.1f GB on /)",
+                        ws_free / (1024**3),
+                        root_free / (1024**3),
+                    )
+        except OSError:
+            pass
+
+    root.mkdir(parents=True, exist_ok=True)
+    hub = root / "hub"
+    hub.mkdir(parents=True, exist_ok=True)
+    os.environ["HF_HOME"] = str(root)
+    os.environ["HUGGINGFACE_HUB_CACHE"] = str(hub)
+    os.environ["TRANSFORMERS_CACHE"] = str(hub)
+    LOGGER.info("HF cache root: %s (hub: %s)", root, hub)
+    return str(root)
+
+
+def log_hf_cache_breakdown() -> None:
+    hub = hf_hub_cache_dir()
+    if not hub.is_dir():
+        return
+    rows: List[Tuple[float, str]] = []
+    try:
+        for child in hub.iterdir():
+            if not child.is_dir() or not child.name.startswith("models--"):
+                continue
+            try:
+                sz = sum(f.stat().st_size for f in child.rglob("*") if f.is_file())
+            except OSError:
+                sz = 0
+            rows.append((sz / (1024**3), child.name))
+    except OSError as exc:
+        LOGGER.warning("HF cache breakdown failed: %s", exc)
+        return
+    if not rows:
+        LOGGER.info("HF hub cache: empty under %s", hub)
+        return
+    rows.sort(reverse=True)
+    LOGGER.info("HF hub cache under %s:", hub)
+    for gb, name in rows[:12]:
+        LOGGER.info("  %.1f GB  %s", gb, name)
+
+
+def cleanup_hf_partial_downloads() -> float:
+    """Delete incomplete HF downloads and orphan temp files. Returns ~GB freed."""
+    freed_bytes = 0
+    hub = hf_hub_cache_dir()
+    if hub.is_dir():
+        for path in list(hub.rglob("*.incomplete")):
+            try:
+                freed_bytes += path.stat().st_size
+                path.unlink(missing_ok=True)
+            except OSError:
+                pass
+        for path in list(hub.rglob("*.lock")):
+            try:
+                if path.name.endswith(".lock") and "refs" not in path.parts:
+                    path.unlink(missing_ok=True)
+            except OSError:
+                pass
+    hf_home = hf_cache_home()
+    for pattern in ("**/*.partial", "**/download/*.tmp"):
+        if not hf_home.is_dir():
+            break
+        for path in hf_home.glob(pattern):
+            try:
+                freed_bytes += path.stat().st_size
+                path.unlink(missing_ok=True)
+            except OSError:
+                pass
+    freed_gb = freed_bytes / (1024**3)
+    if freed_gb > 0.01:
+        LOGGER.info("Cleaned HF partial/temp files: ~%.2f GB", freed_gb)
+    return freed_gb
+
+
+def remove_hf_repo_cache_dir(model_id: str) -> float:
+    """Remove models--ORG--NAME folder (handles failed/partial downloads scan_cache misses)."""
+    repo = hf_repo_cache_dir(model_id)
+    if not repo.is_dir():
+        return 0.0
+    try:
+        before = disk_free_gb(disk_check_path())
+        shutil.rmtree(repo)
+        after = disk_free_gb(disk_check_path())
+        freed = max(0.0, after - before)
+        LOGGER.info("Removed HF repo dir %s (~%.1f GB freed)", repo.name, freed)
+        return freed
+    except OSError as exc:
+        LOGGER.warning("Failed to remove HF repo dir %s: %s", repo, exc)
+        return 0.0
+
+
+def repo_cache_has_incomplete_download(model_id: str) -> bool:
+    repo = hf_repo_cache_dir(model_id)
+    if not repo.is_dir():
+        return False
+    try:
+        return any(repo.rglob("*.incomplete"))
+    except OSError:
+        return False
+
+
+def prepare_disk_for_model_load(
+    model_id: str,
+    *,
+    min_disk_gb: float,
+    prune_hf_cache: bool,
+    jobs_by_model: Dict[str, List["JobSpec"]],
+    force: bool,
+) -> None:
+    cleanup_hf_partial_downloads()
+    if prune_hf_cache:
+        prune_completed_model_caches(jobs_by_model, force=force, except_model_id=model_id)
+
+    need_gb = max(float(min_disk_gb), estimate_model_download_gb(model_id))
+    check = disk_check_path()
+
+    if repo_cache_has_incomplete_download(model_id):
+        LOGGER.warning(
+            "Incomplete HF download detected for %s — removing partial cache before retry",
+            model_id,
+        )
+        remove_hf_repo_cache_dir(model_id)
+    elif hf_repo_cache_dir(model_id).is_dir() and disk_free_gb(check) < need_gb:
+        LOGGER.warning(
+            "Low disk (%.1f GB free, need %.1f) with existing cache for %s — removing stale repo dir",
+            disk_free_gb(check),
+            need_gb,
+            model_id,
+        )
+        remove_hf_repo_cache_dir(model_id)
+
+    log_disk_usage("before_load", check)
+    log_hf_cache_breakdown()
+    require_min_disk(need_gb, check)
+
+
+def disk_free_gb(path: str = "/") -> float:
+    try:
+        return shutil.disk_usage(path).free / (1024**3)
+    except OSError:
+        return -1.0
+
+
+def log_disk_usage(label: str, path: str = "/") -> None:
+    try:
+        u = shutil.disk_usage(path)
+        LOGGER.info(
+            "Disk [%s] %s: free=%.1f GB / total=%.1f GB (%.0f%% used)",
+            label,
+            path,
+            u.free / (1024**3),
+            u.total / (1024**3),
+            100.0 * u.used / u.total if u.total else 0.0,
+        )
+    except OSError as exc:
+        LOGGER.warning("Disk check failed for %s: %s", path, exc)
+
+
+def require_min_disk(min_gb: float, path: str = "/") -> None:
+    free = disk_free_gb(path)
+    if free >= 0 and free < min_gb:
+        hub = hf_hub_cache_dir()
+        raise RuntimeError(
+            f"Only {free:.1f} GB free on {path}; need at least {min_gb:.1f} GB to download the "
+            f"next model weights (4-bit still downloads full safetensors to {hub}).\n"
+            "Free space:\n"
+            f"  rm -rf {hub}/models--microsoft--MediPhi-Instruct   # if MediPhi done\n"
+            f"  rm -rf {hf_repo_cache_dir('dmis-lab/meerkat-7b-v1.0')}   # failed partial\n"
+            "  pip cache purge && find ~/.cache/huggingface -name '*.incomplete' -delete\n"
+            "Or: --hf_cache_dir /workspace/hf_cache  (if /workspace is larger)\n"
+            "Or: rent a Vast instance with >=80 GB disk; run 7B models in batches with --prune_hf_cache."
+        )
+
+
+def prune_hf_model_cache(model_id: str) -> float:
+    """Remove one model from the HF hub cache. Returns approximate GB freed."""
+    try:
+        from huggingface_hub import scan_cache_dir
+    except ImportError:
+        LOGGER.warning("huggingface_hub missing; skip HF cache prune for %s", model_id)
+        return 0.0
+
+    try:
+        cache_info = scan_cache_dir()
+    except Exception as exc:
+        LOGGER.warning("HF cache scan failed: %s", exc)
+        return 0.0
+
+    hashes: List[str] = []
+    for repo in cache_info.repos:
+        if repo.repo_id == model_id:
+            hashes.extend(rev.commit_hash for rev in repo.revisions)
+    if not hashes:
+        LOGGER.info("HF cache: nothing to prune for %s", model_id)
+        return 0.0
+
+    try:
+        before = disk_free_gb(disk_check_path())
+        strategy = cache_info.delete_revisions(*hashes)
+        strategy.execute()
+        after = disk_free_gb(disk_check_path())
+        freed = max(0.0, after - before)
+        LOGGER.info(
+            "HF cache pruned for %s: ~%.1f GB freed (%d revision(s))",
+            model_id,
+            freed,
+            len(hashes),
+        )
+        if freed < 0.5:
+            remove_hf_repo_cache_dir(model_id)
+        return freed
+    except Exception as exc:
+        LOGGER.warning("HF cache prune failed for %s: %s — trying rmtree", model_id, exc)
+        return remove_hf_repo_cache_dir(model_id)
+
+
+def model_all_jobs_done(model_jobs: List["JobSpec"], *, force: bool) -> bool:
+    if force:
+        return False
+    for job in model_jobs:
+        if not Path(f"{job.output_prefix}_predictions.csv").is_file():
+            return False
+    return True
+
+
+def prune_completed_model_caches(
+    jobs_by_model: Dict[str, List["JobSpec"]],
+    *,
+    force: bool,
+    except_model_id: Optional[str] = None,
+) -> None:
+    """Drop HF hub cache for models whose CSVs are all present (safe on resume)."""
+    for mid, mjobs in jobs_by_model.items():
+        if except_model_id and mid == except_model_id:
+            continue
+        if model_all_jobs_done(mjobs, force=force):
+            prune_hf_model_cache(mid)
 
 
 # ---------------------------------------------------------------------------
@@ -532,28 +1006,59 @@ def slugify_model_id(model_id: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "_", model_id.replace("/", "__"))
 
 
-def verify_rag_corpus(rag_index_dir: Path) -> None:
-    """Fail fast if paper RAG sidecars are missing."""
-    from eval_benchmarks import _paper_rag_file_pair, _repo_kaggle_working_rag_index
+def verify_rag_corpus(rag_index_dir: Path, *, corpus: str = "paper_556") -> None:
+    """Fail fast if requested RAG corpus files are missing."""
+    from eval_benchmarks import (
+        _paper_rag_file_pair,
+        _paper_t1_rag_file_pair,
+        _repo_kaggle_working_rag_index,
+    )
+
+    profile = (corpus or os.environ.get("GP_CORPUS") or "paper_556").strip().lower()
+    if profile in ("t1", "paper-t1"):
+        profile = "paper_t1"
 
     roots = [rag_index_dir]
     repo = _repo_kaggle_working_rag_index()
     if repo:
         roots.append(Path(repo))
     for root in roots:
-        pair = _paper_rag_file_pair(str(root))
-        if pair:
-            LOGGER.info("RAG corpus found under %s", root)
-            return
+        if profile == "paper_t1":
+            pair = _paper_t1_rag_file_pair(str(root))
+            if pair:
+                LOGGER.info("RAG T1 corpus found under %s", root)
+                return
+            # Promoted primary (chunks.jsonl == T1) also OK
+            if (root / "chunks.jsonl").is_file() and (root / "index.faiss").is_file():
+                LOGGER.info("RAG primary index.faiss found under %s (treat as T1 when GP_CORPUS=paper_t1)", root)
+                return
+        else:
+            pair = _paper_rag_file_pair(str(root))
+            if pair:
+                LOGGER.info("RAG paper-556 corpus found under %s", root)
+                return
+            if (root / "chunks.jsonl").is_file() and (root / "index.faiss").is_file():
+                LOGGER.info("RAG primary corpus found under %s", root)
+                return
     raise FileNotFoundError(
-        "Paper RAG corpus missing. Expected chunks_paper_556.jsonl + index_paper_556.faiss under "
+        f"RAG corpus missing (wanted {profile}). Expected T1 sidecars "
+        f"(chunks_paper_t1.jsonl + index_paper_t1.faiss) or paper-556 / primary under "
         f"{rag_index_dir} or kaggle_working/rag_index/"
     )
 
 
-def pin_paper_rag_corpus(rag_index_dir: Path) -> None:
-    """Pin env to paper 556-chunk index (same logic as eval_benchmarks --rag_paper_corpus)."""
-    from eval_benchmarks import _paper_rag_file_pair, _pin_rag_files, _repo_kaggle_working_rag_index
+def pin_rag_corpus(rag_index_dir: Path, *, corpus: str = "paper_556") -> None:
+    """Pin env to paper_556, paper_t1, or primary index.faiss/chunks.jsonl."""
+    from eval_benchmarks import (
+        _paper_rag_file_pair,
+        _paper_t1_rag_file_pair,
+        _pin_rag_files,
+        _repo_kaggle_working_rag_index,
+    )
+
+    profile = (corpus or os.environ.get("GP_CORPUS") or "paper_556").strip().lower()
+    if profile in ("t1", "paper-t1"):
+        profile = "paper_t1"
 
     roots: List[str] = []
     if rag_index_dir.is_dir():
@@ -567,18 +1072,46 @@ def pin_paper_rag_corpus(rag_index_dir: Path) -> None:
         if ad in seen:
             continue
         seen.add(ad)
-        pair = _paper_rag_file_pair(ad)
-        if pair:
-            ip, cp = pair
-            _pin_rag_files(ad, ip, cp)
-            os.environ["GP_RAG_PAPER_556"] = "1"
-            os.environ["RAG_TOP_K"] = "3"
-            LOGGER.info("RAG paper corpus pinned:\n  chunks: %s\n  index:  %s", cp, ip)
-            return
+        if profile == "paper_t1":
+            pair = _paper_t1_rag_file_pair(ad)
+            if pair:
+                ip, cp = pair
+                _pin_rag_files(ad, ip, cp)
+                os.environ["GP_CORPUS"] = "paper_t1"
+                os.environ.pop("GP_RAG_PAPER_556", None)
+                os.environ["RAG_TOP_K"] = "3"
+                LOGGER.info("RAG T1 corpus pinned:\n  chunks: %s\n  index:  %s", cp, ip)
+                return
+            # Fall back to promoted primary if sidecars absent
+            ip = os.path.join(ad, "index.faiss")
+            cp = os.path.join(ad, "chunks.jsonl")
+            if os.path.isfile(ip) and os.path.isfile(cp):
+                _pin_rag_files(ad, ip, cp)
+                os.environ["GP_CORPUS"] = "paper_t1"
+                os.environ.pop("GP_RAG_PAPER_556", None)
+                os.environ["RAG_TOP_K"] = "3"
+                LOGGER.info("RAG primary (T1-promoted) pinned:\n  chunks: %s\n  index:  %s", cp, ip)
+                return
+        else:
+            pair = _paper_rag_file_pair(ad)
+            if pair:
+                ip, cp = pair
+                _pin_rag_files(ad, ip, cp)
+                os.environ["GP_RAG_PAPER_556"] = "1"
+                os.environ["GP_CORPUS"] = "paper_556"
+                os.environ["RAG_TOP_K"] = "3"
+                LOGGER.info("RAG paper-556 pinned:\n  chunks: %s\n  index:  %s", cp, ip)
+                return
     raise FileNotFoundError(
-        "Paper RAG corpus not found. Place chunks_paper_556.jsonl and index_paper_556.faiss "
-        f"under {rag_index_dir} or kaggle_working/rag_index/"
+        f"RAG corpus not found for profile={profile!r}. Place matching chunks/index under "
+        f"{rag_index_dir} or kaggle_working/rag_index/"
     )
+
+
+def pin_paper_rag_corpus(rag_index_dir: Path) -> None:
+    """Back-compat: pin paper-556 (or GP_CORPUS if set)."""
+    corpus = (os.environ.get("GP_CORPUS") or "paper_556").strip().lower()
+    pin_rag_corpus(rag_index_dir, corpus=corpus)
 
 
 def clear_rag_pins() -> None:
@@ -587,6 +1120,7 @@ def clear_rag_pins() -> None:
         "RAG_FAISS_INDEX",
         "RAG_CHUNKS_JSONL",
         "GP_RAG_PAPER_556",
+        "GP_CORPUS",
     ):
         os.environ.pop(key, None)
 
@@ -629,8 +1163,13 @@ def load_model_for_benchmark(
             return model, tokenizer, backend
         except Exception as exc:
             msg = f"Unsloth load failed for {model_id}: {exc}"
-            if require_unsloth:
-                raise RuntimeError(msg) from exc
+            if require_unsloth or is_disk_full_error(exc):
+                hint = (
+                    f" Need ~{estimate_model_download_gb(model_id):.0f} GB free on {disk_check_path()}."
+                    if is_disk_full_error(exc)
+                    else ""
+                )
+                raise RuntimeError(msg + hint) from exc
             LOGGER.warning("%s — falling back to bitsandbytes.", msg)
 
     from real_model_runner import load_one_model
@@ -672,13 +1211,14 @@ def build_jobs(
     datasets: List[Dict[str, str]],
     configs: List[Dict[str, Any]],
     output_dir: Path,
-    max_items_by_dataset: Dict[str, int],
+    max_items_by_job: Dict[Tuple[str, str], int],
 ) -> List[JobSpec]:
     jobs: List[JobSpec] = []
     for model in models:
         for ds in datasets:
             for cfg in configs:
                 prefix = output_dir / f"{model['short']}_{ds['name']}_{cfg['name']}"
+                cap = int(max_items_by_job.get((ds["name"], cfg["name"]), 0))
                 jobs.append(
                     JobSpec(
                         model=model,
@@ -687,7 +1227,7 @@ def build_jobs(
                         config_name=cfg["name"],
                         use_rag=bool(cfg["use_rag"]),
                         output_prefix=str(prefix),
-                        max_items=int(max_items_by_dataset.get(ds["name"], 0)),
+                        max_items=cap,
                     )
                 )
     return jobs
@@ -742,8 +1282,8 @@ def run_single_job(
         job.config_name,
     )
 
-    if not job.use_rag:
-        clear_rag_pins()
+    if job.use_rag:
+        pin_paper_rag_corpus(rag_index_dir)
 
     _set_bootstrap_rng(seed)
     cap = int(job.max_items)
@@ -803,6 +1343,8 @@ def run_single_job(
         "quantization_backend": quantization_backend,
         "gpu_name": meter.gpu_name,
         "rag_top_k": int(os.environ.get("RAG_TOP_K", "3")),
+        "rag_faiss_index": os.environ.get("RAG_FAISS_INDEX", ""),
+        "rag_chunks_jsonl": os.environ.get("RAG_CHUNKS_JSONL", ""),
         "pubmedqa_split": PUBMEDQA_LABELED_SPLIT if job.dataset == "pubmedqa" else "",
         "metrics": run_metrics,
         "wall_seconds": round(time.perf_counter() - t_job, 2),
@@ -888,19 +1430,41 @@ def parse_args() -> argparse.Namespace:
         "--max_items",
         type=int,
         default=1000,
-        help="Question budget per model per config. Default: split across selected datasets "
-        "(all 3 → ~334+333+333≈1000). Use --max_items_per_dataset for 1000 each (3000 total).",
+        help="Question budget. Default: split across all jobs for one model (NoRAG+RAG, all "
+        "datasets → ~167×6≈1000 total). Use --max_items_per_config for ~1000 per config "
+        "(~2000/model).",
+    )
+    p.add_argument(
+        "--max_items_per_config",
+        action="store_true",
+        help="Apply --max_items separately to NoRAG and RAG (~334+333+333 per config → "
+        "~2000/model with 3 datasets).",
     )
     p.add_argument(
         "--max_items_per_dataset",
         action="store_true",
-        help="Apply --max_items to EACH dataset (legacy: 1000×3=3000 per model per config).",
+        help="With --max_items_per_config: apply --max_items to EACH dataset×config cell "
+        "(legacy: 1000×3×2=6000 per model).",
     )
     p.add_argument(
         "--rag_index_dir",
         type=str,
         default=str(SCRIPT_DIR / "kaggle_working" / "rag_index"),
-        help="Folder containing chunks_paper_556.jsonl + index_paper_556.faiss.",
+        help="Folder with paper_t1 / paper_556 sidecars or primary index.faiss + chunks.jsonl.",
+    )
+    p.add_argument(
+        "--rag_corpus",
+        type=str,
+        default="",
+        choices=["", "paper_t1", "paper_556", "external"],
+        help="Retrieval corpus profile (default: GP_CORPUS or paper_556). Use paper_t1 for ~5500-chunk T1.",
+    )
+    p.add_argument(
+        "--model_set",
+        type=str,
+        default="paper8",
+        choices=["paper8", "research15"],
+        help="Model catalog: paper8 (legacy 8) or research15 (extended shortlist).",
     )
     p.add_argument(
         "--models",
@@ -912,7 +1476,7 @@ def parse_args() -> argparse.Namespace:
         "--datasets",
         type=str,
         default="all",
-        help="Comma-separated: medqa,pubmedqa,mmlu_med or 'all'.",
+        help="Comma-separated: medqa,pubmedqa,mmlu_med,medmcqa or 'all' / 'n100'.",
     )
     p.add_argument(
         "--configs",
@@ -961,20 +1525,70 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Skip nvidia-smi energy counter reset at each model load.",
     )
+    p.add_argument(
+        "--prune_hf_cache",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Delete each model from HF hub cache after its jobs finish (default: on).",
+    )
+    p.add_argument(
+        "--min_disk_gb",
+        type=float,
+        default=0.0,
+        help="Minimum GB free before each model load (0=use per-model estimate: ~8GB 4B, ~30GB 7B).",
+    )
+    p.add_argument(
+        "--hf_cache_dir",
+        type=str,
+        default="",
+        help="HF cache root (default: auto — /workspace/hf_cache if /workspace has more space than /).",
+    )
     p.add_argument("--dry_run", action="store_true", help="Print job list and exit.")
     p.add_argument("--log_file", type=str, default="", help="Optional log file path.")
-    return p.parse_args()
+    # Jupyter/Kaggle/Colab inject ``-f kernel-….json`` into sys.argv; ignore it.
+    args, unknown = p.parse_known_args()
+    rest: List[str] = []
+    i = 0
+    while i < len(unknown):
+        if unknown[i] == "-f" and i + 1 < len(unknown):
+            i += 2
+            continue
+        if unknown[i].endswith(".json") and "kernel" in unknown[i].replace("\\", "/").lower():
+            i += 1
+            continue
+        rest.append(unknown[i])
+        i += 1
+    if rest:
+        LOGGER.warning("Ignoring unrecognized argv: %s", rest)
+    return args
 
 
-def filter_models(spec: str, exclude: str = "") -> List[Dict[str, str]]:
+def _is_jupyter_kernel_launch(argv: Optional[List[str]] = None) -> bool:
+    """True when this module is loaded via notebook paste (kernel -f …json only)."""
+    av = list(argv if argv is not None else sys.argv)
+    if len(av) >= 3 and av[1] == "-f" and str(av[2]).endswith(".json"):
+        return True
+    launcher = Path(str(av[0])).name.lower() if av else ""
+    return "kernel_launcher" in launcher and any(a == "-f" for a in av[1:])
+
+
+def _model_catalog(model_set: str) -> List[Dict[str, str]]:
+    ms = (model_set or "paper8").strip().lower()
+    if ms in ("research15", "15", "research"):
+        return list(RESEARCH_15_MODELS)
+    return list(ALL_MODELS)
+
+
+def filter_models(spec: str, exclude: str = "", *, model_set: str = "paper8") -> List[Dict[str, str]]:
+    catalog = _model_catalog(model_set)
     if spec.strip().lower() == "all":
-        out = list(ALL_MODELS)
+        out = list(catalog)
     else:
         wanted = {x.strip() for x in spec.split(",") if x.strip()}
-        out = [m for m in ALL_MODELS if m["short"] in wanted or m["id"] in wanted]
+        out = [m for m in catalog if m["short"] in wanted or m["id"] in wanted]
         if len(out) != len(wanted):
             missing = wanted - {m["short"] for m in out} - {m["id"] for m in out}
-            raise ValueError(f"Unknown model(s): {missing}")
+            raise ValueError(f"Unknown model(s): {missing}. Catalog={model_set} ({len(catalog)} models).")
     if exclude.strip():
         excl = {x.strip() for x in exclude.split(",") if x.strip()}
         out = [m for m in out if m["short"] not in excl and m["id"] not in excl]
@@ -986,10 +1600,14 @@ def filter_models(spec: str, exclude: str = "") -> List[Dict[str, str]]:
 
 
 def filter_datasets(spec: str) -> List[Dict[str, str]]:
-    if spec.strip().lower() == "all":
+    raw = spec.strip().lower()
+    catalog = list(DATASETS_N100)  # superset of DATASETS
+    if raw in ("all", ""):
         return list(DATASETS)
+    if raw in ("n100", "pilot", "extended4"):
+        return list(DATASETS_N100)
     wanted = {x.strip() for x in spec.split(",") if x.strip()}
-    out = [d for d in DATASETS if d["name"] in wanted]
+    out = [d for d in catalog if d["name"] in wanted]
     if len(out) != len(wanted):
         raise ValueError(f"Unknown dataset(s): {wanted - {d['name'] for d in out}}")
     return out
@@ -1018,6 +1636,7 @@ def setup_logging(log_file: str) -> None:
 
 
 def main() -> int:
+    ensure_eval_benchmarks_on_path()
     args = parse_args()
     setup_logging(args.log_file)
 
@@ -1045,18 +1664,30 @@ def main() -> int:
     output_dir = Path(args.output_dir).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     rag_index_dir = Path(args.rag_index_dir).resolve()
+    configure_hf_cache(args.hf_cache_dir.strip() or None)
 
-    models = filter_models(args.models, exclude=args.exclude_models)
+    models = filter_models(args.models, exclude=args.exclude_models, model_set=args.model_set)
     datasets = filter_datasets(args.datasets)
     configs = filter_configs(args.configs)
-    item_caps = dataset_item_caps(
-        [d["name"] for d in datasets],
+    corpus = (args.rag_corpus or os.environ.get("GP_CORPUS") or "paper_556").strip().lower()
+    if corpus in ("t1", "paper-t1"):
+        corpus = "paper_t1"
+    os.environ["GP_CORPUS"] = corpus
+    item_caps = job_item_caps(
+        datasets,
+        configs,
         args.max_items,
         per_dataset=args.max_items_per_dataset,
+        per_config=args.max_items_per_config,
     )
     jobs = build_jobs(models, datasets, configs, output_dir, item_caps)
-    per_config_total = sum(item_caps.values())
-    budget_mode = "per_dataset" if args.max_items_per_dataset else "split_total"
+    per_model_total = sum(item_caps.values())
+    if args.max_items_per_config and args.max_items_per_dataset:
+        budget_mode = "per_dataset_per_config"
+    elif args.max_items_per_config:
+        budget_mode = "per_config"
+    else:
+        budget_mode = "split_total"
 
     if args.dry_run:
         verify_unsloth_at_startup(use_unsloth=use_unsloth, require=False)
@@ -1069,10 +1700,10 @@ def main() -> int:
             args.seed,
         )
         LOGGER.info(
-            "Question budget (%s): %s → %d per model per config",
+            "Question budget (%s): %s -> %d per model",
             budget_mode,
             item_caps,
-            per_config_total,
+            per_model_total,
         )
         if not args.skip_hf_token_check:
             require_hf_token_for_models(models, strict=False)
@@ -1092,7 +1723,8 @@ def main() -> int:
         require_hf_token_for_models(models, strict=True)
         verify_hf_model_access(models)
 
-    verify_rag_corpus(rag_index_dir)
+    verify_rag_corpus(rag_index_dir, corpus=corpus)
+    pin_rag_corpus(rag_index_dir, corpus=corpus)
 
     verify_unsloth_at_startup(use_unsloth=use_unsloth, require=args.require_unsloth)
 
@@ -1108,13 +1740,15 @@ def main() -> int:
     )
     LOGGER.info("Output directory: %s", output_dir)
     LOGGER.info(
-        "Seed=%d budget=%s caps=%s total_per_config=%d RAG_TOP_K=%s use_unsloth=%s",
+        "Seed=%d budget=%s caps=%s total_per_model=%d RAG_TOP_K=%s use_unsloth=%s corpus=%s model_set=%s",
         args.seed,
         budget_mode,
         item_caps,
-        per_config_total,
+        per_model_total,
         os.environ.get("RAG_TOP_K"),
         use_unsloth,
+        corpus,
+        args.model_set,
     )
     if args.max_items > 0:
         LOGGER.info(
@@ -1125,12 +1759,19 @@ def main() -> int:
     manifest_path = output_dir / "campaign_manifest.jsonl"
 
     try:
-        # Group jobs by model so each checkpoint loads once (6 jobs × ~1000q total per config).
+        # Group jobs by model so each checkpoint loads once (6 jobs × ~167q ≈ 1000/model default).
         jobs_by_model: Dict[str, List[JobSpec]] = {}
         for job in jobs:
             jobs_by_model.setdefault(job.model["id"], []).append(job)
 
         job_index = 0
+        if args.prune_hf_cache:
+            log_disk_usage("campaign_start", disk_check_path())
+            cleanup_hf_partial_downloads()
+            prune_completed_model_caches(jobs_by_model, force=args.force)
+            log_disk_usage("after_prune_completed", disk_check_path())
+            log_hf_cache_breakdown()
+
         for model_id, model_jobs in jobs_by_model.items():
             LOGGER.info("=" * 72)
             LOGGER.info("Loading model once for %d jobs: %s", len(model_jobs), model_id)
@@ -1154,7 +1795,18 @@ def main() -> int:
                     pending.append((job_index, job))
 
             if not pending:
+                if args.prune_hf_cache and model_all_jobs_done(model_jobs, force=args.force):
+                    prune_hf_model_cache(model_id)
+                    log_disk_usage("after_prune_completed", disk_check_path())
                 continue
+
+            prepare_disk_for_model_load(
+                model_id,
+                min_disk_gb=args.min_disk_gb,
+                prune_hf_cache=args.prune_hf_cache,
+                jobs_by_model=jobs_by_model,
+                force=args.force,
+            )
 
             rag_jobs = [j for _, j in pending if j.use_rag]
             if rag_jobs:
@@ -1175,8 +1827,6 @@ def main() -> int:
 
             try:
                 for job_index, job in pending:
-                    if not job.use_rag:
-                        clear_rag_pins()
                     LOGGER.info("[%d/%d] START %s", job_index, len(jobs), job.job_id)
                     try:
                         summary = run_single_job(
@@ -1213,6 +1863,9 @@ def main() -> int:
             finally:
                 unload_model(model)
                 models_dict.clear()
+                if args.prune_hf_cache:
+                    prune_hf_model_cache(model_id)
+                    log_disk_usage("after_prune", disk_check_path())
     finally:
         meter.shutdown()
 
@@ -1223,9 +1876,10 @@ def main() -> int:
             {
                 "seed": args.seed,
                 "max_items": args.max_items,
+                "max_items_per_config": args.max_items_per_config,
                 "max_items_per_dataset": args.max_items_per_dataset,
-                "item_caps": item_caps,
-                "per_config_total": per_config_total,
+                "item_caps": {f"{ds}_{cfg}": cap for (ds, cfg), cap in item_caps.items()},
+                "per_model_total": per_model_total,
                 "budget_mode": budget_mode,
                 "use_unsloth": use_unsloth,
                 "unsloth_probe": check_unsloth_available(),
@@ -1244,5 +1898,126 @@ def main() -> int:
     return 1 if n_failed else 0
 
 
+def _find_kaggle_rag_dir() -> Path:
+    """Locate attached rag-index (prefer T1 sidecars)."""
+    kin = Path("/kaggle/input")
+    if kin.is_dir():
+        for ip in kin.rglob("index_paper_t1.faiss"):
+            if (ip.parent / "chunks_paper_t1.jsonl").is_file() and ip.stat().st_size > 64:
+                return ip.parent.resolve()
+        for ip in kin.rglob("index.faiss"):
+            if (ip.parent / "chunks.jsonl").is_file() and ip.stat().st_size > 64:
+                return ip.parent.resolve()
+        for ip in kin.rglob("index_paper_556.faiss"):
+            if (ip.parent / "chunks_paper_556.jsonl").is_file():
+                return ip.parent.resolve()
+    local = SCRIPT_DIR / "kaggle_working" / "rag_index"
+    if (local / "index_paper_t1.faiss").is_file() or (local / "index.faiss").is_file():
+        return local.resolve()
+    raise FileNotFoundError(
+        "Attach Kaggle dataset with T1 RAG files "
+        "(chunks_paper_t1.jsonl + index_paper_t1.faiss, or chunks.jsonl + index.faiss)."
+    )
+
+
+def kaggle_go(
+    models: str = "MediPhi",
+    *,
+    max_items: int = 100,
+    smoke: bool = False,
+    seed: int = 42,
+    datasets: str = "n100",
+    rag_corpus: str = "paper_t1",
+    model_set: str = "research15",
+    require_unsloth: bool = True,
+    install_unsloth: bool = False,
+    force: bool = False,
+    output_dir: str = "/kaggle/working/n100_t1_pilot",
+) -> int:
+    """
+    Notebook entry point (no ``kaggle_n100_t1_pilot`` import needed).
+
+    Example (after pasting or importing this file)::
+
+        kaggle_go(models=\"MediPhi\", smoke=True)
+        kaggle_go(models=\"MediPhi\", max_items=100)
+        kaggle_go(models=\"all\", max_items=100)   # all 15 in research15 set
+    """
+    ensure_eval_benchmarks_on_path()
+    os.environ.setdefault("CUDA_VISIBLE_DEVICES", "0")
+    os.environ.setdefault("WANDB_DISABLED", "true")
+    os.environ.setdefault("USE_UNSLOTH", "1")
+    os.environ["GP_CORPUS"] = rag_corpus
+    os.environ.pop("GP_RAG_PAPER_556", None)
+
+    if not (os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")):
+        try:
+            from kaggle_secrets import UserSecretsClient
+
+            tok = UserSecretsClient().get_secret("HF_TOKEN")
+            os.environ["HF_TOKEN"] = tok
+            os.environ["HUGGING_FACE_HUB_TOKEN"] = tok
+        except Exception as exc:
+            print("WARNING: set HF_TOKEN secret:", exc, flush=True)
+
+    rag = _find_kaggle_rag_dir()
+    print("RAG dir:", rag, flush=True)
+    Path(output_dir).mkdir(parents=True, exist_ok=True)
+
+    argv = [
+        "run_vast_l4_benchmarks.py",
+        "--model_set",
+        model_set,
+        "--models",
+        models,
+        "--datasets",
+        datasets,
+        "--configs",
+        "all",
+        "--max_items",
+        str(int(max_items)),
+        "--max_items_per_config",
+        "--max_items_per_dataset",
+        "--output_dir",
+        str(output_dir),
+        "--seed",
+        str(int(seed)),
+        "--rag_index_dir",
+        str(rag),
+        "--rag_corpus",
+        rag_corpus,
+        "--allow_non_l4",
+        "--no_energy_reset",
+    ]
+    if require_unsloth:
+        argv.append("--require_unsloth")
+    if install_unsloth:
+        argv.append("--install_unsloth")
+    if smoke:
+        argv.append("--smoke_test")
+    if force:
+        argv.append("--force")
+
+    old = sys.argv[:]
+    try:
+        sys.argv = argv
+        print("Running:", " ".join(argv), flush=True)
+        return int(main())
+    finally:
+        sys.argv = old
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    # Pasting this file into a Kaggle/Colab cell sets __name__=="__main__" but argv is
+    # only the Jupyter ``-f kernel.json`` flag — do not auto-start the campaign.
+    if _is_jupyter_kernel_launch():
+        print(
+            "run_vast_l4_benchmarks loaded (notebook).\n"
+            "You ALSO need eval_benchmarks.py on disk (same folder or /kaggle/working).\n"
+            "Then:\n"
+            "  kaggle_go(models='MediPhi', smoke=True)\n"
+            "  kaggle_go(models='MediPhi', max_items=100)",
+            flush=True,
+        )
+    else:
+        raise SystemExit(main())
